@@ -219,7 +219,7 @@ def g_cyl_scalar(rng):
                    solution=[(rf"$\lvert\vec r_\varphi\times\vec r_z\rvert={a}$ より $dS={a}\,d\varphi dz$" if a > 1 else r"$\lvert\vec r_\varphi\times\vec r_z\rvert=1$ より $dS=d\varphi dz$"),
                              rf"$S$ 上で ${ftex}={fpar}$",
                              rf"$$\iint_S\left({ftex}\right)dS=\int_0^{{{h}}}\!\!\int_0^{{2\pi}}\left({fpar}\right){a if a > 1 else ''}\,d\varphi dz={unit_tex(val, PI)}$$"],
-                   meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, al=al, be=be, g=g, ga=ga, val=val, unit="pi"))
+                   meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, al=al, be=be, g=g, ga=ga, val=val, unit="pi"), figure={"kind": "cylinder3d", "a": a, "h": h})
 
 
 def cyl_flux_parts(rng):
@@ -256,7 +256,7 @@ def g_cyl_flux(rng):
                    solution=[rf"$\vec n\,dS=(\vec r_\varphi\times\vec r_z)\,d\varphi dz={N}\,d\varphi dz$",
                              rf"$\vec F\cdot(\vec r_\varphi\times\vec r_z)={cyl_dot(a, p, q, s)}$($\vec F$ の $z$ 成分は効かない)",
                              rf"$$\iint_S\vec F\cdot\vec n\,dS=\int_0^{{{h}}}\!\!\int_0^{{2\pi}}\left({cyl_dot(a, p, q, s)}\right)d\varphi dz={unit_tex(val, PI)}$$"],
-                   meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, F=(p, q, s, r, c), val=val, unit="pi"))
+                   meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, F=(p, q, s, r, c), val=val, unit="pi"), figure={"kind": "cylinder3d", "a": a, "h": h})
 
 
 def guided_cyl_flux(rng):
@@ -271,7 +271,7 @@ def guided_cyl_flux(rng):
                     [Part(r"$\vec r_\varphi\times\vec r_z$ を求めよ.", N, [rf"$\vec r_\varphi\times\vec r_z={N}$(外向き)"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI),
                           [r"$\vec n\,dS=(\vec r_\varphi\times\vec r_z)\,d\varphi dz$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI)}$$"])],
-                    meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, F=(p, q, s, r, c), val=val, unit="pi"))
+                    meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, F=(p, q, s, r, c), val=val, unit="pi"), figure={"kind": "cylinder3d", "a": a, "h": h})
 
 
 # ============================================================
@@ -308,7 +308,7 @@ def g_cone_scalar(rng):
                           r"$S$ 上では $z=\rho$, $x^2+y^2=\rho^2$。"],
                    solution=[r"$dS=\sqrt2\,\rho\,d\rho d\varphi$, $S$ 上で $z=\rho$, $x^2+y^2=\rho^2$",
                              rf"$$\iint_S\left({ftex}\right)dS=\int_0^{{2\pi}}\!\!\int_0^{{{h}}}\left({comb([(be, r'\rho'), (ga, r'\rho^2')], al)}\right)\sqrt2\,\rho\,d\rho d\varphi={unit_tex(val, SQ2PI)}$$"],
-                   meta=dict(st=st_, par=par, surf="cone", h=h, al=al, be=be, g=g, ga=ga, val=val, unit="sqrt2pi"))
+                   meta=dict(st=st_, par=par, surf="cone", h=h, al=al, be=be, g=g, ga=ga, val=val, unit="sqrt2pi"), figure={"kind": "cone3d", "h": h})
 
 
 def cone_flux_parts(rng):
@@ -342,7 +342,7 @@ def g_cone_flux(rng):
                    solution=[rf"$\vec n\,dS={N}\,d\rho d\varphi$",
                              rf"$\vec F\cdot(\vec r_\rho\times\vec r_\varphi)={cone_dot(p, q, r, c)}$",
                              rf"$$\iint_S\vec F\cdot\vec n\,dS=\int_0^{{2\pi}}\!\!\int_0^{{{h}}}\left({cone_dot(p, q, r, c)}\right)d\rho d\varphi={unit_tex(val, PI)}$$"],
-                   meta=dict(st=st_, par=par, surf="cone", h=h, F=(p, q, r, c), val=val, unit="pi"))
+                   meta=dict(st=st_, par=par, surf="cone", h=h, F=(p, q, r, c), val=val, unit="pi"), figure={"kind": "cone3d", "h": h})
 
 
 def guided_cone_flux(rng):
@@ -357,7 +357,7 @@ def guided_cone_flux(rng):
                     [Part(r"$\vec r_\rho\times\vec r_\varphi$ を求めよ.", N, [rf"$\vec r_\rho\times\vec r_\varphi={N}$"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI),
                           [r"$\vec n\,dS=(\vec r_\rho\times\vec r_\varphi)\,d\rho d\varphi$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI)}$$"])],
-                    meta=dict(st=st_, par=par, surf="cone", h=h, F=(p, q, r, c), val=val, unit="pi"))
+                    meta=dict(st=st_, par=par, surf="cone", h=h, F=(p, q, r, c), val=val, unit="pi"), figure={"kind": "cone3d", "h": h})
 
 
 # ============================================================
@@ -405,7 +405,7 @@ def g_torus_scalar(rng):
                    solution=[rf"$\lvert\vec r_u\times\vec r_v\rvert={'' if r == 1 else r}({R}+{'' if r == 1 else r}\cos v)$ より $dS={'' if r == 1 else r}({R}+{'' if r == 1 else r}\cos v)\,du\,dv$",
                              rf"$S$ 上で ${ftex}={fpar}$",
                              rf"$$\iint_S\left({ftex}\right)dS=\int_0^{{2\pi}}\!\!\int_0^{{2\pi}}\left({fpar}\right){'' if r == 1 else r}({R}+{'' if r == 1 else r}\cos v)\,du\,dv={unit_tex(val, PI2)}$$"],
-                   meta=dict(st=st_, par=par, surf="torus", R=R, r=r, al=al, be=be, ga=ga, val=val, unit="pi2"))
+                   meta=dict(st=st_, par=par, surf="torus", R=R, r=r, al=al, be=be, ga=ga, val=val, unit="pi2"), figure={"kind": "torus3d", "R": R, "r": r})
 
 
 def torus_flux_parts(rng):
@@ -436,7 +436,7 @@ def g_torus_flux(rng):
                    solution=[rf"$\vec n\,dS=(\vec r_u\times\vec r_v)\,du\,dv$, $\vec r_u\times\vec r_v={N}$",
                              rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI2)}$$",
                              rf"(確かめ:$\nabla\cdot\vec F={p + q + s}$, 体積 $2\pi^2\cdot{R}\cdot{r * r}$ より同じ値。)"],
-                   meta=dict(st=st_, par=par, surf="torus", R=R, r=r, F=(p, q, s, d1, d3), val=val, unit="pi2"))
+                   meta=dict(st=st_, par=par, surf="torus", R=R, r=r, F=(p, q, s, d1, d3), val=val, unit="pi2"), figure={"kind": "torus3d", "R": R, "r": r})
 
 
 def guided_torus_flux(rng):
@@ -451,7 +451,7 @@ def guided_torus_flux(rng):
                     [Part(r"$\vec r_u\times\vec r_v$ を求めよ.", N, [rf"$\vec r_u\times\vec r_v={N}$(外向き)"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI2),
                           [r"$\vec n\,dS=(\vec r_u\times\vec r_v)\,du\,dv$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI2)}$$"])],
-                    meta=dict(st=st_, par=par, surf="torus", R=R, r=r, F=(p, q, s, d1, d3), val=val, unit="pi2"))
+                    meta=dict(st=st_, par=par, surf="torus", R=R, r=r, F=(p, q, s, d1, d3), val=val, unit="pi2"), figure={"kind": "torus3d", "R": R, "r": r})
 
 
 # ============================================================
