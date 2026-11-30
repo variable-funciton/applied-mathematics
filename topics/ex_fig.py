@@ -4,6 +4,8 @@
   {"kind": "polygon", "pts": [(0,0),(3,0),(3,4),(0,4)], "labels": ["O","A_0","A_1","A_2"]}
   {"kind": "sector", "R": 1, "deg": 60, "labels": ["O","A","B"]}
   {"kind": "curve3d", "pts": [[x...],[y...],[z...]]}      (Web のみ。LaTeX には出さない)
+  {"kind": "cylinder3d", "a": 2, "h": 3} / {"kind": "cone3d", "h": 2} / {"kind": "torus3d", "R": 3, "r": 1}
+      (曲面の面積分。トーラスは正射影で輪郭線を計算し, 隠れる線を破線にする)
 """
 import math
 
@@ -194,6 +196,104 @@ def _p3(p):
     return "(" + ",".join(f"{float(v):.3f}" for v in p) + ")"
 
 
+_TV_E, _TV_A = math.radians(28), math.radians(22)     # トーラスを見る向き(仰角・方位)
+_TV_D = np.array([math.cos(_TV_E) * math.cos(_TV_A), math.cos(_TV_E) * math.sin(_TV_A), math.sin(_TV_E)])   # 視点の方向
+_TV_X = np.array([-math.sin(_TV_A), math.cos(_TV_A), 0.0])
+_TV_Y = np.cross(_TV_D, _TV_X)
+
+
+def _torus_proj(p):
+    """正射影:画面の (横, 縦)。p は (3,) または (3, n)"""
+    return np.array([_TV_X @ p, _TV_Y @ p])
+
+
+def _torus_lines(R, r, nu=121):
+    """輪郭線(外側・内側)と断面の円(u = ±π/2)を, 見える部分と隠れる部分に分けた折れ線 [(点列, TikZ の線の指定)]"""
+    ts = np.linspace(0.02 * r, 2.4 * (R + r), 500)
+
+    def hidden(P):
+        """点から視点の方向へ伸ばした半直線が, トーラスの内部を通れば隠れている"""
+        Q = P[:, None, :] + _TV_D[:, None, None] * ts[None, :, None]          # (3, 点の数のための軸, 点)
+        f = (np.hypot(Q[0], Q[1]) - R) ** 2 + Q[2] ** 2 - r * r
+        return np.any(f < -1e-4 * r * r, axis=0)
+
+    u = np.linspace(0, 2 * np.pi, nu)
+    curves = []
+    a = _TV_D[0] * np.cos(u) + _TV_D[1] * np.sin(u)
+    for shift in (0.0, np.pi):                      # n·d = 0 となる v:輪郭線
+        v = np.arctan2(-a, _TV_D[2]) + shift
+        curves.append((np.array([(R + r * np.cos(v)) * np.cos(u), (R + r * np.cos(v)) * np.sin(u), r * np.sin(v)]), "very thick"))
+    t = np.linspace(0, 2 * np.pi, 73)
+    for sgn in (1, -1):                             # y 軸上の断面の円
+        curves.append((np.array([0 * t, sgn * (R + r * np.cos(t)), r * np.sin(t)]), "thick, red"))
+    out = []
+    for P, style in curves:
+        hid = hidden(P)
+        XY = _torus_proj(P).T
+        start = 0
+        for i in range(1, len(hid) + 1):
+            if i == len(hid) or hid[i] != hid[start]:
+                seg = XY[start:i + 1] if i < len(hid) else XY[start:i]
+                if len(seg) > 1:
+                    out.append((seg, style + (", dashed" if hid[start] else "")))
+                start = i
+    return out
+
+
+def _tikz_surface(spec):
+    """円柱面・円錐面・トーラス面の見取り図(球と同じ描き方:z 軸が上, y 軸が右, x 軸が左下)"""
+    k = spec["kind"]
+    out = []
+    if k == "cylinder3d":
+        a, h = spec["a"], spec["h"]
+        sc = 2.6 / max(a, h)
+        e = 0.32 * a
+        out += [rf"\begin{{tikzpicture}}[scale={sc:.3g}]",
+                rf"  \fill[blue!10] ({-a},0) arc (180:360:{a} and {e:.3f}) -- ({a},{h}) arc (0:180:{a} and {e:.3f}) -- cycle;",
+                rf"  \draw[thick, dashed] ({a},0) arc (0:180:{a} and {e:.3f});",
+                rf"  \draw[very thick] ({-a},0) arc (180:360:{a} and {e:.3f});",
+                rf"  \draw[very thick] (0,{h}) ellipse ({a} and {e:.3f});",
+                rf"  \draw[very thick] ({-a},0) -- ({-a},{h});  \draw[very thick] ({a},0) -- ({a},{h});",
+                rf"  \draw[->, thick] (0,0) -- ({1.6 * a:.2f},0) node[right] {{$y$}};",
+                rf"  \draw[->, thick] (0,0) -- (0,{h + 0.6 * max(a, h):.2f}) node[above] {{$z$}};",
+                rf"  \draw[->, thick] (0,0) -- ({-0.75 * a:.2f},{-0.75 * a:.2f}) node[below left] {{$x$}};",
+                rf"  \node[below right] at ({a},0) {{${a}$}};",
+                rf"  \node[right] at ({a},{h}) {{$z={h}$}};"]
+    elif k == "cone3d":
+        h = spec["h"]
+        sc = 2.4 / h
+        e = 0.32 * h
+        t0 = math.degrees(math.asin(e / h))          # 頂点から上の円に引いた接線の接点
+        xt, yt = h * math.cos(math.radians(t0)), h - e * e / h
+        out += [rf"\begin{{tikzpicture}}[scale={sc:.3g}]",
+                rf"  \fill[blue!10] (0,0) -- ({xt:.3f},{yt:.3f}) arc ({-t0:.2f}:{-180 + t0:.2f}:{h} and {e:.3f}) -- cycle;",
+                rf"  \draw[very thick] (0,{h}) ellipse ({h} and {e:.3f});",
+                rf"  \draw[very thick] ({-xt:.3f},{yt:.3f}) -- (0,0) -- ({xt:.3f},{yt:.3f});",
+                rf"  \draw[thick, dashed] (0,{h}) -- ({h},{h}) node[midway, above] {{${h}$}};",
+                rf"  \draw[->, thick] (0,0) -- ({1.6 * h:.2f},0) node[right] {{$y$}};",
+                rf"  \draw[->, thick] (0,0) -- (0,{1.6 * h:.2f}) node[above] {{$z$}};",
+                rf"  \draw[->, thick] (0,0) -- ({-0.6 * h:.2f},{-0.6 * h:.2f}) node[below left] {{$x$}};",
+                rf"  \node[right] at ({h},{h}) {{$z={h}$}};",
+                r"  \node[below right] at (0,0) {$\mathrm{O}$};"]
+    else:   # トーラス:斜め上から見た正射影。輪郭線と y 軸上の断面の円, 隠れる部分は破線
+        R, r = spec["R"], spec["r"]
+        sc = 2.4 / (R + r)
+        out += [rf"\begin{{tikzpicture}}[scale={sc:.3g}]"]
+        for vis, line in _torus_lines(R, r):
+            out.append(rf"  \draw[{line}] " + " -- ".join(f"({x:.3f},{y:.3f})" for x, y in vis) + ";")
+        P = lambda p: _torus_proj(np.array(p, float))  # noqa: E731
+        o, c, top = P((0, 0, 0)), P((0, R, 0)), P((0, R, r))
+        yx, zx, xx = P((0, R + r + 0.9, 0)), P((0, 0, r + 1.2)), P((R + r + 0.6, 0, 0))
+        out += [rf"  \draw[->, thick] ({o[0]:.3f},{o[1]:.3f}) -- ({yx[0]:.3f},{yx[1]:.3f}) node[right] {{$y$}};",
+                rf"  \draw[->, thick] ({o[0]:.3f},{o[1]:.3f}) -- ({zx[0]:.3f},{zx[1]:.3f}) node[above] {{$z$}};",
+                rf"  \draw[->, thick, densely dotted] ({o[0]:.3f},{o[1]:.3f}) -- ({xx[0]:.3f},{xx[1]:.3f}) node[below left] {{$x$}};",
+                rf"  \draw[thick, blue] ({o[0]:.3f},{o[1]:.3f}) -- ({c[0]:.3f},{c[1]:.3f}) node[midway, below] {{${R}$}};",
+                rf"  \draw[thick, red] ({c[0]:.3f},{c[1]:.3f}) -- ({top[0]:.3f},{top[1]:.3f}) node[midway, right] {{${r}$}};",
+                r"  \node[below left] at (0,0) {$\mathrm{O}$};"]
+    out.append(r"\end{tikzpicture}")
+    return out
+
+
 def tikz3d(spec):
     k = spec["kind"]
     out = []
@@ -237,6 +337,8 @@ def tikz3d(spec):
         out.append(rf"  \draw[very thick] {V(a,b,0)} -- {V(0,b,0)} -- {V(0,b,c)};")
         out.append(rf"  \draw[dashed] {V(0,0,0)} -- {V(a,0,0)};  \draw[dashed] {V(0,0,0)} -- {V(0,b,0)};  \draw[dashed] {V(0,0,0)} -- {V(0,0,c)};")
         out.append(rf"  \node[left] at ({a},0,0) {{${a}$}};  \node[below] at (0,{b},0) {{${b}$}};  \node[left] at (0,0,{c}) {{${c}$}};")
+    elif k in ("cylinder3d", "cone3d", "torus3d"):
+        return out + _tikz_surface(spec)
     elif k in ("sphere3d", "hemisphere3d", "disk3d"):
         # 球・半球・円板は、教科書によくある見取り図(輪郭の円 + 赤道の楕円)で描く
         R = spec["R"]
@@ -330,6 +432,26 @@ def plotly3d(spec, height=420):
              ((a, b, 0), (a, b, c)), ((a, 0, c), (a, b, c)), ((0, b, c), (a, b, c))]
         for p, q in E:
             fig.add_trace(go.Scatter3d(x=[p[0], q[0]], y=[p[1], q[1]], z=[p[2], q[2]], mode="lines", line=dict(color="black", width=5)))
+    elif k == "cylinder3d":
+        a, h = spec["a"], spec["h"]
+        t, z = np.meshgrid(np.linspace(0, 2 * np.pi, 60), np.linspace(0, h, 12))
+        fig.add_trace(go.Surface(x=a * np.cos(t), y=a * np.sin(t), z=z, opacity=0.45, showscale=False, colorscale="Blues"))
+        tt = np.linspace(0, 2 * np.pi, 120)
+        for zz in (0, h):
+            fig.add_trace(go.Scatter3d(x=a * np.cos(tt), y=a * np.sin(tt), z=0 * tt + zz, mode="lines", line=dict(color="#d62728", width=6)))
+    elif k == "cone3d":
+        h = spec["h"]
+        rr, t = np.meshgrid(np.linspace(0, h, 12), np.linspace(0, 2 * np.pi, 60))
+        fig.add_trace(go.Surface(x=rr * np.cos(t), y=rr * np.sin(t), z=rr, opacity=0.45, showscale=False, colorscale="Blues"))
+        tt = np.linspace(0, 2 * np.pi, 120)
+        fig.add_trace(go.Scatter3d(x=h * np.cos(tt), y=h * np.sin(tt), z=0 * tt + h, mode="lines", line=dict(color="#d62728", width=6)))
+    elif k == "torus3d":
+        R, r = spec["R"], spec["r"]
+        u, v = np.meshgrid(np.linspace(0, 2 * np.pi, 60), np.linspace(0, 2 * np.pi, 30))
+        fig.add_trace(go.Surface(x=(R + r * np.cos(v)) * np.cos(u), y=(R + r * np.cos(v)) * np.sin(u), z=r * np.sin(v),
+                                 opacity=0.5, showscale=False, colorscale="Blues"))
+        tt = np.linspace(0, 2 * np.pi, 120)
+        fig.add_trace(go.Scatter3d(x=R + r * np.cos(tt), y=0 * tt, z=r * np.sin(tt), mode="lines", line=dict(color="#d62728", width=6)))
     else:
         R = spec["R"]
         if k == "disk3d":
@@ -540,7 +662,7 @@ def tikz_fgraph(spec):
 def plotly_fig(spec, height=420):  # noqa: F811
     if spec is None:
         return None
-    if spec["kind"] in ("segment3d", "plane_tri3d", "box3d", "sphere3d", "hemisphere3d", "disk3d"):
+    if spec["kind"] in ("segment3d", "plane_tri3d", "box3d", "sphere3d", "hemisphere3d", "disk3d", "cylinder3d", "cone3d", "torus3d"):
         return plotly3d(spec, height)
     if spec["kind"] == "ellipse":
         return plotly_ellipse(spec, height)
@@ -555,7 +677,7 @@ def tikz(spec):  # noqa: F811
     """図の TikZ。spec["complex"] が真なら、全体をコメントアウトして出す(必要なら % を外して使う)"""
     if spec is None:
         return ""
-    if spec["kind"] in ("segment3d", "plane_tri3d", "box3d", "sphere3d", "hemisphere3d", "disk3d"):
+    if spec["kind"] in ("segment3d", "plane_tri3d", "box3d", "sphere3d", "hemisphere3d", "disk3d", "cylinder3d", "cone3d", "torus3d"):
         lines = [r"\begin{center}"] + tikz3d(spec) + [r"\end{center}"]
     elif spec["kind"] == "ellipse":
         lines = [r"\begin{center}"] + tikz_ellipse(spec) + [r"\end{center}"]
