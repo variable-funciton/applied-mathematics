@@ -12,6 +12,7 @@ from fractions import Fraction
 import numpy as np
 
 from topics.ex_ch2 import V, ev, pd, ptex, rand_terms, simplify
+from topics.ex_surf_curved import GUIDED_NAMES as CURVED_GUIDED, REGISTRY as CURVED
 from topics.ex_core import (vec_styled, Choice, ExamItem, Part, Problem, ProblemType, Retry, lin_tex, render, tex_fr, tex_root,
                             vtex)
 
@@ -1321,6 +1322,7 @@ REGISTRY = [
     ProblemType("garea", "グリーンの定理と面積", "標準", g_area_green),
     ProblemType("ssurf", "スカラー場の面積分", "基本", g_surface_scalar),
     ProblemType("flux", "ベクトル場の面積分(流束)", "標準", g_surface_flux),
+    *CURVED,                     # 球面・円柱面・円錐面・トーラス面(ex_surf_curved.py)
     ProblemType("gauss", "ガウスの発散定理", "標準", g_gauss, guided=guided_gauss),
     ProblemType("stokes", "ストークスの定理", "標準", g_stokes, guided=guided_stokes),
 ]
@@ -1336,7 +1338,7 @@ def _titled(p, title):
     return p
 
 
-GUIDED_NAMES = {"gline": "勾配と勾配場の線積分", "green": "グリーンの定理(被積分関数 → 線積分)",
+GUIDED_NAMES = {**CURVED_GUIDED, "gline": "勾配と勾配場の線積分", "green": "グリーンの定理(被積分関数 → 線積分)",
                 "vline_lin": "F·dr/dt → ベクトル場の線積分(成分が1次式)",
                 "green_c": "グリーンの定理(被積分関数が定数)",
                 "gauss": "発散 → ガウスの発散定理", "stokes": "回転 → ストークスの定理",
