@@ -137,6 +137,7 @@ CURRICULUM = {
             ("4. 関数の展開", c2.tab_expansion),
             ("5. 留数と留数定理", cf.tab_residue),
             ("5+. 実積分への応用", cf.tab_real_integral),
+            ("5++. 実積分への応用(長方形の積分路)", cf.tab_rect_integral),
         ],
     },
     "⑤ 偏微分方程式": {
@@ -187,6 +188,7 @@ CURRICULUM = {
             ("1. ガンマ関数", special.tab_gamma),
             ("2. ベータ関数", special.tab_beta),
             ("3. ガンマ関数とベータ関数の関係", special.tab_relation),
+            ("4. ガンマ関数の相補公式", special.tab_reflection),
             ("演習", ex_special.tab),
         ],
         "直交関数系": [

@@ -233,3 +233,140 @@ def tab_relation():
     show(fig)
     st.write(f"W_{n}:数値積分 **{num:.6f}**、公式 ({frac}){'·π/2' if n % 2 == 0 else ''} = **{exact:.6f}**")
     st.caption("漸化式 $W_n=\\frac{n-1}{n}W_{n-2}$(部分積分)からも同じ結果が得られる。")
+
+
+# ============================================================
+# 4. ガンマ関数の相補公式
+# ============================================================
+REFL_SPECIAL = [  # (s の TeX, s, Γ(s)Γ(1-s) の TeX)
+    (r"\frac12", 0.5, r"\pi"), (r"\frac13", 1 / 3, r"\frac{2\pi}{\sqrt3}"), (r"\frac14", 0.25, r"\sqrt2\,\pi"),
+    (r"\frac16", 1 / 6, r"2\pi"),
+]
+
+
+def refl_integral_num(s, n=40001):
+    """∫_{-∞}^{∞} e^{sx}/(1+e^x) dx(0 < s < 1)の数値積分"""
+    x = np.linspace(-60 / s, 60 / (1 - s), n)
+    f = np.exp(s * x - np.logaddexp(0, x))          # e^{sx}/(1+e^x) を桁あふれなしで
+    return float(trapz(f, x))
+
+
+def tab_reflection():
+    st.info("ガンマ関数には, $\\Gamma(s)$ と $\\Gamma(1-s)$ を掛けると三角関数になる, という美しい関係(**相補公式**, 反射公式)がある。"
+            "これを使うと $\\Gamma\\left(\\frac12\\right)=\\sqrt\\pi$ がすぐに出るほか, $\\int_0^\\infty\\frac{x^{m-1}}{1+x^n}dx$ のような積分も計算できる。"
+            "証明の最後の段階には, 複素関数の**留数定理**を使う。")
+
+    st.subheader("1. 相補公式")
+    st.latex(r"\Gamma(s)\,\Gamma(1-s)=\frac{\pi}{\sin\pi s}\qquad(s\ \text{は整数でない})")
+    st.markdown("左辺は $s=0,\\pm1,\\pm2,\\dots$ で $\\Gamma(s)$ か $\\Gamma(1-s)$ の極になり, 右辺も $\\sin\\pi s=0$ となる同じ点で発散する。"
+                "両辺のグラフはぴったり重なる。")
+    c = st.columns([1, 2])
+    s0 = c[0].slider("s", -2.4, 3.4, 0.3, 0.05, key="rf_s")
+    if abs(s0 - round(s0)) < 1e-9:
+        c[0].warning("$s$ が整数のときは両辺とも定義されない。")
+    else:
+        lhs = gamma_signed(s0) * gamma_signed(1 - s0)
+        c[0].latex(rf"\Gamma({s0:g})\,\Gamma({1 - s0:g})\approx{lhs:.6f}")
+        c[0].latex(rf"\frac{{\pi}}{{\sin({s0:g}\pi)}}\approx{PI / math.sin(PI * s0):.6f}")
+    xs = np.linspace(-2.5, 3.5, 2401)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        rhs = PI / np.sin(PI * xs)
+    rhs = np.where(np.abs(rhs) > 30, np.nan, rhs)
+    lhs = np.array([gamma_signed(x) * gamma_signed(1 - x) if abs(x - round(x)) > 1e-3 else np.nan for x in xs])
+    lhs = np.where(np.abs(lhs) > 30, np.nan, lhs)
+    fig = go.Figure()
+    fig.add_trace(go.Scatter(x=xs, y=rhs, name="π / sin πs", line=dict(color=GRAY, width=6)))
+    fig.add_trace(go.Scatter(x=xs, y=lhs, name="Γ(s) Γ(1 − s)", line=dict(color=C1, width=2, dash="dash")))
+    for k in range(-2, 4):
+        fig.add_vline(x=k, line=dict(color="#ccc", dash="dot"))
+    if abs(s0 - round(s0)) > 1e-9:
+        fig.add_trace(go.Scatter(x=[s0], y=[PI / math.sin(PI * s0)], mode="markers", marker=dict(size=11, color=C2), name="選んだ s"))
+    layout(fig, None, xlab="s", height=380, yrange=[-15, 15])
+    with c[1]:
+        show(fig)
+    st.markdown("**すぐにわかること**")
+    st.markdown("| $s$ | " + " | ".join(f"${t}$" for t, _, _ in REFL_SPECIAL) + " |\n|---|" + "---|" * len(REFL_SPECIAL) + "\n"
+                "| $\\Gamma(s)\\Gamma(1-s)$ | " + " | ".join(f"${v}$" for _, _, v in REFL_SPECIAL) + " |")
+    st.markdown("- $s=\\frac12$ とすると $\\Gamma\\left(\\frac12\\right)^2=\\pi$, $\\Gamma\\left(\\frac12\\right)>0$ より $\\Gamma\\left(\\frac12\\right)=\\sqrt\\pi$"
+                "(「3. ガンマ関数とベータ関数の関係」のガウス積分と同じ結果)。\n"
+                "- $\\Gamma(1+s)=s\\Gamma(s)$ と組み合わせると $\\Gamma(1+s)\\Gamma(1-s)=\\dfrac{\\pi s}{\\sin\\pi s}$。"
+                "$s\\to0$ で両辺が $1$ に近づくことも確かめられる。\n"
+                "- $\\Gamma\\left(\\frac13\\right)$ の値そのものは簡単な形では書けないが, $\\Gamma\\left(\\frac13\\right)\\Gamma\\left(\\frac23\\right)=\\dfrac{2\\pi}{\\sqrt3}$ のように**積**は求まる。")
+
+    st.subheader("2. 証明の準備:ベータ関数から実積分へ")
+    st.markdown("$0<s<1$ とする。「3. ガンマ関数とベータ関数の関係」の $B(p,q)=\\dfrac{\\Gamma(p)\\Gamma(q)}{\\Gamma(p+q)}$ で $p=s$, $q=1-s$ とすると, $\\Gamma(1)=1$ より")
+    st.latex(r"\Gamma(s)\Gamma(1-s)=B(s,1-s)=\int_0^1u^{s-1}(1-u)^{-s}\,du")
+    st.markdown("$u=\\dfrac{t}{1+t}$($du=\\dfrac{dt}{(1+t)^2}$, $1-u=\\dfrac{1}{1+t}$)と置換し, さらに $t=e^x$ と置換すると")
+    st.latex(r"\Gamma(s)\Gamma(1-s)=\int_0^\infty\frac{t^{s-1}}{1+t}\,dt=\int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx")
+    st.markdown("あとはこの積分が $\\dfrac{\\pi}{\\sin\\pi s}$ になることを示せばよい。ここで複素関数の留数定理を使う。")
+    c = st.columns([1, 2])
+    s1 = c[0].slider("s(0 < s < 1)", 0.05, 0.95, 0.3, 0.05, key="rf_s2")
+    c[0].metric(r"$\int_{-\infty}^{\infty} \frac{e^{sx}}{1+e^x}\,dx$(数値積分)", f"{refl_integral_num(s1):.6f}")
+    c[0].metric(r"$\pi / \sin \pi s$", f"{PI / math.sin(PI * s1):.6f}")
+    x = np.linspace(-25, 25, 1001)
+    fx = np.exp(s1 * x - np.logaddexp(0, x))
+    fig = go.Figure(go.Scatter(x=x, y=fx, fill="tozeroy", line=dict(color=C1), name="e^{sx}/(1+e^x)"))
+    layout(fig, "被積分関数(左は e^{sx}, 右は e^{−(1−s)x} のように減衰)", xlab="x", height=300)
+    with c[1]:
+        show(fig)
+
+    st.subheader("3. 留数定理による計算(概略)")
+    st.markdown("$f(z)=\\dfrac{e^{sz}}{1+e^z}$ を, 実軸上の $[-R,R]$ と, それを $2\\pi i$ だけ上に平行移動した辺からなる**長方形**の周に沿って積分する。")
+    st.markdown("1. $e^{z+2\\pi i}=e^z$ なので, 上の辺では $f(x+2\\pi i)=e^{2\\pi is}f(x)$。向きは逆なので, 上下の辺の和は $(1-e^{2\\pi is})\\int_{-R}^{R}f(x)\\,dx$。\n"
+                "2. 縦の辺の積分は $R\\to\\infty$ で $0$ になる($0<s<1$ を使う)。\n"
+                "3. 長方形の内部の極は $1+e^z=0$ となる $z=\\pi i$ だけで, 留数は $\\mathrm{Res}=\\dfrac{e^{s\\pi i}}{e^{\\pi i}}=-e^{\\pi is}$。")
+    st.latex(r"(1-e^{2\pi is})\int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx=2\pi i\cdot(-e^{\pi is})"
+             r"\ \Longrightarrow\ \int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx=\frac{2\pi i}{e^{\pi is}-e^{-\pi is}}=\frac{\pi}{\sin\pi s}")
+    st.caption("長方形の積分路を動かして, 各辺の積分を確かめるページは ④ 複素関数 第2章「5++. 実積分への応用(長方形の積分路)」。"
+               "$0<s<1$ で示したあと, 両辺を $s$ の関数として延長すると, 整数以外のすべての $s$ で成り立つ($\\Gamma(s+1)=s\\Gamma(s)$ と $\\sin\\pi(s+1)=-\\sin\\pi s$ から)。")
+
+    st.subheader("4. 応用:$\\displaystyle\\int_0^\\infty\\frac{x^{m-1}}{1+x^n}\\,dx$")
+    st.markdown("$t=x^n$ と置換すると $dx=\\dfrac1n t^{\\frac1n-1}dt$ で")
+    st.latex(r"\int_0^\infty\frac{x^{m-1}}{1+x^n}\,dx=\frac1n\int_0^\infty\frac{t^{\frac mn-1}}{1+t}\,dt"
+             r"=\frac1n\Gamma\!\left(\frac mn\right)\Gamma\!\left(1-\frac mn\right)=\frac{\pi}{n\sin\frac{m\pi}{n}}\qquad(0<m<n)")
+    c = st.columns([1, 2])
+    nn = c[0].select_slider("n", [2, 3, 4, 5, 6, 8], 4, key="rf_n")
+    mm = c[0].select_slider("m", list(range(1, nn)), 1, key="rf_m")
+    xg = np.exp(np.linspace(-40, 40 / max(nn - mm, 1), 60001))
+    num = float(trapz(xg ** mm / (1 + xg ** nn), np.log(xg)))
+    c[0].latex(rf"\int_0^\infty\frac{{{'x^{' + str(mm - 1) + '}' if mm > 2 else ('x' if mm == 2 else '1')}}}{{1+x^{{{nn}}}}}\,dx")
+    c[0].metric("数値積分", f"{num:.6f}")
+    c[0].metric(r"$\pi / (n \sin (m\pi/n))$", f"{PI / (nn * math.sin(mm * PI / nn)):.6f}")
+    xx = np.linspace(0, 4, 801)
+    fig = go.Figure(go.Scatter(x=xx, y=xx ** (mm - 1) / (1 + xx ** nn), fill="tozeroy", line=dict(color=C3)))
+    layout(fig, None, xlab="x", height=280)
+    with c[1]:
+        show(fig)
+
+    st.subheader("5. 歴史")
+    st.markdown(r"""
+| 年 | できごと |
+|---|---|
+| 1729〜1730 | オイラー(L. Euler)がゴールドバッハへの手紙で, 階乗を整数でない数に広げる式(のちのガンマ関数)を示す |
+| 1772 | オイラーが論文(E421)の §43 で相補公式を示す(オイラーの記法では $[\lambda]\cdot[-\lambda]=\dfrac{\pi\lambda}{\sin\pi\lambda}$, $[\lambda]=\lambda!$) |
+| 1781 発表(1794 刊行) | オイラーが論文で $\int_0^\infty\frac{x^{m-1}}{1+x^n}dx=\frac{\pi}{n\sin\frac{m\pi}{n}}$ をまとめる(以前に見つけていたと書いている) |
+| 19世紀初め | ルジャンドル(A.-M. Legendre)がガンマ関数に記号 $\Gamma$ を使う |
+| 1820年代〜 | コーシー(A.-L. Cauchy)の留数の理論により, このような実積分を複素積分で統一的に計算できるようになる |
+""")
+    st.caption("ガンマ関数の歴史の全体像は Davis(1959)の解説が詳しい。")
+
+    with st.expander("練習問題"):
+        st.markdown("**問1** $\\Gamma\\left(\\frac14\\right)\\Gamma\\left(\\frac34\\right)$ を求めよ。")
+        st.markdown("**問2** $\\Gamma\\left(\\frac43\\right)\\Gamma\\left(\\frac23\\right)$ を求めよ。")
+        st.markdown("**問3** $\\displaystyle\\int_0^\\infty\\frac{dx}{1+x^3}$ を求めよ。")
+        st.markdown("**問4** $\\displaystyle\\int_0^\\infty\\frac{dt}{\\sqrt t\\,(1+t)}$ を相補公式を使って求め, $t=u^2$ と置換して直接計算した値と比べよ。")
+        if st.toggle("解答・解説を表示", key="pr_sp_refl"):
+            st.markdown("**答1** $s=\\frac14$ で $\\dfrac{\\pi}{\\sin\\frac\\pi4}=\\sqrt2\\,\\pi$。")
+            st.markdown("**答2** $\\Gamma\\left(\\frac43\\right)=\\frac13\\Gamma\\left(\\frac13\\right)$ より $\\dfrac13\\cdot\\dfrac{\\pi}{\\sin\\frac\\pi3}=\\dfrac13\\cdot\\dfrac{2\\pi}{\\sqrt3}=\\dfrac{2\\sqrt3}{9}\\pi$。")
+            st.markdown("**答3** $m=1$, $n=3$ で $\\dfrac{\\pi}{3\\sin\\frac\\pi3}=\\dfrac{2\\pi}{3\\sqrt3}=\\dfrac{2\\sqrt3}{9}\\pi$。")
+            st.markdown("**答4** $s=\\frac12$ で $\\Gamma\\left(\\frac12\\right)^2=\\pi$。$t=u^2$ とすると $\\int_0^\\infty\\dfrac{2\\,du}{1+u^2}=2\\cdot\\dfrac\\pi2=\\pi$ で一致する。")
+
+    from topics.fourier_apps import refs
+    from topics.fourier_kernels import page_refs
+    page_refs([("euler1772", "相補公式(§43)。"), ("euler1794", r"$\int_0^\infty \frac{x^{m-1}}{1+x^n}\,dx$ の公式。"), ("davis1959", "ガンマ関数の歴史の解説。"),
+               ("ahlfors1979", "留数による実積分の計算。"), ("nist2010", "第5章:ガンマ関数の公式。")])
+    refs([("DLMF §5.5 Gamma Function: Functional Relations", "https://dlmf.nist.gov/5.5", "相補公式(5.5.3)などの関係式(英語)"),
+          ("Euler and the Multiplication Formula for the Γ-Function(arXiv:1901.03400)", "https://arxiv.org/abs/1901.03400",
+           "オイラーの論文 E421 の相補公式(§43)の解説(英語)"),
+          ("On the values of integrals with the variable taken from x=0 to x=∞(arXiv:0705.4640)", "https://arxiv.org/abs/0705.4640",
+           "オイラーの論文(1781 年発表)の英訳(英語)")])

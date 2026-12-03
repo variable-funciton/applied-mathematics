@@ -491,6 +491,159 @@ def guided_rational(rng):
                    dict(f=lambda x: x ** m / (x + cc) ** n, a=0, b=math.inf))
 
 
+# ============================================================
+# ガンマ関数の相補公式 Γ(s)Γ(1−s) = π / sin πs
+# ============================================================
+# sin(π·p/q) の値を c√m(m = 1, 2, 3)で:q = 2, 3, 4, 6
+SIN = {F(1, 6): (F(1, 2), 1), F(1, 4): (F(1, 2), 2), F(1, 3): (F(1, 2), 3), F(1, 2): (F(1), 1),
+       F(2, 3): (F(1, 2), 3), F(3, 4): (F(1, 2), 2), F(5, 6): (F(1, 2), 1)}
+COS = {F(1, 6): (F(1, 2), 3), F(1, 4): (F(1, 2), 2), F(1, 3): (F(1, 2), 1), F(2, 3): (F(-1, 2), 1),
+       F(3, 4): (F(-1, 2), 2), F(5, 6): (F(-1, 2), 3)}
+S_CHOICES = list(SIN)
+
+
+def rad_pi(c, m):
+    """c √m π の TeX(分母は有理化してある形)"""
+    c = F(c)
+    if c == 0:
+        return "0"
+    sg = "-" if c < 0 else ""
+    a = abs(c)
+    root = "" if m == 1 else rf"\sqrt{{{m}}}"
+    num = (str(a.numerator) if (a.numerator != 1 or m == 1 and a.denominator != 1) else "") + root
+    if a.denominator == 1:
+        return sg + (num if num else "") + (r"\,\pi" if root else r"\pi")
+    if not root:                                     # \dfrac{2\pi}{3} の形
+        return sg + rf"\dfrac{{{'' if a.numerator == 1 else a.numerator}\pi}}{{{a.denominator}}}"
+    return sg + rf"\dfrac{{{num or '1'}}}{{{a.denominator}}}" + r"\,\pi"
+
+
+def pi_over(cm, k=F(1)):
+    """k π / (c√m) = (k / (c m)) √m π"""
+    c, m = cm
+    return (F(k) / (c * m), m)
+
+
+def val(cm):
+    return float(cm[0]) * math.sqrt(cm[1]) * math.pi
+
+
+def gtex(x):
+    return rf"\Gamma\left({fr(x)}\right)".replace(r"\frac", r"\dfrac")
+
+
+def g_refl(rng):
+    s_ = rng.choice(S_CHOICES)
+    ok = pi_over(SIN[s_])
+    cands = [(rad_pi(*SIN[s_]), val(SIN[s_]), r"相補公式は $\dfrac{\pi}{\sin\pi s}$($\pi\sin\pi s$ ではない)。")]
+    if s_ in COS:
+        cc = (abs(COS[s_][0]), COS[s_][1])
+        cands.append((rad_pi(*pi_over(cc)), val(pi_over(cc)), r"$\sin$ と $\cos$ を取り違えていないか。"))
+    cands += [(rad_pi(*pi_over(SIN[s_], 2)), val(pi_over(SIN[s_], 2)), r"分子は $2\pi$ ではなく $\pi$。"),
+              (rad_pi(*pi_over(SIN[s_], F(1, 2))), val(pi_over(SIN[s_], F(1, 2))), r"分子は $\pi$($\dfrac{\pi}{2}$ ではない)。"),
+              (r"\sqrt{\pi}", math.sqrt(math.pi), r"$\Gamma\left(\frac12\right)=\sqrt\pi$ だが, ここでは2つの積. ")]
+    return Problem("ガンマ関数の相補公式", "基本",
+                   rf"相補公式 $\Gamma(s)\Gamma(1-s)=\dfrac{{\pi}}{{\sin\pi s}}$ を使って, ${gtex(s_)}{gtex(1 - s_)}$ を求めよ。",
+                   pick_choices((rad_pi(*ok), val(ok)), cands),
+                   hints=[rf"$s={fr(s_)}$ とする。", rf"$\sin\dfrac{{{s_.numerator if s_.numerator > 1 else ''}\pi}}{{{s_.denominator}}}$ の値を求める。"],
+                   solution=[rf"$s={fr(s_)}$ として $$\Gamma(s)\Gamma(1-s)=\frac{{\pi}}{{\sin\pi s}}=\frac{{\pi}}{{{rad_pi(*SIN[s_]).replace(r'\,\pi', '').replace(r'\pi', '') or '1'}}}={rad_pi(*ok)}$$"],
+                   meta=dict(s=s_, value=val(ok)))
+
+
+def shift_factor(s_, a, b):
+    """Γ(a + s) Γ(b − s) = (∏_{j<a}(s + j)) (∏_{1≤j<b}(j − s)) Γ(s) Γ(1 − s)"""
+    f = F(1)
+    for j in range(a):
+        f *= s_ + j
+    for j in range(1, b):
+        f *= j - s_
+    return f
+
+
+def refl_shift_parts(rng):
+    a, b = rng.choice([(1, 1), (0, 2), (1, 2), (2, 1)])
+    # 係数が2つ掛かるときは, 分母が大きくならない s に限る
+    s_ = rng.choice(S_CHOICES if a + b <= 2 else [F(1, 2), F(1, 3), F(2, 3), F(1, 4), F(3, 4)])
+    k = shift_factor(s_, a, b)
+    base = pi_over(SIN[s_])
+    ok = (base[0] * k, base[1])
+    return s_, a, b, k, base, ok
+
+
+def g_refl_shift(rng):
+    s_, a, b, k, base, ok = refl_shift_parts(rng)
+    wrong = F(1)
+    for j in range(a):
+        wrong *= s_ + j + 1
+    for j in range(1, b):
+        wrong *= j + 1 - s_
+    cands = [(rad_pi(*base), val(base), r"$\Gamma(x+1)=x\Gamma(x)$ で出てくる係数を忘れていないか。"),
+             (rad_pi(base[0] * wrong, base[1]), val((base[0] * wrong, base[1])), r"$\Gamma(x+1)=x\Gamma(x)$($(x+1)\Gamma(x)$ ではない)。"),
+             (rad_pi(base[0] / k, base[1]), val((base[0] / k, base[1])), "係数は掛ける(割るのではない)。"),
+             (rad_pi(SIN[s_][0] * k, SIN[s_][1]), val((SIN[s_][0] * k, SIN[s_][1])), r"相補公式は $\dfrac{\pi}{\sin\pi s}$。")]
+    steps = []
+    if a:
+        steps.append(rf"${gtex(s_ + a)}=" + r"\cdot ".join(fr(s_ + j) for j in reversed(range(a))) + rf"\cdot{gtex(s_)}$")
+    if b > 1:
+        steps.append(rf"${gtex(b - s_)}=" + r"\cdot ".join(fr(j - s_) for j in reversed(range(1, b))) + rf"\cdot{gtex(1 - s_)}$")
+    return Problem("ガンマ関数の相補公式(ずらした形)", "標準",
+                   rf"$\Gamma(x+1)=x\Gamma(x)$ と相補公式 $\Gamma(s)\Gamma(1-s)=\dfrac{{\pi}}{{\sin\pi s}}$ を使って, ${gtex(s_ + a)}{gtex(b - s_)}$ を求めよ。",
+                   pick_choices((rad_pi(*ok), val(ok)), cands),
+                   hints=[rf"${gtex(s_)}{gtex(1 - s_)}$ の形に直す。"],
+                   solution=steps + [rf"$${gtex(s_ + a)}{gtex(b - s_)}={fr(k).replace(chr(92) + 'frac', chr(92) + 'dfrac')}\cdot{gtex(s_)}{gtex(1 - s_)}={rad_pi(*ok)}$$"],
+                   meta=dict(s=s_, a=a, b=b, value=val(ok)))
+
+
+def refl_int_parts(rng):
+    n = rng.choice([2, 3, 4, 6])
+    k = rng.choice(list(range(0, n - 1)))
+    a = F(k + 1, n)
+    ok = pi_over(SIN[a], F(1, n))
+    integrand = (r"\dfrac{1}{1+x^{%d}}" % n) if k == 0 else (r"\dfrac{x}{1+x^{%d}}" % n if k == 1 else r"\dfrac{x^{%d}}{1+x^{%d}}" % (k, n))
+    return n, k, a, ok, integrand
+
+
+def g_refl_int(rng):
+    n, k, a, ok, integrand = refl_int_parts(rng)
+    nofac = pi_over(SIN[a])
+    cands = [(rad_pi(*nofac), val(nofac), r"$t=x^n$ と置換すると $dx=\dfrac1n t^{\frac1n-1}dt$:$\dfrac1n$ を忘れていないか。"),
+             (rad_pi(*pi_over(SIN[a], F(n))), val(pi_over(SIN[a], F(n))), r"$\dfrac1n$ を掛ける($n$ 倍ではない)。")]
+    if k >= 1 and F(k, n) in SIN:
+        w = pi_over(SIN[F(k, n)], F(1, n))
+        cands.append((rad_pi(*w), val(w), r"$t^{s-1}$ の形にすると $s=\dfrac{k+1}{n}$($\dfrac kn$ ではない)。"))
+    if a in COS:
+        cc = (abs(COS[a][0]), COS[a][1])
+        w = pi_over(cc, F(1, n))
+        cands.append((rad_pi(*w), val(w), r"$\sin$ と $\cos$ を取り違えていないか。"))
+    cands.append((rad_pi(SIN[a][0] / n, SIN[a][1]), val((SIN[a][0] / n, SIN[a][1])), r"相補公式は $\dfrac{\pi}{\sin\pi s}$。"))
+    return Problem("相補公式を使う積分", "標準",
+                   rf"$\displaystyle\int_0^\infty{integrand}\,dx$ を求めよ。ただし $\displaystyle\int_0^\infty\frac{{t^{{s-1}}}}{{1+t}}\,dt=\Gamma(s)\Gamma(1-s)=\frac{{\pi}}{{\sin\pi s}}$($0<s<1$)である。",
+                   pick_choices((rad_pi(*ok), val(ok)), cands),
+                   hints=[rf"$t=x^{{{n}}}$ と置換する。$dx=\dfrac{{1}}{{{n}}}t^{{\frac{{1}}{{{n}}}-1}}dt$。"],
+                   solution=[rf"$t=x^{{{n}}}$ と置換すると $$\int_0^\infty{integrand}\,dx=\frac{{1}}{{{n}}}\int_0^\infty\frac{{t^{{{fr(a)}-1}}}}{{1+t}}\,dt=\frac{{1}}{{{n}}}\cdot\frac{{\pi}}{{\sin\frac{{{a.numerator if a.numerator > 1 else ''}\pi}}{{{a.denominator}}}}}={rad_pi(*ok)}$$"],
+                   meta=dict(n=n, k=k, value=val(ok)))
+
+
+def guided_refl_shift(rng):
+    s_, a, b, k, base, ok = refl_shift_parts(rng)
+    return ExamItem("ガンマ関数の相補公式",
+                    r"相補公式 $\Gamma(s)\Gamma(1-s)=\dfrac{\pi}{\sin\pi s}$ と $\Gamma(x+1)=x\Gamma(x)$ を用いて, 次の値を求めよ.",
+                    [Part(rf"${gtex(s_)}{gtex(1 - s_)}$", rad_pi(*base), [rf"$s={fr(s_)}$ として $\dfrac{{\pi}}{{\sin\pi s}}={rad_pi(*base)}$"]),
+                     Part(rf"${gtex(s_ + a)}{gtex(b - s_)}$", rad_pi(*ok),
+                          [rf"$${gtex(s_ + a)}{gtex(b - s_)}={fr(k).replace(chr(92) + 'frac', chr(92) + 'dfrac')}\cdot{gtex(s_)}{gtex(1 - s_)}={rad_pi(*ok)}$$"])],
+                    meta=dict(s=s_, a=a, b=b, value=val(ok)))
+
+
+def guided_refl_int(rng):
+    n, k, a, ok, integrand = refl_int_parts(rng)
+    return ExamItem("相補公式を使う積分",
+                    rf"$I=\displaystyle\int_0^\infty{integrand}\,dx$ とする. $\displaystyle\int_0^\infty\frac{{t^{{s-1}}}}{{1+t}}\,dt=\Gamma(s)\Gamma(1-s)$($0<s<1$)と相補公式 $\Gamma(s)\Gamma(1-s)=\dfrac{{\pi}}{{\sin\pi s}}$ を用いて, 次の問いに答えよ.",
+                    [Part(rf"$t=x^{{{n}}}$ と置換して, $I$ をガンマ関数で表せ.", rf"I=\dfrac{{1}}{{{n}}}{gtex(a)}{gtex(1 - a)}",
+                          [rf"$dx=\dfrac{{1}}{{{n}}}t^{{\frac{{1}}{{{n}}}-1}}dt$ より $I=\dfrac{{1}}{{{n}}}\displaystyle\int_0^\infty\frac{{t^{{{fr(a)}-1}}}}{{1+t}}\,dt$"]),
+                     Part(r"$I$ の値を求めよ.", rad_pi(*ok), [rf"$$I=\frac{{1}}{{{n}}}\cdot\frac{{\pi}}{{\sin\frac{{{a.numerator if a.numerator > 1 else ''}\pi}}{{{a.denominator}}}}}={rad_pi(*ok)}$$"])],
+                    meta=dict(n=n, k=k, value=val(ok)))
+
+
 REGISTRY = [
     ProblemType("sp_gamma", "ガンマ関数の値", "基本", g_gamma_half),
     ProblemType("sp_bpoly", "ベータ関数で表す(基本形)", "基本", g_beta_poly),
@@ -502,9 +655,13 @@ REGISTRY = [
     ProblemType("sp_bsemi", "ベータ関数で表す(半円型)", "標準", g_beta_semi, guided=guided_semi),
     ProblemType("sp_brational", "ベータ関数で表す(無限区間の分数式)", "標準", g_beta_rational, guided=guided_rational),
     ProblemType("sp_blog", "ベータ関数で表す(対数)", "標準", g_beta_log),
+    ProblemType("sp_refl", "ガンマ関数の相補公式", "基本", g_refl),
+    ProblemType("sp_reflshift", "ガンマ関数の相補公式(ずらした形)", "標準", g_refl_shift, guided=guided_refl_shift),
+    ProblemType("sp_reflint", "相補公式を使う積分", "標準", g_refl_int, guided=guided_refl_int),
 ]
 GUIDED_NAMES = {"sp_binterval": "ベータ関数で表す → 値(区間 [a, b])", "sp_bsemi": "ベータ関数で表す → 値(半円型)",
-                "sp_brational": "ベータ関数で表す → 値(無限区間の分数式)"}
+                "sp_brational": "ベータ関数で表す → 値(無限区間の分数式)",
+                "sp_reflshift": "相補公式 → ずらした形の値", "sp_reflint": "置換してガンマ関数で表す → 値(相補公式)"}
 
 
 def tab():
