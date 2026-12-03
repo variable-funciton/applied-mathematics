@@ -411,3 +411,88 @@ def tab_real_integral():
             st.markdown("**答7**")
             st.latex(r"\mathrm{Res}\left(\frac{1}{z^2+1},\,i\right)=\frac{1}{2i},\quad 2\pi i\cdot\frac{1}{2i}=\pi")
             st.write("半円上では $\\left|\\int_{C_R}\\right|\\le \\pi R\\cdot\\frac{1}{R^2-1}\\to 0$。")
+
+
+# ============================================================
+# 5++. 実積分への応用(長方形の積分路)
+# ============================================================
+RECT = {
+    "e^{sx}/(1+e^x)(ガンマ関数の相補公式)": dict(h=2 * PI, tex=r"\int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx", ans=r"\frac{\pi}{\sin\pi s}",
+                                         f=lambda z, s: np.exp(s * z) / (1 + np.exp(z)), pole=1j * PI, res=lambda s: -np.exp(1j * PI * s),
+                                         shift=lambda s: np.exp(2j * PI * s), exact=lambda s: PI / np.sin(PI * s), uses_s=True),
+    "1/cosh x": dict(h=PI, tex=r"\int_{-\infty}^{\infty}\frac{dx}{\cosh x}", ans=r"\pi",
+                     f=lambda z, s: 1 / np.cosh(z), pole=1j * PI / 2, res=lambda s: -1j, shift=lambda s: -1.0 + 0j,
+                     exact=lambda s: PI, uses_s=False),
+}
+
+
+def rect_sides(F, s, R, n=4001):
+    """長方形 −R → R → R + ih → −R + ih → −R の4辺の積分(反時計回り)"""
+    h = F["h"]
+    x = np.linspace(-R, R, n)
+    y = np.linspace(0, h, n)
+    f = lambda z: F["f"](z, s)  # noqa: E731
+    bottom = trapz(f(x + 0j), x)
+    right = trapz(f(R + 1j * y) * 1j, y)
+    top = -trapz(f(x + 1j * h), x)
+    left = -trapz(f(-R + 1j * y) * 1j, y)
+    return complex(bottom), complex(right), complex(top), complex(left)
+
+
+def tab_rect_integral():
+    st.info("半円の代わりに**長方形**の積分路を使う方法。$e^z$ が周期 $2\\pi i$ をもつことを使うと, 上の辺の積分が下の辺(求めたい実積分)の定数倍になる。"
+            "⑦ 特殊関数の「ガンマ関数の相補公式」$\\Gamma(s)\\Gamma(1-s)=\\dfrac{\\pi}{\\sin\\pi s}$ の証明の最後の段階がこの計算である。")
+    name = st.selectbox("求める積分", list(RECT), key="rc_f")
+    F = RECT[name]
+    c = st.columns(2)
+    s = c[0].slider("s(0 < s < 1)", 0.05, 0.95, 0.3, 0.05, key="rc_s") if F["uses_s"] else 0.0
+    R = c[1].slider("長方形の横の長さの半分 R", 1.0, 20.0, 4.0, 0.5, key="rc_R")
+    st.latex(F["tex"] + "=" + F["ans"] + rf"\approx {F['exact'](s):.6f}" if F["uses_s"] else F["tex"] + "=" + F["ans"])
+    h = F["h"]
+    b, r_, t, l_ = rect_sides(F, s, R)
+    res = F["res"](s)
+    fig = go.Figure(go.Scatter(x=[-R, R, R, -R, -R], y=[0, 0, h, h, 0], mode="lines", fill="toself", fillcolor="rgba(31,119,180,0.10)",
+                               line=dict(color=C1, width=3), name="長方形"))
+    for (x0, y0), (x1, y1), lab in [((-R / 2, 0), (R / 2, 0), "下の辺"), ((R, h * 0.3), (R, h * 0.7), "右の辺"),
+                                     ((R / 2, h), (-R / 2, h), "上の辺"), ((-R, h * 0.7), (-R, h * 0.3), "左の辺")]:
+        fig.add_annotation(x=x1, y=y1, ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y", showarrow=True, arrowhead=3,
+                           arrowsize=1.5, arrowwidth=2, arrowcolor=C1, text="")
+    p = F["pole"]
+    fig.add_trace(go.Scatter(x=[p.real], y=[p.imag], mode="markers+text", marker=dict(symbol="x", size=13, color=C2, line=dict(width=3)),
+                             text=[f"極 z = {'πi' if h > 4 else 'πi/2'}"], textposition="top right", showlegend=False))
+    layout(fig, height=330, xlab="Re z", ylab="Im z", legend=False, xrange=(-R * 1.15 - 0.5, R * 1.15 + 0.5), yrange=(-1, h + 1.2))
+    cA, cB = st.columns([3, 2])
+    with cA:
+        show(fig)
+    with cB:
+        st.latex(r"\text{下}=" + fmt_c(b, 5).replace("−", "-"))
+        st.latex(r"\text{右}=" + fmt_c(r_, 5).replace("−", "-"))
+        st.latex(r"\text{上}=" + fmt_c(t, 5).replace("−", "-"))
+        st.latex(r"\text{左}=" + fmt_c(l_, 5).replace("−", "-"))
+        st.latex(r"\text{合計}=" + fmt_c(b + r_ + t + l_, 5).replace("−", "-"))
+        st.latex(r"2\pi i\,\mathrm{Res}=" + fmt_c(2j * PI * res, 5).replace("−", "-"))
+        st.caption("どの $R$ でも合計は留数定理の値に一致する。$R$ を大きくすると縦の辺が $0$ に近づき, "
+                   "上の辺は下の辺の定数倍になる。")
+    Rs = np.linspace(1, 20, 40)
+    sides = [rect_sides(F, s, rr, 1201) for rr in Rs]
+    fig = go.Figure(go.Scatter(x=Rs, y=[abs(v[1]) + abs(v[3]) for v in sides], line=dict(color=C2), name="|右| + |左|"))
+    layout(fig, title="縦の辺の積分の大きさ → 0", xlab="R", height=260)
+    show(fig)
+
+    st.subheader("計算の流れ")
+    if F["uses_s"]:
+        st.markdown("$f(z)=\\dfrac{e^{sz}}{1+e^z}$($0<s<1$), 長方形の高さは $2\\pi$。")
+        st.markdown("1. **上の辺**:$e^{x+2\\pi i}=e^x$ より $f(x+2\\pi i)=e^{2\\pi is}f(x)$。向きが逆なので, 上の辺の積分 $=-e^{2\\pi is}\\times$(下の辺の積分)。\n"
+                    "2. **縦の辺**:右の辺では $|f(R+iy)|\\le\\dfrac{e^{sR}}{e^R-1}\\to0$($s<1$), 左の辺では $|f(-R+iy)|\\le\\dfrac{e^{-sR}}{1-e^{-R}}\\to0$($s>0$)。\n"
+                    "3. **留数**:内部の極は $e^z=-1$ となる $z=\\pi i$ だけ(1位の極)。$\\mathrm{Res}=\\dfrac{e^{s\\pi i}}{(1+e^z)^{\\prime}}\\Big|_{z=\\pi i}=\\dfrac{e^{s\\pi i}}{e^{\\pi i}}=-e^{\\pi is}$。")
+        st.latex(r"(1-e^{2\pi is})I=-2\pi i\,e^{\pi is}\ \Longrightarrow\ I=\frac{-2\pi i\,e^{\pi is}}{1-e^{2\pi is}}=\frac{2\pi i}{e^{\pi is}-e^{-\pi is}}=\frac{\pi}{\sin\pi s}")
+    else:
+        st.markdown("$f(z)=\\dfrac{1}{\\cosh z}$, 長方形の高さは $\\pi$。$\\cosh(x+\\pi i)=-\\cosh x$ なので, 上の辺の積分は下の辺と同じ値(向きが逆で符号が2回変わる)。")
+        st.latex(r"2I=2\pi i\,\mathrm{Res}\left(\frac{1}{\cosh z},\frac{\pi i}{2}\right)=2\pi i\cdot\frac{1}{\sinh\frac{\pi i}{2}}=2\pi i\cdot\frac{1}{i}=2\pi\ \Longrightarrow\ I=\pi")
+
+    with st.expander("練習問題"):
+        st.markdown("**問1** $s=\\frac12$ のとき, $\\displaystyle\\int_{-\\infty}^{\\infty}\\frac{e^{x/2}}{1+e^x}\\,dx$ を求めよ。また $t=e^{x/2}$ と置換して直接計算し, 比べよ。")
+        st.markdown("**問2** $\\dfrac{1}{\\cosh z}$ の $z=\\dfrac{\\pi i}{2}$ での留数を求めよ。")
+        if st.toggle("解答・解説を表示", key="pr_rc"):
+            st.markdown("**答1** $\\dfrac{\\pi}{\\sin\\frac\\pi2}=\\pi$。$t=e^{x/2}$ とすると $dx=\\dfrac{2\\,dt}{t}$ で $\\int_0^\\infty\\dfrac{t}{1+t^2}\\cdot\\dfrac{2}{t}dt=2\\cdot\\dfrac\\pi2=\\pi$。")
+            st.markdown("**答2** $\\dfrac{1}{(\\cosh z)^{\\prime}}=\\dfrac{1}{\\sinh z}$ に $z=\\dfrac{\\pi i}{2}$ を代入して $\\dfrac{1}{i\\sin\\frac\\pi2}=-i$。")

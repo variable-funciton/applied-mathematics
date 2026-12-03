@@ -302,6 +302,16 @@ REFS = {
         dict(key="nist2010", kind="book", level="資料", authors="F. W. J. Olver, D. W. Lozier, R. F. Boisvert, C. W. Clark (eds.)",
              title="NIST Handbook of Mathematical Functions", publisher="Cambridge University Press", year=2010,
              url="https://dlmf.nist.gov/", note="公式集。Web 版(DLMF)は無料で使え, 更新されている(英語)。"),
+        dict(key="euler1772", kind="article", level="原論文", authors="L. Euler",
+             title="Evolutio formulae integralis ∫x^{f−1}dx(lx)^{m/n} integratione a valore x=0 ad x=1 extensa(E421)",
+             journal="Novi Commentarii academiae scientiarum Petropolitanae", volume="", pages="", year=1772, note="§43 に相補公式(ラテン語)。"),
+        dict(key="euler1794", kind="article", level="原論文", authors="L. Euler",
+             title="De valoribus integralium a termino variabilis x=0 usque ad x=∞ extensorum",
+             journal="Institutiones calculi integralis", volume="4", pages="337–345", year=1794,
+             url="https://arxiv.org/abs/0705.4640", note="1781 年に発表。英訳へのリンク(ラテン語の原文の英訳)。"),
+        dict(key="davis1959", kind="article", level="発展", authors="P. J. Davis",
+             title="Leonhard Euler's integral: a historical profile of the gamma function",
+             journal="Amer. Math. Monthly", volume="66", pages="849–869", year=1959, note="ガンマ関数の歴史の解説(1963 年ショーヴネ賞)。"),
         dict(key="szego1939", kind="book", level="発展", authors="G. Szegő", title="Orthogonal Polynomials (AMS Colloquium Publications 23)",
              publisher="American Mathematical Society", year=1939, isbn="978-0-8218-1023-1", note="直交多項式の古典的な教科書(英語)。"),
         dict(key="frobenius1873", kind="article", level="原論文", authors="G. Frobenius", title="Ueber die Integration der linearen Differentialgleichungen durch Reihen",
@@ -369,7 +379,8 @@ def fmt(r):
     """数学IB の参考文献の書き方に近い形:和書は『』, 洋書はイタリック, 論文は「」/ 引用符"""
     if r["kind"] == "article":
         t = f"「{r['title']}」" if is_ja(r["title"]) else f"“{r['title']}”"
-        s = f"{r['authors']}, {t}, *{r['journal']}* **{r['volume']}** ({r['year']})" + (f", {r['pages']}." if r.get("pages") else ".")
+        vol = f" **{r['volume']}**" if r.get("volume") else ""
+        s = f"{r['authors']}, {t}, *{r['journal']}*{vol} ({r['year']})" + (f", {r['pages']}." if r.get("pages") else ".")
     elif r["kind"] == "web":
         s = f"{r['authors']}, *{r['title']}*, {r['publisher']}."
     elif is_ja(r["title"]):
@@ -414,6 +425,8 @@ def bibtex(refs):
             f["isbn"] = r["isbn"]
         if not f.get("pages", True):
             del f["pages"]
+        if not f.get("volume", True):
+            del f["volume"]
         if r.get("doi"):
             f["doi"] = r["doi"]
         if r.get("url"):
