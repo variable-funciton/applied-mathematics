@@ -2,7 +2,7 @@ import streamlit as st
 
 st.set_page_config(page_title="応用数学ラボ", page_icon="∮", layout="wide")
 
-from topics import ex_ch1, ex_ch2, ex_ch3, ex_laplace, ex_special, admin, lap_sim, pde_sim, special, wind  # noqa: E402
+from topics import ex_ch1, ex_ch2, ex_ch3, ex_laplace, ex_special, gamma_adv, admin, lap_sim, pde_sim, special, wind  # noqa: E402
 from topics import ex_fourier, ex_gradient, fourier3, fourier_adv, fourier_apps, fourier_kernels, references, wavelet, ex_wavelet, wavelet_image, ex_wavelet_image, radon, dft, ex_dft, hilbert, ex_hilbert, multiplier, ex_multiplier, lp_spaces, ex_lp, pde_sep, ex_pde_sep, laplace_ode, ex_lode, partial_fraction, ex_pfrac, pde_intro, pde_apps, pde_adv, ex_pde_adv, newton_potential, ex_newton, finance, ex_finance, distribution, ex_distribution, l2_distribution, orth_intro, orth_poly, orth_walsh, orth_summary, orth_transplant, ex_orth, ex_rodrigues, gradient_descent, rodrigues, vec_apps  # noqa: E402
 from topics import (complex2 as c2, complex_fn as cf, fourier, fourier2 as f2, laplace,  # noqa: E402
                     laplace2 as l2, other, pde, pde2 as p2, vec_functions as vf, vec_integrals as vi, vector)
@@ -190,6 +190,10 @@ CURRICULUM = {
             ("3. ガンマ関数とベータ関数の関係", special.tab_relation),
             ("4. ガンマ関数の相補公式", special.tab_reflection),
             ("演習", ex_special.tab),
+        ],
+        "ガンマ関数の発展": [
+            ("発展1. sin の無限積とバーゼル問題", gamma_adv.tab_sin_product),
+            ("発展2. 分数階積分とアーベル積分方程式", gamma_adv.tab_abel),
         ],
         "直交関数系": [
             ("1. 微分方程式の級数解法", orth_intro.tab_series),
