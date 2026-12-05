@@ -317,6 +317,9 @@ def tab_reflection():
                 "3. 長方形の内部の極は $1+e^z=0$ となる $z=\\pi i$ だけで, 留数は $\\mathrm{Res}=\\dfrac{e^{s\\pi i}}{e^{\\pi i}}=-e^{\\pi is}$。")
     st.latex(r"(1-e^{2\pi is})\int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx=2\pi i\cdot(-e^{\pi is})"
              r"\ \Longrightarrow\ \int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx=\frac{2\pi i}{e^{\pi is}-e^{-\pi is}}=\frac{\pi}{\sin\pi s}")
+    with st.expander("途中の計算を詳しく見る(極の求め方・留数・各辺の評価)"):
+        from topics.complex_fn import rect_detail_exp
+        rect_detail_exp(float(s1), 10.0)
     st.caption("長方形の積分路を動かして, 各辺の積分を確かめるページは ④ 複素関数 第2章「5++. 実積分への応用(長方形の積分路)」。"
                "$0<s<1$ で示したあと, 両辺を $s$ の関数として延長すると, 整数以外のすべての $s$ で成り立つ($\\Gamma(s+1)=s\\Gamma(s)$ と $\\sin\\pi(s+1)=-\\sin\\pi s$ から)。")
 

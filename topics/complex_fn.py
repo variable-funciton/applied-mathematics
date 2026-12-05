@@ -479,20 +479,111 @@ def tab_rect_integral():
     layout(fig, title="縦の辺の積分の大きさ → 0", xlab="R", height=260)
     show(fig)
 
-    st.subheader("計算の流れ")
+    st.subheader("計算の流れ(途中の式を省かずに)")
     if F["uses_s"]:
-        st.markdown("$f(z)=\\dfrac{e^{sz}}{1+e^z}$($0<s<1$), 長方形の高さは $2\\pi$。")
-        st.markdown("1. **上の辺**:$e^{x+2\\pi i}=e^x$ より $f(x+2\\pi i)=e^{2\\pi is}f(x)$。向きが逆なので, 上の辺の積分 $=-e^{2\\pi is}\\times$(下の辺の積分)。\n"
-                    "2. **縦の辺**:右の辺では $|f(R+iy)|\\le\\dfrac{e^{sR}}{e^R-1}\\to0$($s<1$), 左の辺では $|f(-R+iy)|\\le\\dfrac{e^{-sR}}{1-e^{-R}}\\to0$($s>0$)。\n"
-                    "3. **留数**:内部の極は $e^z=-1$ となる $z=\\pi i$ だけ(1位の極)。$\\mathrm{Res}=\\dfrac{e^{s\\pi i}}{(1+e^z)^{\\prime}}\\Big|_{z=\\pi i}=\\dfrac{e^{s\\pi i}}{e^{\\pi i}}=-e^{\\pi is}$。")
-        st.latex(r"(1-e^{2\pi is})I=-2\pi i\,e^{\pi is}\ \Longrightarrow\ I=\frac{-2\pi i\,e^{\pi is}}{1-e^{2\pi is}}=\frac{2\pi i}{e^{\pi is}-e^{-\pi is}}=\frac{\pi}{\sin\pi s}")
+        rect_detail_exp(s, R)
     else:
-        st.markdown("$f(z)=\\dfrac{1}{\\cosh z}$, 長方形の高さは $\\pi$。$\\cosh(x+\\pi i)=-\\cosh x$ なので, 上の辺の積分は下の辺と同じ値(向きが逆で符号が2回変わる)。")
-        st.latex(r"2I=2\pi i\,\mathrm{Res}\left(\frac{1}{\cosh z},\frac{\pi i}{2}\right)=2\pi i\cdot\frac{1}{\sinh\frac{\pi i}{2}}=2\pi i\cdot\frac{1}{i}=2\pi\ \Longrightarrow\ I=\pi")
+        rect_detail_cosh(R)
 
     with st.expander("練習問題"):
         st.markdown("**問1** $s=\\frac12$ のとき, $\\displaystyle\\int_{-\\infty}^{\\infty}\\frac{e^{x/2}}{1+e^x}\\,dx$ を求めよ。また $t=e^{x/2}$ と置換して直接計算し, 比べよ。")
         st.markdown("**問2** $\\dfrac{1}{\\cosh z}$ の $z=\\dfrac{\\pi i}{2}$ での留数を求めよ。")
+        st.markdown("**問3** $1+e^z=0$ を満たす $z$ のうち, $0<\\mathrm{Im}\\,z<4\\pi$ にあるものをすべて求めよ。")
+        st.markdown("**問4** $f(z)=\\dfrac{e^{sz}}{1+e^z}$ の $z=3\\pi i$ での留数を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_rc"):
             st.markdown("**答1** $\\dfrac{\\pi}{\\sin\\frac\\pi2}=\\pi$。$t=e^{x/2}$ とすると $dx=\\dfrac{2\\,dt}{t}$ で $\\int_0^\\infty\\dfrac{t}{1+t^2}\\cdot\\dfrac{2}{t}dt=2\\cdot\\dfrac\\pi2=\\pi$。")
             st.markdown("**答2** $\\dfrac{1}{(\\cosh z)^{\\prime}}=\\dfrac{1}{\\sinh z}$ に $z=\\dfrac{\\pi i}{2}$ を代入して $\\dfrac{1}{i\\sin\\frac\\pi2}=-i$。")
+            st.markdown("**答3** $e^z=-1$ より, 絶対値から $\\mathrm{Re}\\,z=0$, 偏角から $\\mathrm{Im}\\,z=\\pi+2k\\pi$。範囲内は $z=\\pi i,\\ 3\\pi i$ の2つ。")
+            st.markdown("**答4** $(1+e^z)^{\\prime}=e^z$ で, $e^{3\\pi i}=-1$。$\\mathrm{Res}=\\dfrac{e^{3\\pi is}}{e^{3\\pi i}}=-e^{3\\pi is}$"
+                        "(長方形の高さを $4\\pi$ にすると, この極も内部に入る)。")
+
+
+def _res_table(f, a, res):
+    """(z − a) f(z) が z → a で留数に近づくことを数値で示す表"""
+    rows = []
+    for eps in (0.1, 0.01, 0.001):
+        z = a + eps
+        rows.append({"z − a": f"{eps:g}", "(z − a) f(z)": fmt_c((z - a) * f(z), 6), "留数": fmt_c(res, 6)})
+    st.dataframe(rows, hide_index=True)
+
+
+def rect_detail_exp(s, R):
+    """∫ e^{sx}/(1+e^x) dx を長方形の積分路で求める計算(途中の式つき)。⑦ のページからも呼ぶ"""
+    F = RECT[list(RECT)[0]]
+    f = lambda z: F["f"](z, s)  # noqa: E731
+    I = r"I_R=\int_{-R}^{R}\frac{e^{sx}}{1+e^x}\,dx"
+    st.markdown("$f(z)=\\dfrac{e^{sz}}{1+e^z}$($0<s<1$)を, 頂点が $-R,\\ R,\\ R+2\\pi i,\\ -R+2\\pi i$ の長方形の周に沿って, 反時計回りに積分する。"
+                "下の辺の積分を $" + I + "$ とおく。")
+
+    st.markdown("**手順0 使う式の確認**  $z=x+iy$ のとき, オイラーの公式から")
+    st.latex(r"e^{z}=e^{x}(\cos y+i\sin y),\qquad |e^{z}|=e^{x},\qquad e^{\pi i}=-1,\qquad e^{2\pi i}=1,\qquad e^{z+2\pi i}=e^{z}")
+    st.markdown("$e^{sz}=e^{sx}(\\cos sy+i\\sin sy)$ で, $|e^{sz}|=e^{sx}$。"
+                "($t^{s-1}$ のような多価関数ではないので, 枝の選び方を気にしなくてよい。これが $t=e^x$ と置換した理由である。)")
+
+    st.markdown("**手順1 極を探す**  分母 $1+e^z=0$, つまり $e^z=-1$ を解く。$e^x(\\cos y+i\\sin y)=-1$ の絶対値を比べて $e^x=1$, よって $x=0$。"
+                "残りは $\\cos y=-1,\\ \\sin y=0$ なので $y=\\pi+2k\\pi$($k$ は整数)。")
+    st.latex(r"1+e^z=0\iff z=(2k+1)\pi i\qquad(\dots,\ -\pi i,\ \pi i,\ 3\pi i,\ \dots)")
+    st.markdown("このうち長方形($0\\le\\mathrm{Im}\\,z\\le2\\pi$)の内部にあるのは $z=\\pi i$ だけで, 周の上($\\mathrm{Im}\\,z=0,\\ 2\\pi$)には極がない。"
+                "分子 $e^{sz}$ は $0$ にならないので, $z=\\pi i$ は本当に極である。")
+
+    st.markdown("**手順2 留数を求める(方法A:公式)**  $f=\\dfrac{g}{h}$, $g(z)=e^{sz}$, $h(z)=1+e^z$ とおく。$h(\\pi i)=0$ だから")
+    st.latex(r"(z-\pi i)f(z)=\frac{g(z)}{\dfrac{h(z)-h(\pi i)}{z-\pi i}}\ \xrightarrow{\ z\to\pi i\ }\ \frac{g(\pi i)}{h'(\pi i)}")
+    st.markdown("$h'(z)=e^z$ より $h'(\\pi i)=e^{\\pi i}=-1\\neq0$。分母が $0$ にならないので, この極限は有限で $z=\\pi i$ は**1位の極**。")
+    st.latex(r"\mathrm{Res}(f,\pi i)=\frac{g(\pi i)}{h'(\pi i)}=\frac{e^{s\pi i}}{e^{\pi i}}=\frac{e^{\pi is}}{-1}=-e^{\pi is}")
+    st.markdown("**手順2' 留数を求める(方法B:ローラン展開)**  $w=z-\\pi i$ とおくと $e^z=e^{\\pi i}e^w=-e^w$ なので")
+    st.latex(r"1+e^z=1-e^w=-w\left(1+\frac w2+\frac{w^2}{6}+\cdots\right),\qquad e^{sz}=e^{\pi is}e^{sw}=e^{\pi is}\left(1+sw+\cdots\right)")
+    st.latex(r"f(z)=-\frac{e^{\pi is}}{w}\cdot\frac{1+sw+\cdots}{1+\frac w2+\cdots}=-\frac{e^{\pi is}}{w}\left(1+\left(s-\frac12\right)w+\cdots\right)"
+             r"=\frac{-e^{\pi is}}{z-\pi i}+(\text{正則な部分})")
+    st.markdown("$\\dfrac{1}{z-\\pi i}$ の係数 $c_{-1}=-e^{\\pi is}$ が留数で, 方法Aと一致する。"
+                f"数値でも, $z\\to\\pi i$ で $(z-\\pi i)f(z)$ が留数に近づく($s={s:g}$)。")
+    _res_table(f, 1j * PI, -np.exp(1j * PI * s))
+
+    st.markdown("**手順3 留数定理**  長方形の内部の極は $z=\\pi i$ だけなので")
+    st.latex(r"\int_{\text{下}}+\int_{\text{右}}+\int_{\text{上}}+\int_{\text{左}}=2\pi i\cdot\mathrm{Res}(f,\pi i)=-2\pi i\,e^{\pi is}")
+
+    st.markdown("**手順4 上の辺**  $z=x+2\\pi i$ と表すと, 向きは $x=R$ から $x=-R$ へ, $dz=dx$。$e^{x+2\\pi i}=e^x$, $e^{s(x+2\\pi i)}=e^{2\\pi is}e^{sx}$ より")
+    st.latex(r"f(x+2\pi i)=\frac{e^{2\pi is}e^{sx}}{1+e^{x}}=e^{2\pi is}f(x)"
+             r"\quad\Longrightarrow\quad\int_{\text{上}}=\int_{R}^{-R}e^{2\pi is}f(x)\,dx=-e^{2\pi is}I_R")
+    st.markdown("分母は $2\\pi i$ ずらしても変わらないが, 分子は $e^{2\\pi is}$ 倍になる。$0<s<1$ では $e^{2\\pi is}\\neq1$ なので, 上下の辺が打ち消し合わずに残る。")
+
+    st.markdown("**手順5 縦の辺を評価する**  右の辺は $z=R+iy$($y:0\\to2\\pi$), $dz=i\\,dy$。"
+                "分子は $|e^{s(R+iy)}|=e^{sR}$, 分母は三角不等式 $|a+b|\\ge|a|-|b|$ から $|1+e^{R+iy}|\\ge|e^{R+iy}|-1=e^R-1$。")
+    st.latex(r"\left|\int_{\text{右}}\right|\le\int_0^{2\pi}|f(R+iy)|\,dy\le2\pi\cdot\frac{e^{sR}}{e^R-1}=2\pi\cdot\frac{e^{-(1-s)R}}{1-e^{-R}}\ \xrightarrow{R\to\infty}\ 0\qquad(1-s>0)")
+    st.markdown("左の辺は $z=-R+iy$。$|e^{s(-R+iy)}|=e^{-sR}$, $|1+e^{-R+iy}|\\ge1-e^{-R}$ から")
+    st.latex(r"\left|\int_{\text{左}}\right|\le2\pi\cdot\frac{e^{-sR}}{1-e^{-R}}\ \xrightarrow{R\to\infty}\ 0\qquad(s>0)")
+    _, r_, _, l_ = rect_sides(F, s, R)
+    st.caption(f"$s={s:g},\\ R={R:g}$ では, $|\\text{{右}}|\\approx{abs(r_):.2e}\\le{2 * PI * np.exp(-(1 - s) * R) / (1 - np.exp(-R)):.2e}$, "
+               f"$|\\text{{左}}|\\approx{abs(l_):.2e}\\le{2 * PI * np.exp(-s * R) / (1 - np.exp(-R)):.2e}$。"
+               "$s$ が $0$ や $1$ に近いと, 片方の辺はゆっくりしか $0$ に近づかない。")
+
+    st.markdown("**手順6 $R\\to\\infty$**  手順3の式に手順4, 5を入れると $I_R-e^{2\\pi is}I_R+(\\text{縦の辺})=-2\\pi i\\,e^{\\pi is}$。$R\\to\\infty$ として")
+    st.latex(r"(1-e^{2\pi is})\,I=-2\pi i\,e^{\pi is},\qquad I=\int_{-\infty}^{\infty}\frac{e^{sx}}{1+e^x}\,dx")
+    st.markdown("**手順7 式変形**  左辺の係数から $e^{\\pi is}$ をくくり出し, $e^{i\\theta}-e^{-i\\theta}=2i\\sin\\theta$ を使う。")
+    st.latex(r"1-e^{2\pi is}=e^{\pi is}\left(e^{-\pi is}-e^{\pi is}\right)=-2i\,e^{\pi is}\sin\pi s")
+    st.latex(r"I=\frac{-2\pi i\,e^{\pi is}}{-2i\,e^{\pi is}\sin\pi s}=\frac{\pi}{\sin\pi s}")
+    st.caption("$0<s<1$ では $\\sin\\pi s>0$ なので, 割り算ができ, 答えは正の実数になる(被積分関数が正であることと合う)。")
+
+
+def rect_detail_cosh(R):
+    """∫ dx/cosh x を高さ π の長方形で求める計算(途中の式つき)"""
+    F = RECT["1/cosh x"]
+    f = lambda z: F["f"](z, 0.0)  # noqa: E731
+    st.markdown("$f(z)=\\dfrac{1}{\\cosh z}$ を, 頂点が $-R,\\ R,\\ R+\\pi i,\\ -R+\\pi i$ の長方形の周に沿って積分する。"
+                "$\\cosh z=\\dfrac{e^z+e^{-z}}{2}$, $\\sinh z=\\dfrac{e^z-e^{-z}}{2}$, $(\\cosh z)^{\\prime}=\\sinh z$ を使う。")
+    st.markdown("**手順1 極を探す**  $\\cosh z=0\\iff e^z=-e^{-z}\\iff e^{2z}=-1$。$e^{2z}=-1$ は $2z=(2k+1)\\pi i$ と同じなので")
+    st.latex(r"\cosh z=0\iff z=\frac{(2k+1)\pi i}{2}\qquad\left(\dots,\ -\frac{\pi i}{2},\ \frac{\pi i}{2},\ \frac{3\pi i}{2},\ \dots\right)")
+    st.markdown("高さ $\\pi$ の長方形の内部にあるのは $z=\\dfrac{\\pi i}{2}$ だけ。")
+    st.markdown("**手順2 留数**  $h(z)=\\cosh z$ とすると $h'\\left(\\frac{\\pi i}{2}\\right)=\\sinh\\frac{\\pi i}{2}=\\dfrac{e^{\\pi i/2}-e^{-\\pi i/2}}{2}=\\dfrac{i-(-i)}{2}=i\\neq0$ なので1位の極で")
+    st.latex(r"\mathrm{Res}\left(f,\frac{\pi i}{2}\right)=\frac{1}{\sinh\frac{\pi i}{2}}=\frac1i=-i")
+    st.markdown("(ローラン展開では $w=z-\\frac{\\pi i}{2}$ として $\\cosh z=\\cosh\\frac{\\pi i}{2}\\cosh w+\\sinh\\frac{\\pi i}{2}\\sinh w=i\\left(w+\\frac{w^3}{6}+\\cdots\\right)$ "
+                "なので $f=\\dfrac{1}{iw}(1-\\cdots)$, $c_{-1}=\\frac1i=-i$。)")
+    _res_table(f, 1j * PI / 2, -1j)
+    st.markdown("**手順3 上の辺**  $\\cosh(x+\\pi i)=\\dfrac{e^xe^{\\pi i}+e^{-x}e^{-\\pi i}}{2}=-\\cosh x$。向きは $x=R$ から $-R$ へなので")
+    st.latex(r"\int_{\text{上}}=\int_{R}^{-R}\frac{dx}{-\cosh x}=\int_{-R}^{R}\frac{dx}{\cosh x}=I_R")
+    st.markdown("**手順4 縦の辺**  $|\\cosh(R+iy)|\\ge\\dfrac{|e^{R+iy}|-|e^{-R-iy}|}{2}=\\dfrac{e^R-e^{-R}}{2}=\\sinh R$ より")
+    st.latex(r"\left|\int_{\text{右}}\right|\le\frac{\pi}{\sinh R}\ \xrightarrow{R\to\infty}\ 0")
+    _, r_, _, l_ = rect_sides(F, 0.0, R)
+    st.caption(f"$R={R:g}$ では $|\\text{{右}}|\\approx{abs(r_):.2e}\\le\\pi/\\sinh R\\approx{PI / np.sinh(R):.2e}$。左の辺も同じ評価になる。")
+    st.markdown("**手順5 まとめ**  $I_R+(\\text{右})+I_R+(\\text{左})=2\\pi i\\cdot(-i)=2\\pi$ で $R\\to\\infty$ として")
+    st.latex(r"2I=2\pi\quad\Longrightarrow\quad\int_{-\infty}^{\infty}\frac{dx}{\cosh x}=\pi")
+
