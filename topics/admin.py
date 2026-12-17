@@ -75,11 +75,15 @@ def add_hint(item, key):
 
 
 def make_items(selection, seed, rodrigues_hint=False):
-    """selection: [(表示名, 題数)] → ExamItem のリスト。rodrigues_hint=True ならロドリゲスの回転公式をヒントとして載せる"""
+    """selection: [(表示名, 題数)] または [(表示名, 題数, 解答欄の高さ)] → ExamItem のリスト。
+    解答欄の高さ(1題が問題用紙で占める割合)は item.meta["height"] に入れる(None = 型の標準)。
+    rodrigues_hint=True ならロドリゲスの回転公式をヒントとして載せる"""
     cat = {c[0]: c for c in catalog()}
     items = []
     k = 0
-    for name, cnt in selection:
+    for sel in selection:
+        name, cnt = sel[0], sel[1]
+        height = sel[2] if len(sel) > 2 else None
         _, ch, t, guided = cat[name]
         for j in range(cnt):
             rng = rng_for("exam", seed, k, t.key, guided)
@@ -96,6 +100,7 @@ def make_items(selection, seed, rodrigues_hint=False):
                 items.append(exam_item_from_problem(build(t, rng)))
             if rodrigues_hint:
                 add_hint(items[-1], t.key)
+            items[-1].meta["height"] = height
             k += 1
     return items
 
@@ -103,6 +108,12 @@ def make_items(selection, seed, rodrigues_hint=False):
 # ------------------------------------------------------------
 # LaTeX
 # ------------------------------------------------------------
+# 1題が問題用紙で占める割合(解答欄の広さ)。数学IB の試験問題と同じ選択肢
+HEIGHTS = {"型の標準": None, "1/4 ページ": 1 / 4, "1/3 ページ": 1 / 3, "1/2 ページ": 1 / 2, "2/3 ページ": 2 / 3,
+           "1 ページ": 1.0}
+DEFAULT_HEIGHT = 1 / 3      # 高さを指定した題と同じ問題セットで, 「型の標準」の題が占める割合
+
+
 def page_sizes(n):
     """1ページの問題数(10題なら 3, 4, 3 と昨年度の期末試験と同じ)"""
     if n == 10:
@@ -116,7 +127,45 @@ def page_sizes(n):
     return sizes
 
 
-def _item_tex(it, answers):
+def _height(it):
+    return it.meta.get("height") if it.meta else None
+
+
+def uses_heights(items):
+    """解答欄の広さを1題でも指定していれば True(すべて「型の標準」なら従来どおりの割り付け)"""
+    return any(_height(it) is not None for it in items)
+
+
+def paginate(items):
+    """ページごとの題のリスト。すべて「型の標準」なら従来どおり(10題なら 3, 4, 3)。
+    指定があれば, 1題の割合を足して1ページを超えないように前から詰める"""
+    if not uses_heights(items):
+        out, i = [], 0
+        for size in page_sizes(len(items)):
+            out.append(items[i:i + size])
+            i += size
+        return out
+    pages, fill = [[]], 0.0
+    for it in items:
+        h = _height(it) or DEFAULT_HEIGHT
+        if pages[-1] and fill + h > 1.0 + 1e-9:
+            pages.append([])
+            fill = 0.0
+        pages[-1].append(it)
+        fill += h
+    return pages
+
+
+def _space(h, n_parts=1):
+    """解答欄の空白。h = None なら従来の固定の空白, 指定があればページの残りを割合に応じて分ける(\\stretch)"""
+    if h is None:
+        return "\\vspace{4cm}\\vfill\n" if n_parts == 1 else "  \\vspace{2.5cm}\\vfill\n"
+    w = f"{12 * h / n_parts:.4g}"     # 1ページ = 12(比だけが効く)
+    return ("" if n_parts == 1 else "  ") + f"\\vspace{{\\stretch{{{w}}}}}\n"
+
+
+def _item_tex(it, answers, h=None):
+    """h: 解答欄の割合(None なら従来の固定の空白)。本番の問題との一致の検出は h=None の形で行う"""
     from topics.ex_fig import tikz
     fig = tikz(it.figure)
     afig = tikz(it.answer_figure) if answers else ""
@@ -127,7 +176,7 @@ def _item_tex(it, answers):
         if answers:
             body += _answer_box([("", p)]) + (afig + "\n" if afig else "")
         else:
-            body += "\\vspace{4cm}\\vfill\n"
+            body += _space(h)
         return body
     body = head + rf" \hfill (各{it.parts[0].points}点)" + "\n" + (fig + "\n" if fig else "") + "  \\begin{enumerate}\n"
     for p in it.parts:
@@ -135,7 +184,7 @@ def _item_tex(it, answers):
         if answers:
             body += _answer_box([("", p)], indent="  ")
         else:
-            body += "  \\vspace{2.5cm}\\vfill\n"
+            body += _space(h, len(it.parts))
     body += "  \\end{enumerate}\n" + (afig + "\n" if afig else "")
     return body
 
@@ -151,13 +200,13 @@ def _answer_box(parts, indent=""):
 
 
 def problems_file(items, answers=False):
-    out, i = [], 0
-    for size in page_sizes(len(items)):
-        page = items[i:i + size]
+    """解答・解説も問題と同じページ割りにする(解答が長くて入りきらない分は LaTeX が次のページに送る)"""
+    out = []
+    hmode = uses_heights(items)
+    for page in paginate(items):
         pts = sum(it.points for it in page)
-        out += [_item_tex(it, answers) for it in page]
+        out += [_item_tex(it, answers, (_height(it) or DEFAULT_HEIGHT) if hmode else None) for it in page]
         out.append(rf"\vfill \hfill \underline{{小計：\hspace{{1.5cm}}点/{pts}点}}\clearpage")
-        i += size
     kind = "解答・解説" if answers else "問題"
     return f"% {kind}(本体から \\input する)\n" + "\n".join(out) + "\n"
 
@@ -235,10 +284,14 @@ def tab():
         with st.expander(ch, expanded=ch.startswith("ベクトル解析")):
             sel = st.multiselect("型を選ぶ", opts, format_func=lambda s: s.split("|", 1)[1], key=f"exam_sel_{ch}")
             cols = st.columns(3)
+            hs = list(HEIGHTS)
             for i, n in enumerate(sel):
-                cnt = cols[i % 3].number_input(n.split("|", 1)[1], 1, 5, 1, key=f"exam_cnt_{n}")
-                chosen.append((n, int(cnt)))
-    total_q = sum(c for _, c in chosen)
+                with cols[i % 3].container(border=True):
+                    cnt = st.number_input(n.split("|", 1)[1], 1, 5, 1, key=f"exam_cnt_{n}")
+                    lab = st.selectbox("1題の解答欄", hs, key=f"exam_h_{n}",
+                                       help="1題が問題用紙で占める割合。すべて「型の標準」なら従来どおり1ページに3〜4題。")
+                chosen.append((n, int(cnt), HEIGHTS[lab]))
+    total_q = sum(c[1] for c in chosen)
     if total_q == 0:
         st.caption("型を選ぶと、ここに試験の構成が表示される。")
         return
@@ -270,6 +323,18 @@ def tab():
     for name, idx, n in sec.watch_check(texs, titles):
         st.error(f"登録済みの本番の問題セット「{name}」と同じ問題が {len(idx)} 題あります(" + ", ".join(f"{i + 1}." for i in idx) + ")。"
                  "管理人の通知先に緊急のメールを送った。")
+
+    pages = paginate(items)
+    pos = {id(it): i for i, it in enumerate(items, 1)}
+    lines = []
+    for k, page in enumerate(pages, 1):
+        lab = " ".join(f"{pos[id(it)]}." for it in page)
+        if uses_heights(items):
+            fill = sum((_height(it) or DEFAULT_HEIGHT) for it in page)
+            lab += f"(約 {fill:.2f} ページ分)"
+        lines.append(f"{k}ページ目:{lab}")
+    st.caption("問題用紙のページ割り(" + ("解答欄の指定に従う" if uses_heights(items) else "従来どおり") + f", 全 {len(pages)} ページ)  \n"
+               + "  \n".join(lines))
 
     st.subheader("プレビュー")
     for i, it in enumerate(items, 1):
