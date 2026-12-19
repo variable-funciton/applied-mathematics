@@ -7,6 +7,7 @@ from math import gcd
 
 import numpy as np
 
+from topics.ex_vf import REGISTRY as VF
 from topics.ex_core import (vec_styled, Choice, Problem, ProblemType, Retry, lin_tex, poly_tex, render, sqrt_parts,
                             tex_fr, tex_frac_root, tex_root, vtex)
 
@@ -643,6 +644,7 @@ REGISTRY = [
     ProblemType("coplanar", "4点が同一平面上にある条件", "標準", g_coplanar),
     ProblemType("arclen", "曲線の長さ", "標準", g_arclength),
     ProblemType("tangent", "曲面の接平面", "標準", g_tangent_plane),
+    *VF,                         # ベクトル関数の微分・内積と外積の微分・単位接線ベクトル・曲面積(ex_vf.py)
 ]
 
 
