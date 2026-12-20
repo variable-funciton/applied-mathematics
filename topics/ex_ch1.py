@@ -169,12 +169,12 @@ def g_area(rng):
         st = (rf"3点 ${ptex('A', A)},\ {ptex('B', B)},\ {ptex('C', C)}$ を頂点とする三角形 $\mathrm{{ABC}}$ の面積を求めよ。")
         sol = [rf"$\vec a=\overrightarrow{{AB}}={vtex(a)},\ \vec b=\overrightarrow{{AC}}={vtex(b)}$",
                cross_steps(a, b),
-               rf"$$S=\frac12|\vec a\times\vec b|=\frac12\sqrt{{{N}}}={tex_ok}$$"]
+               rf"$$S=\frac12|\vec a\times\vec b|=\frac12\sqrt{{{N}}}" + ("" if tex_ok == rf"\dfrac{{\sqrt{{{N}}}}}{{2}}" else f"={tex_ok}") + "$$"]
         hints = [r"$\overrightarrow{AB}$ と $\overrightarrow{AC}$ を求め、外積を計算する。",
                  r"三角形の面積は $S=\dfrac12\left|\overrightarrow{AB}\times\overrightarrow{AC}\right|$。"]
     else:
         st = rf"$\vec a={vtex(a)},\ \vec b={vtex(b)}$ を2辺とする平行四辺形の面積を求めよ。"
-        sol = [cross_steps(a, b), rf"$$S=|\vec a\times\vec b|=\sqrt{{{N}}}={tex_ok}$$"]
+        sol = [cross_steps(a, b), rf"$$S=|\vec a\times\vec b|=\sqrt{{{N}}}" + ("" if tex_ok == rf"\sqrt{{{N}}}" else f"={tex_ok}") + "$$"]
         hints = [r"平行四辺形の面積は外積の大きさ $S=|\vec a\times\vec b|$。"]
     return Problem("平行四辺形・三角形の面積", "基本", st, choices, hints=hints, solution=sol,
                    meta=dict(a=a, b=b, half=float(half)))
@@ -283,7 +283,7 @@ def g_motion(rng):
                    Choice(tex_root(n2(a0)) if n2(a0) else "0", why="それは加速度の大きさ。速さは速度ベクトルの大きさ。"),
                    Choice(tex_root(n2(vb)) if n2(vb) else "0",
                           why="$t^n$ の微分は $nt^{n-1}$。係数 $n$ をかけ忘れていないか。")]
-        sol = sol0 + [rf"$t={t0}$ で $\vec v={vtex(v0)}$", rf"$$|\vec v|=\sqrt{{{S}}}={tex_root(S)}$$"]
+        sol = sol0 + [rf"$t={t0}$ で $\vec v={vtex(v0)}$", rf"$$|\vec v|=\sqrt{{{S}}}" + ("" if tex_root(S) == rf"\sqrt{{{S}}}" else f"={tex_root(S)}") + "$$"]
     return Problem(
         f"{kind}の計算", "基本",
         rf"位置ベクトルが $\displaystyle {rt}$ で表される点の、時刻 $t={t0}$ における{kind}を求めよ。",

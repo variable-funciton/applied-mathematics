@@ -365,7 +365,7 @@ def g_maxdir(rng):
         choices,
         hints=[r"$D_{\vec u}f=\nabla f\cdot\vec u=|\nabla f|\cos\varphi$ は、$\vec u$ が $\nabla f$ と同じ向き($\varphi=0$)のとき最大。",
                r"最大値は $|\nabla f|$。"],
-        solution=steps + [rf"$|\nabla f(\mathrm P)|=\sqrt{{{N}}}={tex_root(N)}$",
+        solution=steps + [rf"$|\nabla f(\mathrm P)|=\sqrt{{{N}}}" + ("" if tex_root(N) == rf"\sqrt{{{N}}}" else f"={tex_root(N)}") + "$",
                           rf"$$\vec u=\frac{{\nabla f}}{{|\nabla f|}}={u},\qquad \text{{最大値}}\ |\nabla f(\mathrm P)|={tex_root(N)}$$"],
         meta=dict(f=f, P=P),
         exam_answer=rf"\vec u={u},\ \ \text{{最大値}}\ {tex_root(N)}")
@@ -485,11 +485,11 @@ def g_identity(rng):
         "ベクトル解析の公式", "標準",
         r"$f,\ g$ を滑らかなスカラー場、$\vec F,\ \vec G$ を滑らかなベクトル場とする。次のうち、"
         r"常に成り立つ式はどれか。"
-        r"(ここで「滑らか」とは、必要なだけ何回でも偏微分でき、その偏導関数が連続であることをいう。$C^2$ 級ともいう。)",
+        r"(ここで「滑らか」とは, 2回までのすべての偏導関数が存在して連続であること($C^2$ 級)をいう。)",
         choices,
         hints=[r"成分で書いて確かめる。偏微分の順序は交換できる($f_{xy}=f_{yx}$)。" + C2_SHORT,
                r"積の微分法 $(fg)'=f'g+fg'$ が、成分ごとに使われる。"],
-        solution=[rf"正しいのは ${t}$。"] + proof + ["他の式は、成分で計算すると成り立たない例がある。"],
+        solution=[rf"正しいのは ${t}$。"] + proof + ["他の式は成り立たない例がある。それぞれの選択肢の解説(誤答を選んだときの指摘)を見よう。"],
         exam_statement=rf"$f,\ g$ を $C^2$ 級のスカラー場, $\vec F$ を $C^2$ 級のベクトル場とする. ${t}$ が成り立つことを示せ. " + C2_NOTE,
         exam_answer="", exam_solution=proof)
 
