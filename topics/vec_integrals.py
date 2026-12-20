@@ -124,10 +124,14 @@ def tab_vector_line():
         st.latex(r"\int_C\nabla\varphi\cdot d\vec r=\int_a^b\frac{d}{dt}\varphi(\vec r(t))\,dt"
                  r"=\varphi(\mathrm B)-\varphi(\mathrm A)")
         st.markdown(
-            "なので、保存場では次が成り立つ(単連結な領域では、これらはすべて同値)。\n"
+            "なので, 保存場では次が成り立つ。\n"
             "1. 線積分(仕事)は**始点と終点だけで決まり、途中の経路によらない**\n"
             "2. どんな閉曲線を一周しても $\\int_C\\vec F\\cdot d\\vec r=0$(一周すると、した仕事が 0 に戻る)\n"
             "3. $\\mathrm{rot}\\,\\vec F=\\vec 0$(平面なら $\\dfrac{\\partial Q}{\\partial x}=\\dfrac{\\partial P}{\\partial y}$)\n\n"
+            "1 と 2 は, どちらも「保存場である」ことと同値(逆も成り立つ)。"
+            "一方 3 は, 保存場なら必ず成り立つが, 逆に 3 から保存場だと言えるのは, 領域が**単連結**(穴がない)ときだけである。"
+            "穴のある領域では, $\\mathrm{rot}\\,\\vec F=\\vec 0$ でも保存場とは限らない"
+            "(例:原点を除いた平面の点渦 $\\vec F=\\dfrac{(-y,\\ x)}{x^2+y^2}$ は $\\mathrm{rot}\\,\\vec F=0$ だが, 原点のまわりを一周すると $2\\pi$。「3. グリーンの定理」の問6)。\n\n"
             "「保存」の名前は、力学的エネルギー(運動エネルギー + 位置エネルギー)が保存されることから。"
             "重力や静電気力は保存力、摩擦力は保存力ではない(同じ点に戻っても、経路が長いほど多くの仕事が失われる)。"
         )
@@ -177,7 +181,7 @@ def tab_vector_line():
 # 面積分の共通部品
 # ============================================================
 SURF_I = {
-    "平面 x + y + z = 1(第1象限、上向き)": dict(
+    "平面 x + y + z = 1(第1卦限 x, y, z ≥ 0, 上向き)": dict(
         r=lambda s, t: np.array([s * (1 - t), s * t, 1 - s]), u=(0, 1), v=(0, 1),
         tex=r"\vec r(s,t)=(s(1-t),\ st,\ 1-s)"),
     "上半球面 x²+y²+z²=1, z≥0(外向き)": dict(
@@ -271,8 +275,8 @@ def tab_surface_integral():
         st.metric("∬_S F·n dS(流束)", f"{I_F:.6f}")
 
     with st.expander("練習問題"):
-        st.markdown("**問5** 平面 $x+y+z=1$ の第1象限の部分 S について、$\\iint_S dS$ を求めよ。")
-        st.markdown("**問6** 上半球面 S(外向き)で $\\vec F=(x,y,z)$ の流束を求めよ。")
+        st.markdown("**問5** 平面 $x+y+z=1$ の第1卦限($x,y,z\\ge0$)の部分 S について, $\\iint_S dS$ を求めよ。")
+        st.markdown("**問6** 上半球面 S:$x^2+y^2+z^2=1,\\ z\\ge0$(外向き)で $\\vec F=(x,y,z)$ の流束を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_vec_integrals_266"):
             st.markdown("**答5**")
             st.write("1辺 $\\sqrt2$ の正三角形なので $\\frac{\\sqrt3}{4}\\cdot2=\\frac{\\sqrt3}{2}\\approx0.866025$。")
@@ -304,6 +308,8 @@ def tab_gauss():
             "小さな球で割ると、**div は「単位体積あたりの湧き出し量」**であることがわかる。")
     st.latex(r"\iint_S\vec F\cdot\vec n\,dS=\iiint_V\nabla\cdot\vec F\,dV,\qquad "
              r"\nabla\cdot\vec F(P)=\lim_{V\to P}\frac{1}{|V|}\iint_S\vec F\cdot\vec n\,dS")
+    st.caption("$S$ は立体 $V$ を囲む閉曲面, $\\vec n$ は $S$ の**外向き**の単位法線ベクトル。"
+               "$\\vec F$ とその偏導関数は $V$ とその表面で連続とする(内部に $\\vec F$ が定義されない点があると成り立たない)。")
     name = st.selectbox("ベクトル場", list(GF), key="ga_f")
     G = GF[name]
     st.latex(G["tex"])
@@ -448,8 +454,10 @@ def curl(F, x, y, z, h=1e-5):
 
 def tab_stokes():
     st.info("閉曲線 C に沿った循環 = C を縁とする曲面 S 上の rot の流束。"
-            "**縁が同じなら、どんな曲面でも値は同じ**。rot は「その点での単位面積あたりの回転の強さと軸」を表す。")
+            "**縁と向きが同じなら、どんな曲面でも値は同じ**。rot は「その点での単位面積あたりの回転の強さと軸」を表す。")
     st.latex(r"\int_C\vec F\cdot d\vec r=\iint_S(\nabla\times\vec F)\cdot\vec n\,dS")
+    st.caption("$C$ の向きと $\\vec n$ の向きは**右ねじの関係**にとる:$C$ の向きに右ねじを回したときにねじが進む向きが $\\vec n$"
+               "(上から見て $C$ が反時計回りなら $\\vec n$ は上向き)。$C$ を逆向きにすると両辺の符号が変わる。")
     name = st.selectbox("ベクトル場", list(SF), key="sk_f")
     F = SF[name]
     st.latex(STEX[name])
@@ -542,7 +550,7 @@ def tab_stokes():
 # ============================================================
 def tab_gradient_meaning():
     st.info("山の地図(等高線)で、いつも一番急な方向に登ると、その道は**等高線と直交**しながら頂上へ向かう。"
-            "3次元では、∇F は等位面 F = c の**法線ベクトル**になる。")
+            "3次元では, $\\nabla F\\neq\\vec 0$ の点で, $\\nabla F$ は等位面 $F=c$ の**法線ベクトル**になる。")
     st.latex(r"\frac{d\vec r}{ds}=\frac{\nabla f}{|\nabla f|}\quad(\text{最急上昇曲線}),\qquad "
              r"\nabla F\perp\{F=c\}")
     name = st.selectbox("スカラー場 f(山の高さ)", list(SCALARS), index=3, key="gm_f")
