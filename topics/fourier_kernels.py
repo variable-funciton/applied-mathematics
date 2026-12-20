@@ -139,9 +139,9 @@ def tab_good_kernels():
         layout(fig, title=f"{name}({pname} = {p:.4g})", xlab="x", height=340, legend=False)
         show(fig)
         m = st.columns(3)
-        m[0].metric("(i) 平均", f"{i1:.4f}")
-        m[1].metric("(ii) |K| の平均", f"{i2:.4f}")
-        m[2].metric(f"(iii) |x| ≥ {d:g} の部分", f"{i3:.4f}")
+        m[0].metric(r"(i) $\dfrac{1}{2\pi}\int K$", f"{i1:.4f}")
+        m[1].metric(r"(ii) $\dfrac{1}{2\pi}\int|K|$", f"{i2:.4f}")
+        m[2].metric(f"(iii) $\\int_{{{d:g}\\le|x|\\le\\pi}}|K|$", f"{i3:.4f}")
     with cB:
         S = stats_curve(name, d)
         ks = np.arange(1, 61)
@@ -156,12 +156,12 @@ def tab_good_kernels():
         show(fig)
     if name.startswith("ディリクレ"):
         st.warning("ディリクレ核は良い核ではない。(i) はみたすが, (ii) の値 $L_N=\\frac{1}{2\\pi}\\int|D_N|$(ルベーグ定数)は "
-                   "$\\frac{4}{\\pi^2}\\log N$ のように限りなく大きくなり, (iii) も 0 に近づかない(外側で正負に振動し続ける)。"
+                   "$\\frac{4}{\\pi^2}\\log N$ のように限りなく大きくなり, (iii) も $0$ に近づかない(外側で正負に振動し続ける)。"
                    "これが部分和 $S_N$ の収束のむずかしさ(ギブス現象, 連続関数でも発散しうること)の原因である。")
     else:
-        st.success("この核は良い核(n → ∞ で (ii) は有界, (iii) は 0 に近づく)。")
+        st.success("この核は良い核($n\\to\\infty$ で (ii) は有界, (iii) は $0$ に近づく)。")
 
-    st.subheader("良い核との合成積は f に近づく")
+    st.subheader("良い核との合成積は $f$ に近づく")
     test = st.selectbox("関数 f", list(TESTS), key="gk_f")
     f = TESTS[test](XG)
     g = per_conv(f, v)
@@ -171,16 +171,16 @@ def tab_good_kernels():
     show(fig)
     away = (np.abs(XG) > 0.3) & (np.abs(np.abs(XG) - PI) > 0.3)
     err = float(np.max(np.abs(g - f)[away if test.startswith("矩形") else slice(None)]))
-    st.write(f"最大誤差 {'(不連続点から 0.3 以上はなれた所)' if test.startswith('矩形') else ''} = {err:.4f}")
-    st.caption("矩形波の不連続点では, 対称な核なら左右の極限の平均 0 に近づく。ディリクレ核では不連続点のそばの飛び出し(約 9%)が残り, "
-               "フェイェール核・ポアソン核・熱核では飛び出さない($K\\ge0$ なので, f*K は f の最大値と最小値の間に入る)。")
+    st.write(f"最大誤差{'(不連続点から $0.3$ 以上はなれた所)' if test.startswith('矩形') else ''}:${err:.4f}$")
+    st.caption("矩形波の不連続点では, 偶関数の核なら左右の極限の平均 $0$ に近づく。ディリクレ核では不連続点のそばの飛び出し(約 $9\\%$)が残り, "
+               "フェイェール核・ポアソン核・熱核では飛び出さない($K\\ge0$ なので, $f*K$ は $f$ の最小値と最大値の間に入る)。")
 
     with st.expander("練習問題"):
         st.markdown("**問1** フェイェール核が (i) をみたすことを, $F_N(x)=\\sum_{|n|\\le N}\\left(1-\\frac{|n|}{N+1}\\right)e^{inx}$ から示せ。")
         st.markdown("**問2** 箱型の核 $K_\\delta$($\\delta\\to0$)が良い核であることを示せ。")
         st.markdown("**問3** $F_N\\ge0$ を用いて, $|f|\\le B$ ならば $|\\sigma_Nf(x)|\\le B$ であることを示せ。")
         if st.toggle("解答・解説を表示", key="pr_gk"):
-            st.markdown("**答1** $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}e^{inx}dx$ は $n=0$ のとき 1, それ以外は 0 なので, $n=0$ の項の係数 $1$ だけが残る。")
+            st.markdown("**答1** $\\frac{1}{2\\pi}\\int_{-\\pi}^{\\pi}e^{inx}dx$ は $n=0$ のとき $1$, それ以外は $0$ なので, $n=0$ の項の係数 $1$ だけが残る。")
             st.markdown("**答2** (i) $\\frac{1}{2\\pi}\\cdot\\frac{\\pi}{\\delta}\\cdot2\\delta=1$。(ii) $K_\\delta\\ge0$ なので (i) から 1。"
                         "(iii) 任意の $\\eta>0$ に対し, $\\delta<\\eta$ なら $|x|\\ge\\eta$ で $K_\\delta=0$。")
             st.markdown("**答3** $|\\sigma_Nf(x)|\\le\\frac{1}{2\\pi}\\int|f(x-t)|F_N(t)\\,dt\\le B\\cdot\\frac{1}{2\\pi}\\int F_N=B$。"
@@ -194,10 +194,10 @@ def tab_good_kernels():
 # 6. チェザロ平均と総和法
 # ============================================================
 SERIES = {
-    "1 − 1 + 1 − 1 + ⋯": (lambda n: (-1.0) ** n, "1/2", "1/2"),
-    "1 − 2 + 3 − 4 + ⋯": (lambda n: (-1.0) ** n * (n + 1), "存在しない", "1/4"),
-    "1 − 1/2 + 1/3 − 1/4 + ⋯(収束する)": (lambda n: (-1.0) ** n / (n + 1), "log 2", "log 2"),
-    "Σ_{n≥1} cos nθ(θ = π/3)": (lambda n: np.where(n == 0, 0.0, np.cos(n * PI / 3)), "−1/2", "−1/2"),
+    "1 − 1 + 1 − 1 + ⋯": (lambda n: (-1.0) ** n, "$\\frac12$", "$\\frac12$"),
+    "1 − 2 + 3 − 4 + ⋯": (lambda n: (-1.0) ** n * (n + 1), "存在しない", "$\\frac14$"),
+    "1 − 1/2 + 1/3 − 1/4 + ⋯(収束する)": (lambda n: (-1.0) ** n / (n + 1), "$\\log 2$", "$\\log 2$"),
+    "Σ_{n≥1} cos nθ(θ = π/3)": (lambda n: np.where(n == 0, 0.0, np.cos(n * PI / 3)), "$-\\frac12$", "$-\\frac12$"),
 }
 
 
@@ -230,7 +230,7 @@ def tab_cesaro():
     lim = float(np.max(np.abs(c1[len(c1) // 2:]))) * 2.5 + 0.5 if sname.startswith("1 − 2") else None
     layout(fig, title=sname, xlab="n", height=380, yrange=(-lim, lim) if lim else None)
     show(fig)
-    st.write(f"n = {Nmax}:部分和 {s[-1]:.4f}, チェザロ平均 {c1[-1]:.4f}, もう一度平均 {c2[-1]:.4f}"
+    st.write(f"$n={Nmax}$:部分和 ${s[-1]:.4f}$, チェザロ平均 ${c1[-1]:.4f}$, もう一度平均 ${c2[-1]:.4f}$"
              f"(チェザロ和は {c1v})")
     st.caption("$1-2+3-4+\\cdots$ では $\\sigma_n$ も収束しない($0$ と $\\frac12$ の付近を行き来する)が, もう一度平均すると $\\frac14$ に近づく"
                "(2回平均する方法は $(C,2)$ 総和法と同じ和を与える)。$\\sum\\cos n\\theta$ は $\\theta\\ne0$ でチェザロ和 $-\\frac12$:"
@@ -238,7 +238,7 @@ def tab_cesaro():
 
     st.subheader("フーリエ級数のチェザロ平均:フェイェールの定理")
     st.latex(r"\sigma_Nf(x)=\frac{S_0f(x)+\cdots+S_Nf(x)}{N+1}=\sum_{n=-N}^{N}\left(1-\frac{|n|}{N+1}\right)c_ne^{inx}=(f*F_N)(x)")
-    st.markdown("**フェイェールの定理**(1904):$f$ が連続な点で $\\sigma_Nf(x)\\to f(x)$。$f$ が連続な周期関数なら, 一様に収束する。"
+    st.markdown("**フェイェールの定理**(1900年に発表):$f$ が連続な点で $\\sigma_Nf(x)\\to f(x)$。$f$ が連続な周期関数なら, 一様に収束する。"
                 "フェイェール核は良い核なので, 前の節の定理からすぐにわかる。")
     st.caption("部分和 $S_Nf$ では, 連続関数でも収束しない点がありうる(デュ・ボワ=レーモン, 1873)。"
                "チェザロ平均をとることで, 連続関数ならいつでも収束する近似が得られる。")
@@ -265,7 +265,7 @@ def tab_cesaro():
         fig.update_yaxes(type="log")
         layout(fig, title="最大誤差(対数目盛)", xlab="N", height=340)
         show(fig)
-    st.caption("なめらかな関数では部分和の方が速く収束する(チェザロ平均は誤差が 1/N 程度より小さくならない)。"
+    st.caption("なめらかな関数では部分和の方が速く収束する(チェザロ平均の誤差は, 一般には $\\dfrac1N$ 程度より小さくならない)。"
                "チェザロ平均の長所は, 連続でさえあれば必ず一様収束し, 飛び出さないこと。目的に応じて総和法を使い分ける。")
 
     st.subheader("総和法をまとめると")
@@ -292,7 +292,8 @@ def tab_cesaro():
     page_refs([("stein2007", "第2章(チェザロ総和法, フェイェールの定理)。"),
                ("hardy1949", "総和法の一般論(正則性, (C,k) 総和法, 総和法どうしの関係)。"),
                ("zygmund2002", "三角級数の総和法の詳しい理論。"),
-               ("fejer1904", "フェイェールの定理の原論文。"),
+               ("fejer1900", "フェイェールの定理を最初に発表した短報(フランス語)。"),
+               ("fejer1904", "フェイェールの定理の詳しい論文(ドイツ語)。"),
                ("korner1988", "フェイェールの定理とその周辺の読み物。")])
 
 
@@ -348,7 +349,7 @@ def tab_poisson_abel():
     fig.add_trace(go.Scatter(x=[r1], y=[num], mode="markers", marker=dict(color=C2, size=11), name="級数の数値計算"))
     layout(fig, title="A(r) = Σ aₙ rⁿ と r → 1", xlab="r", height=320)
     show(fig)
-    st.write(f"r = {r1}:Σ aₙ rⁿ(20000 項まで)= {num:.5f}、式の値 = {float(ABEL_CLOSED[sname](r1)):.5f}")
+    st.write(f"$r={r1}$:$\\sum a_nr^n$($20000$ 項まで)$={num:.5f}$, 式の値 $={float(ABEL_CLOSED[sname](r1)):.5f}$")
     st.markdown(r"""
 | 級数 | ふつうの和 | チェザロ和 | アーベル和 |
 |---|---|---|---|
@@ -398,7 +399,7 @@ def tab_poisson_abel():
     fig.add_trace(go.Scatter(x=r * np.cos(th), y=r * np.sin(th), mode="lines", line=dict(color=GRAY, dash="dot"), name=f"ρ = {r}"))
     layout(fig, title=f"境界の値 f = {bname} の調和関数 u(ρ, θ)", xlab="x", ylab="y", height=440, equal=True, legend=False)
     show(fig)
-    st.caption("点線の円(ρ = r)の上の u の値が, 上の図のアーベル平均 A_r f。中心の値は境界の値の平均 c₀(平均値の性質)。"
+    st.caption("点線の円($\\rho=r$)の上の $u$ の値が, 上の図のアーベル平均 $A_rf$。中心の値は境界の値の平均 $c_0$(平均値の性質)。"
                "熱が十分に時間がたって落ち着いた温度分布(定常状態)とも考えられる(⑤ 偏微分方程式のラプラス方程式の節)。")
     with st.expander("練習問題"):
         st.markdown("**問1** $1-2+3-4+\\cdots$ のアーベル和を求めよ。($\\frac{1}{(1+r)^2}=\\sum(-1)^n(n+1)r^n$ を使う)")
