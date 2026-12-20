@@ -99,7 +99,7 @@ def g_lorentz(rng):
     val = F(c * t0, a * (t0 * t0 + a * a))            # H[c/(t²+a²)] = c t / (a (t²+a²))
     ok = tex_fr(val)
     cands = [(tex_fr(F(c * t0, t0 * t0 + a * a)), r"表は分子が $a$ の形。$\dfrac{c}{t^2+a^2}=\dfrac ca\cdot\dfrac{a}{t^2+a^2}$ と直す。"),
-             (tex_fr(F(c, t0 * t0 + a * a)), "これは $f(t_0)$ の値。"), (tex_fr(-val), "符号を確かめよう($t>0$ で正)。"),
+             (tex_fr(F(c, t0 * t0 + a * a)), f"これは $f({t0})$ の値。"), (tex_fr(-val), "符号を確かめよう($t>0$ で正)。"),
              (tex_fr(F(c * t0 * a, t0 * t0 + a * a)), r"$a$ を掛けるのではなく割る。")]
     return Problem("ローレンツ型の関数のヒルベルト変換", "標準",
                    rf"$f(t)=\dfrac{{{c}}}{{t^2+{a * a}}}$ のヒルベルト変換 $Hf$ の $t={t0}$ での値を求めよ。ただし $H\!\left[\dfrac{{a}}{{t^2+a^2}}\right]=\dfrac{{t}}{{t^2+a^2}}$($a>0$)である。",

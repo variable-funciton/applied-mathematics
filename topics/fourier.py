@@ -96,12 +96,12 @@ def partial_sum(x, a, b, N, fejer=False):
 
 # ---------- フーリエ級数 ----------
 def tab_series():
-    st.info("周期 2L の関数を、いろいろな周波数の cos・sin の和で表す。項を増やすと元の波形に近づいていく。")
-    st.markdown("**一般周期 2L のフーリエ級数**")
+    st.info("周期 $2L$ の関数を, いろいろな周波数の $\\cos$・$\\sin$ の和で表す。項を増やすと元の波形に近づいていく。")
+    st.markdown("**一般周期 $2L$ のフーリエ級数**")
     st.latex(r"f(x)\sim\frac{a_0}{2}+\sum_{n=1}^{\infty}\left(a_n\cos\frac{n\pi x}{L}+b_n\sin\frac{n\pi x}{L}\right)")
     st.latex(r"a_n=\frac1L\int_{-L}^{L}f(x)\cos\frac{n\pi x}{L}\,dx\quad(n=0,1,2,\ldots),\qquad "
              r"b_n=\frac1L\int_{-L}^{L}f(x)\sin\frac{n\pi x}{L}\,dx\quad(n=1,2,\ldots)")
-    st.caption("L = π とすると、周期 2π のよく使う形 $a_n=\\frac1\\pi\\int_{-\\pi}^{\\pi}f(x)\\cos nx\\,dx$ などになる。")
+    st.caption("$L=\\pi$ とすると, 周期 $2\\pi$ のよく使う形 $a_n=\\frac1\\pi\\int_{-\\pi}^{\\pi}f(x)\\cos nx\\,dx$ などになる。")
 
     c1, c2, c3, c4 = st.columns([2, 2, 2, 1])
     name = c1.selectbox("波形", list(WAVES), key="fs_wave")
@@ -112,12 +112,12 @@ def tab_series():
         d = c4.slider("d", 0.1, 3.0, 1.0, 0.1, key="fs_d")
     L = {"2π(L = π)": PI, "2(L = 1)": 1.0, "4(L = 2)": 2.0, "10(L = 5)": 5.0}[Lc]
     W = WAVES[name]
-    st.markdown("**選んだ波形(L = π の形で表示)**")
+    st.markdown("**選んだ波形($L=\\pi$ の形で表示)**")
     st.latex(W["tex"])
     st.latex(W["ser"])
     if L != PI:
-        st.caption(f"周期 {2 * L:g} の場合は、上の式の x を πx/{L:g} に置きかえたもの。"
-                   "係数 a_n, b_n は L によらず同じ値になる(置換積分 x = Lu/π で確かめよう)。")
+        st.caption(f"周期 ${2 * L:g}$ の場合は, 上の式の $x$ を $\\dfrac{{\\pi x}}{{{L:g}}}$ に置きかえたもの。"
+                   "係数 $a_n,\\ b_n$ は $L$ によらず同じ値になる(置換積分 $x=\\dfrac{Lu}{\\pi}$ で確かめよう)。")
 
     a, b, energy = coefficients(name, d)
     fejer = st.checkbox("フェイェール平均(チェザロ平均)σ_N も表示する", key="fs_fej")
@@ -142,39 +142,39 @@ def tab_series():
 
     if W["jump"]:
         over = S.max() - f.max()
-        st.metric("最大の行き過ぎ max S_N − max f", f"{over:.4f}")
-        st.caption("不連続点の近くでは、N を増やしても行き過ぎ(跳びの約 9%)が消えない:**ギブス現象**。"
-                   "ただし行き過ぎる場所は不連続点に近づき、平均二乗誤差は 0 に向かう"
+        st.metric(r"最大の行き過ぎ $\max S_N-\max f$", f"{over:.4f}")
+        st.caption("不連続点の近くでは, $N$ を増やしても行き過ぎ(跳びの約 $9\\%$)が消えない:**ギブス現象**。"
+                   "ただし行き過ぎる場所は不連続点に近づき, 2乗平均誤差は $0$ に向かう"
                    "(「3. 収束定理とパーセバルの等式」の節)。フェイェール平均を使うとギブス現象は起こらない。")
 
     st.subheader("音で聴く")
-    st.markdown(f"部分和 $S_{{{N}}}(x)$ を, 基本周波数 440 Hz(ラの音 A4)の音にして再生する。"
-                "$x$ の1周期を $\\dfrac{1}{440}$ 秒にあてるので, $n$ 番目の項は $440n$ Hz の音(倍音)になる。"
-                "項数 N を変えると, 音色が変わる。")
+    st.markdown(f"部分和 $S_{{{N}}}(x)$ を, 基本周波数 $440\\ \\mathrm{{Hz}}$(ラの音 A4)の音にして再生する。"
+                "$x$ の1周期を $\\dfrac{1}{440}$ 秒にあてるので, $n$ 番目の項は $440n\\ \\mathrm{Hz}$ の音(倍音)になる。"
+                "項数 $N$ を変えると, 音色が変わる。")
     wav, Nuse = wave_audio(name, d, N)
     st.audio(wav, format="audio/wav")
     if np.all(np.abs(np.hypot(*coefficients(name, d)[:2])[1:Nuse + 1]) < 1e-9):
-        st.warning("この N では定数項以外の項がすべて 0 なので, 音は出ない(全波整流 |sin x| は n が偶数の項しかない。N を 2 以上にしよう)。")
-    cap = (f"サンプリングレート {FS} Hz, 約 {DUR:g} 秒。高さ(440 Hz)は N によらず同じで, N を増やすと倍音が加わって音色が変わる。"
-           "音量はどの N でも最大値がそろうように調整している。周期 2L の選び方は音には関係しない。")
+        st.warning("この $N$ では定数項以外の項がすべて $0$ なので, 音は出ない(全波整流 $|\\sin x|$ は $n$ が偶数の項しかない。$N$ を $2$ 以上にしよう)。")
+    cap = (f"サンプリングレート ${FS}\\ \\mathrm{{Hz}}$, 約 ${DUR:g}$ 秒。高さ($440\\ \\mathrm{{Hz}}$)は $N$ によらず同じで, $N$ を増やすと倍音が加わって音色が変わる。"
+           "音量はどの $N$ でも最大値がそろうように調整している。周期 $2L$ の選び方は音には関係しない。")
     if N > NYQ_N:
-        cap += (f" N = {N} のうち, 22050 Hz(サンプリングレートの半分)未満の n ≤ {NYQ_N} の項だけを使っている"
-                "(それより高い音は正しく記録できず, 別の高さの音にまざってしまうため。人の耳に聞こえるのも約 20000 Hz まで)。")
+        cap += (f" $N={N}$ のうち, $22050\\ \\mathrm{{Hz}}$(サンプリングレートの半分)未満の $n\\le {NYQ_N}$ の項だけを使っている"
+                "(それより高い音は正しく記録できず, 別の高さの音にまざってしまうため。人の耳に聞こえるのも約 $20000\\ \\mathrm{Hz}$ まで)。")
     st.caption(cap)
     if fejer:
         st.markdown(f"フェイェール平均 $\\sigma_{{{N}}}(x)$ の音(高い倍音ほど弱めてある)")
         st.audio(wave_audio(name, d, N, True)[0], format="audio/wav")
-    with st.expander("聞きくらべ:純音(N = 1)"):
+    with st.expander("聞きくらべ:純音($N=1$)"):
         st.audio(wave_audio(name, d, 1)[0], format="audio/wav")
-        st.caption("N = 1 は基本波だけ(sin または cos の1つの波)の音。音さの音に近い, やわらかい音になる。")
+        st.caption("$N=1$ は基本波だけ($\\sin$ または $\\cos$ の1つの波)の音。音さの音に近い, やわらかい音になる。")
 
     st.subheader("スペクトル")
     st.markdown(
-        "フーリエ級数は、f を周波数 n の波 $\\cos\\frac{n\\pi x}{L},\\ \\sin\\frac{n\\pi x}{L}$ に分解したもの。"
-        "**各周波数の波がどれだけの大きさで含まれているか**を、n ごとに並べたものを**スペクトル**という。\n"
+        "フーリエ級数は, $f$ を周波数 $n$ の波 $\\cos\\frac{n\\pi x}{L},\\ \\sin\\frac{n\\pi x}{L}$ に分解したもの。"
+        "**各周波数の波がどれだけの大きさで含まれているか**を, $n$ ごとに並べたものを**スペクトル**という。\n"
         "- 振幅スペクトル:$A_n=\\sqrt{a_n^2+b_n^2}$($a_n\\cos+b_n\\sin=A_n\\cos(\\cdots-\\varphi_n)$ とまとめたときの振幅)\n"
-        "- 棒が高い n ほど、その周波数の成分を多く含む。音なら、どの高さの音がどれだけ混ざっているか(音色)にあたる。\n"
-        "- なめらかな波形ほど、n が大きくなると速く 0 に近づく(三角波は 1/n²、矩形波は 1/n)。"
+        "- 棒が高い $n$ ほど, その周波数の成分を多く含む。音なら, どの高さの音がどれだけ混ざっているか(音色)にあたる。\n"
+        "- なめらかな波形ほど, $n$ が大きくなると速く $0$ に近づく(三角波は $\\dfrac{1}{n^2}$, 矩形波は $\\dfrac1n$ 程度)。"
     )
     cA, cB = st.columns(2)
     with cA:
@@ -190,37 +190,37 @@ def tab_series():
         st.dataframe(rows, hide_index=True, width="stretch", height=330)
 
     with st.expander("収束の理論(ディリクレ核とフェイェール核)"):
-        st.write("部分和と、その平均は畳み込みで書ける:")
-        st.latex(r"S_N f=f*D_N,\ \ D_N(x)=\frac{\sin\left(N+\frac12\right)x}{2\pi\sin\frac x2},\qquad"
-                 r"\sigma_N f=f*F_N,\ \ F_N(x)=\frac{1}{2\pi(N+1)}\left(\frac{\sin\frac{(N+1)x}{2}}{\sin\frac x2}\right)^2")
+        st.write("部分和とその平均は, 合成積 $(f*g)(x)=\\dfrac{1}{2\\pi}\\int_{-\\pi}^{\\pi}f(x-t)g(t)\\,dt$(「4. フーリエ級数の合成積とその性質」)で書ける:")
+        st.latex(r"S_N f=f*D_N,\ \ D_N(x)=\frac{\sin\left(N+\frac12\right)x}{\sin\frac x2},\qquad"
+                 r"\sigma_N f=f*F_N,\ \ F_N(x)=\frac{1}{N+1}\left(\frac{\sin\frac{(N+1)x}{2}}{\sin\frac x2}\right)^2")
         xk = np.linspace(-PI, PI, 2001)
         xk[np.abs(xk) < 1e-9] = 1e-9
-        Dn = np.sin((N + 0.5) * xk) / (2 * PI * np.sin(xk / 2))
-        Fn = (np.sin((N + 1) * xk / 2) / np.sin(xk / 2)) ** 2 / (2 * PI * (N + 1))
+        Dn = np.sin((N + 0.5) * xk) / np.sin(xk / 2)
+        Fn = (np.sin((N + 1) * xk / 2) / np.sin(xk / 2)) ** 2 / (N + 1)
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=xk, y=Dn, mode="lines", line=dict(color=C1), name="D_N(ディリクレ核)"))
         fig.add_trace(go.Scatter(x=xk, y=Fn, mode="lines", line=dict(color=C3), name="F_N(フェイェール核)"))
         layout(fig, height=320, xlab="x")
         show(fig)
-        st.write("$F_N\\ge 0$ で積分が 1 の「よい核」なので、連続関数なら $\\sigma_N f\\to f$(一様収束)。"
-                 "$D_N$ は負の値をとり、$\\int|D_N|\\to\\infty$ となるのがギブス現象や発散の原因。")
+        st.write("$F_N\\ge 0$, $\\dfrac{1}{2\\pi}\\int_{-\\pi}^{\\pi}F_N\\,dx=1$ の「良い核」(「5. 良い核と近似単位元」)なので, 連続な周期関数なら $\\sigma_N f\\to f$(一様収束)。"
+                 "$D_N$ は負の値をとり, $\\dfrac{1}{2\\pi}\\int_{-\\pi}^{\\pi}|D_N|\\,dx\\to\\infty$ となるのがギブス現象や発散の原因。")
 
     with st.expander("練習問題"):
         st.markdown("**問1** $f(x)=x\\ (-\\pi<x<\\pi)$ のフーリエ係数を求めよ。")
-        st.markdown("**問2** 矩形波の級数で $x=\\frac\\pi2$ とおいて、$1-\\frac13+\\frac15-\\cdots$ の値を求めよ。")
-        st.markdown("**問3** 不連続点 $x=0$ で、矩形波のフーリエ級数はどんな値に収束するか。")
+        st.markdown("**問2** 矩形波の級数で $x=\\frac\\pi2$ とおいて, $1-\\frac13+\\frac15-\\cdots$ の値を求めよ。")
+        st.markdown("**問3** 不連続点 $x=0$ で, 矩形波のフーリエ級数はどんな値に収束するか。")
         if st.toggle("解答・解説を表示", key="pr_fourier_158"):
             st.markdown("**答1**")
-            st.latex(r"a_n=0\ (\text{奇関数}),\qquad b_n=\frac1\pi\int_{-\pi}^{\pi}x\sin nx\,dx=\frac{2(-1)^{n+1}}{n}")
+            st.latex(r"a_n=0\ (n=0,1,2,\ldots,\ \text{奇関数}),\qquad b_n=\frac1\pi\int_{-\pi}^{\pi}x\sin nx\,dx=\frac{2(-1)^{n+1}}{n}")
             st.markdown("**答2**")
             st.latex(r"1=\frac4\pi\left(1-\frac13+\frac15-\cdots\right)\ \Longrightarrow\ 1-\frac13+\frac15-\cdots=\frac\pi4")
             st.markdown("**答3**")
-            st.write("すべての項 $\\sin nx$ が 0 なので **0**。左右の極限の平均 $\\frac{(-1)+1}{2}=0$ に一致する。")
+            st.write("すべての項 $\\sin nx$ が $0$ なので $\\mathbf{0}$。左右の極限の平均 $\\frac{(-1)+1}{2}=0$ に一致する。")
 
 
 # ---------- 離散フーリエ変換 ----------
 def tab_dft():
-    st.info("計測した信号(サンプル列)を FFT で周波数成分に分け、不要な成分(ノイズ)を取り除く。")
+    st.info("計測した信号(サンプル列)を FFT で周波数成分に分け, 不要な成分(ノイズ)を取り除く。")
     st.latex(r"x(t)=A_1\sin 2\pi f_1t+A_2\sin 2\pi f_2t+(\text{ノイズ}),\qquad "
              r"X_k=\sum_{n=0}^{N-1}x_n\,e^{-2\pi i kn/N}")
     c1, c2, c3 = st.columns(3)
@@ -235,8 +235,8 @@ def tab_dft():
     for k, fk in ((1, f1), (2, f2)):
         if fk > Ny:
             alias = abs(fk - fs * round(fk / fs))
-            st.warning(f"f{k} = {fk} Hz はナイキスト周波数 fs/2 = {Ny:g} Hz を超えています。"
-                       f"スペクトルでは **{alias:g} Hz** に現れます(エイリアシング)。")
+            st.warning(f"$f_{k}={fk}\\ \\mathrm{{Hz}}$ はナイキスト周波数 $\\dfrac{{f_s}}{{2}}={Ny:g}\\ \\mathrm{{Hz}}$ を超えています。"
+                       f"スペクトルでは $\\mathbf{{{alias:g}}}\\ \\mathrm{{Hz}}$ に現れます(エイリアシング)。")
 
     rng = np.random.default_rng(0)
     T = 1.0
@@ -269,17 +269,17 @@ def tab_dft():
                   annotation_text="消す範囲", annotation_position="top left")
     layout(fig, title="振幅スペクトル(片側)", xlab="周波数 [Hz]", height=330, legend=False)
     show(fig)
-    st.caption("ノイズはすべての周波数に薄く広がり、正弦波は1本の鋭いピークになる。"
+    st.caption("ノイズはすべての周波数に薄く広がり, 正弦波は1本の鋭いピークになる。"
                "ピークを残して他を消すとノイズが減る。")
 
     with st.expander("練習問題"):
-        st.markdown("**問4** fs = 100 Hz で 70 Hz の正弦波をサンプリングすると、何 Hz に見えるか。")
-        st.markdown("**問5** 1 秒間のデータを FFT したとき、周波数の刻み(分解能)は何 Hz か。")
+        st.markdown("**問1** サンプリング周波数 $f_s=100\\ \\mathrm{Hz}$ で $70\\ \\mathrm{Hz}$ の正弦波をサンプリングすると, 何 Hz に見えるか。")
+        st.markdown("**問2** $1$ 秒間のデータを FFT したとき, 周波数の刻み(分解能)は何 Hz か。")
         if st.toggle("解答・解説を表示", key="pr_fourier_221"):
-            st.markdown("**答4**")
-            st.write("ナイキスト周波数は 50 Hz。|70 − 100| = **30 Hz** に見える(上のスライダーで確かめよう)。")
-            st.markdown("**答5**")
-            st.write("**1 Hz**(= 1 / 観測時間)。2 秒間なら 0.5 Hz。")
+            st.markdown("**答1**")
+            st.write("ナイキスト周波数は $50\\ \\mathrm{Hz}$。$|70-100|=30$ より $\\mathbf{30}\\ \\mathrm{Hz}$ に見える(上のスライダーで確かめよう)。")
+            st.markdown("**答2**")
+            st.write("$\\mathbf{1}\\ \\mathrm{Hz}$($=\\dfrac{1}{\\text{観測時間}}$)。$2$ 秒間なら $0.5\\ \\mathrm{Hz}$。")
 
 
 # ---------- フーリエ変換 ----------
@@ -302,7 +302,7 @@ PULSES = {
 
 
 def tab_transform():
-    st.info("周期をもたない関数のスペクトル。**時間で狭い関数ほど、周波数では広がる**(不確定性)。")
+    st.info("周期をもたない関数のスペクトル。**時間で狭い関数ほど, 周波数では広がる**(不確定性)。")
     st.latex(r"F(\omega)=\int_{-\infty}^{\infty}f(t)\,e^{-i\omega t}\,dt,\qquad "
              r"f(t)=\frac{1}{2\pi}\int_{-\infty}^{\infty}F(\omega)\,e^{i\omega t}\,d\omega")
     c1, c2 = st.columns(2)
@@ -330,20 +330,20 @@ def tab_transform():
                                  name="数値積分"))
         layout(fig, title="周波数領域 F(ω)", xlab="ω", height=360)
         show(fig)
-    st.caption("f が偶関数なので F(ω) は実数。黒い点は定義の積分を数値計算した値で、公式と一致する。")
+    st.caption("$f$ は実数値の偶関数なので $F(\\omega)$ は実数。黒い点は定義の積分を数値計算した値で, 公式と一致する。")
     if name == "ガウス関数":
-        st.success(f"時間の幅 σ = {p:g}、周波数の幅 1/σ = {1 / p:.3g}、積 = 1。"
-                   "ガウス関数はフーリエ変換してもガウス関数で、幅の積が最小になる。")
+        st.success(f"時間の幅 $\\sigma={p:g}$, 周波数の幅 $\\dfrac{{1}}{{\\sigma}}={1 / p:.3g}$, 積 $=1$。"
+                   "ガウス関数はフーリエ変換してもガウス関数で, 幅の積が最小になる。")
     elif name == "矩形パルス":
-        st.write(f"F(ω) が最初に 0 になる ω = 2π/w = **{2 * PI / p:.3f}**。幅 w を半分にすると、2倍に広がる。")
+        st.write(f"$F(\\omega)$ が最初に $0$ になるのは $\\omega=\\dfrac{{2\\pi}}{{w}}={2 * PI / p:.3f}$。幅 $w$ を半分にすると, $2$ 倍に広がる。")
 
     with st.expander("練習問題"):
-        st.markdown("**問6** 矩形パルス(幅 w)のフーリエ変換を求めよ。")
-        st.markdown("**問7** $f(t)$ のフーリエ変換を $F(\\omega)$ とするとき、$f(at)\\ (a>0)$ のフーリエ変換を求めよ。")
+        st.markdown("**問1** 矩形パルス(幅 $w$)のフーリエ変換を求めよ。")
+        st.markdown("**問2** $f(t)$ のフーリエ変換を $F(\\omega)$ とするとき, $f(at)\\ (a>0)$ のフーリエ変換を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_fourier_283"):
-            st.markdown("**答6**")
+            st.markdown("**答1**")
             st.latex(r"F(\omega)=\int_{-w/2}^{w/2}e^{-i\omega t}dt=\left[\frac{e^{-i\omega t}}{-i\omega}\right]_{-w/2}^{w/2}"
                      r"=\frac{2\sin(\omega w/2)}{\omega}")
-            st.markdown("**答7**")
+            st.markdown("**答2**")
             st.latex(r"\int f(at)e^{-i\omega t}dt=\frac1a F\!\left(\frac{\omega}{a}\right)")
-            st.write("時間で $1/a$ 倍に縮めると、周波数では $a$ 倍に広がる。")
+            st.write("時間で $\\dfrac1a$ 倍に縮めると, 周波数では $a$ 倍に広がる。")

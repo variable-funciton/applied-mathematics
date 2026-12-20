@@ -171,7 +171,7 @@ def g_cos(rng):
                    rf"しきい値 $\tau={tex_fr(tau)}$ で $\cos\theta\ge\tau$ なら「同じ」と判定するとき, 結果を答えよ。",
                    distinct(ok, cands), hints=[r"$\boldsymbol u\cdot\boldsymbol v=u_1v_1+u_2v_2+u_3v_3$, $|\boldsymbol u|=\sqrt{u_1^2+u_2^2+u_3^2}$。"],
                    solution=[rf"$\boldsymbol u\cdot\boldsymbol v={dot}$, $|\boldsymbol u|={norm_int(u)}$, $|\boldsymbol v|={norm_int(v2)}$ より "
-                             rf"$\cos\theta=\dfrac{{{dot}}}{{{norm_int(u) * norm_int(v2)}}}={tex_fr(cs)}$。",
+                             rf"$\cos\theta=\dfrac{{{dot}}}{{{norm_int(u) * norm_int(v2)}}}" + ("" if cs.denominator == norm_int(u) * norm_int(v2) else f"={tex_fr(cs)}") + "$。",
                              rf"$\tau={tex_fr(tau)}$ と比べて「{'同じ' if same else '違う'}」。" + ("(ベクトルを定数倍しても角度は変わらない。)" if k > 1 else "")],
                    meta=dict(u=u, v=v2, cs=cs, tau=tau, same=same))
 
@@ -214,7 +214,7 @@ def guided_cos(rng):
                            rf"$Q$:$H={v[0]}$, $V={v[1]}$, $D={v[2]}$。"]),
                      Part(r"コサイン類似度 $\dfrac{\boldsymbol u\cdot\boldsymbol v}{|\boldsymbol u||\boldsymbol v|}$ を求めよ.", tex_fr(cs),
                           [rf"$\boldsymbol u\cdot\boldsymbol v={dot}$, $|\boldsymbol u|={norm_int(u)}$, $|\boldsymbol v|={norm_int(v)}$ より "
-                           rf"$\dfrac{{{dot}}}{{{norm_int(u) * norm_int(v)}}}={tex_fr(cs)}$。"])], meta=dict(u=u, v=v, x1=x1, x2=x2))
+                           rf"$\dfrac{{{dot}}}{{{norm_int(u) * norm_int(v)}}}" + ("" if cs.denominator == norm_int(u) * norm_int(v) else f"={tex_fr(cs)}") + "$。"])], meta=dict(u=u, v=v, x1=x1, x2=x2))
 
 
 REGISTRY = [

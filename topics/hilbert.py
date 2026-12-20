@@ -138,9 +138,9 @@ def tab_hilbert():
     t0 = c[0].select_slider("点 t", [-2.0, -0.5, 0.0, 0.5, 1.5, 3.0], 0.5, key="hb_t0")
     eps = c[0].select_slider("切り取る幅 ε", [1.0, 0.5, 0.2, 0.1, 0.02, 0.001], 0.2, key="hb_eps")
     f, Hex, ftex, Htex = PAIRS[fname]
-    c[0].latex(f"f(t)={ftex},\\quad Hf(t)={Htex}")
-    c[0].metric("ε で切り取った積分", f"{truncated_hilbert(f, t0, eps):.5f}")
-    c[0].metric("Hf(t) の厳密な値", f"{float(Hex(np.array([t0]))[0]):.5f}")
+    c[0].latex(f"f(t)={ftex},\\quad Hf(t)" + (Htex if Htex.startswith(r"\approx") else "=" + Htex))
+    c[0].metric(r"$\varepsilon$ で切り取った積分", f"{truncated_hilbert(f, t0, eps):.5f}")
+    c[0].metric(r"$Hf(t)$ の厳密な値", f"{float(Hex(np.array([t0]))[0]):.5f}")
     s = np.linspace(t0 - 4, t0 + 4, 4001)
     with np.errstate(divide="ignore", invalid="ignore"):
         g = f(s) / (PI * (t0 - s))
@@ -174,9 +174,9 @@ def tab_hilbert():
     Hv = hilbert_fft(fv)
     n2 = float(np.sum(fv ** 2))
     c[0].latex(f"f(t)={ftex}")
-    c[0].latex(f"Hf(t)={Htex}")
-    c[0].metric("‖Hf‖₂ / ‖f‖₂", f"{float(np.sqrt(np.sum(Hv ** 2) / n2)):.4f}")
-    c[0].metric("∫ f Hf dt / ‖f‖₂²", f"{float(np.sum(fv * Hv) / n2):.4f}")
+    c[0].latex("Hf(t)" + (Htex if Htex.startswith(r"\approx") else "=" + Htex))
+    c[0].metric(r"$\|Hf\|_2/\|f\|_2$", f"{float(np.sqrt(np.sum(Hv ** 2) / n2)):.4f}")
+    c[0].metric(r"$\int f\,Hf\,dt/\|f\|_2^2$", f"{float(np.sum(fv * Hv) / n2):.4f}")
     sel = np.abs(TT) < 8
     fig = go.Figure(go.Scatter(x=TT[sel], y=fv[sel], name="f", line=dict(color=GRAY, width=3)))
     fig.add_trace(go.Scatter(x=TT[sel], y=Hv[sel], name="Hf(FFT で計算)", line=dict(color=C1)))
@@ -287,8 +287,8 @@ def tab_hilbert():
     X, Y, Yk, Xk = kk_check(sysname, g)
     sel = np.abs(TT) < 12
     c[0].latex(gtex)
-    c[0].metric("虚部 Y と −H[X] の差(最大)", f"{float(np.max(np.abs(Y[sel] - Yk[sel]))):.4f}")
-    c[0].metric("実部 X と H[Y] の差(最大)", f"{float(np.max(np.abs(X[sel] - Xk[sel]))):.4f}")
+    c[0].metric(r"虚部 $Y$ と $-\mathcal H[X]$ の差(最大)", f"{float(np.max(np.abs(Y[sel] - Yk[sel]))):.4f}")
+    c[0].metric(r"実部 $X$ と $\mathcal H[Y]$ の差(最大)", f"{float(np.max(np.abs(X[sel] - Xk[sel]))):.4f}")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=TT[sel], y=X[sel], name="実部 X(ω)", line=dict(color=C1, width=3)))
     fig.add_trace(go.Scatter(x=TT[sel], y=Y[sel], name="虚部 Y(ω)", line=dict(color=C2, width=3)))

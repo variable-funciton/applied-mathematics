@@ -97,8 +97,16 @@ def tab_definition():
     if N <= 8:
         st.markdown("$X_k$ = " + ", ".join(f"${ctex(v)}$" for v in X))
     xr = np.fft.ifft(X)
-    st.caption(f"逆変換でもとに戻ることの確認:最大のずれ {float(np.max(np.abs(xr - x))):.1e}。"
-               "cos(2πmn/N) では k = m と k = N − m に N/2 ずつ現れる($e^{\\pm i\\theta}$ の和なので)。")
+    cap = f"逆変換でもとに戻ることの確認:最大のずれ ${_sci(float(np.max(np.abs(xr - x))))}$。"
+    if sname.startswith(("cos", "sin")):
+        if m in (0, N - m):
+            cap += (f"$m={m}$ では $k=m$ と $k=N-m$ が同じ番号になるので, "
+                    + ("$X_{m}=N$ だけが現れる。" if sname.startswith("cos") else "データがすべて $0$ になり, $X_k=0$。"))
+        elif sname.startswith("cos"):
+            cap += "$\\cos\\dfrac{2\\pi mn}{N}=\\dfrac{e^{i\\theta}+e^{-i\\theta}}{2}$ なので, $k=m$ と $k=N-m$ に $\\dfrac N2$ ずつ現れる($m\\ne0,\\ \\dfrac N2$ のとき)。"
+        else:
+            cap += "$\\sin\\dfrac{2\\pi mn}{N}=\\dfrac{e^{i\\theta}-e^{-i\\theta}}{2i}$ なので, $X_m=-\\dfrac{N}{2}i$, $X_{N-m}=\\dfrac{N}{2}i$($m\\ne0,\\ \\dfrac N2$ のとき)。"
+    st.caption(cap)
 
     st.subheader("性質")
     st.markdown(r"""
@@ -184,15 +192,15 @@ def tab_fft():
     st.markdown("1回の掛け算 $W_N^kO_k$ で2つの値が求まる。この組を**バタフライ演算**という。"
                 "$N=2^L$ なら, この分割を $L$ 回くり返すと長さ 1 の DFT(何もしない)になる。")
     show(butterfly_fig(8))
-    st.caption("左の入力は, 添字を2進数で書いて桁を逆にした順(ビット反転の順:0, 4, 2, 6, 1, 5, 3, 7)。"
-               "各段で, 青い線はそのまま, 赤い線は W をかけて足し引きする。")
+    st.caption("左の入力は, 添字を2進数で書いて桁を逆にした順(ビット反転の順:$0,\\ 4,\\ 2,\\ 6,\\ 1,\\ 5,\\ 3,\\ 7$)。"
+               "各段で, 青い線はそのまま, 赤い線は $W$ をかけて足し引きする。")
     st.subheader("計算の回数")
     rows = []
     for L in (3, 6, 10, 16, 20):
         N = 2 ** L
         rows.append({"N": f"{N:,}", "直接計算 N²": f"{N * N:,}", "FFT (N/2)log₂N": f"{N // 2 * L:,}", "何倍速いか": f"{N * N / (N // 2 * L):,.0f}"})
     st.dataframe(rows, hide_index=True, width="stretch")
-    st.caption("N = 1024 で約 200 倍, N = 100 万(2²⁰)では約 10 万倍。1秒の音声(44100 点)の周波数分析が, ほぼ一瞬でできるようになった。")
+    st.caption("$N=1024$ で約 $200$ 倍, $N=2^{20}$(約 $100$ 万)では約 $10$ 万倍。1秒の音声($44100$ 点)の周波数分析が, ほぼ一瞬でできるようになった。")
     st.subheader("動かして確かめる:計算時間")
     L = st.slider("N = 2^L の L", 6, 12, 10, key="fft_L")
     N = 2 ** L
@@ -209,8 +217,8 @@ def tab_fft():
     m[0].metric("直接計算(行列 × ベクトル)", f"{1000 * (t1 - t0):.2f} ms")
     m[1].metric("FFT(このページの再帰プログラム)", f"{1000 * (t2 - t1):.2f} ms")
     m[2].metric("FFT(numpy.fft)", f"{1000 * (t3 - t2):.3f} ms")
-    st.caption(f"3つの結果の最大の差:{float(max(np.max(np.abs(Xd - Xn)), np.max(np.abs(Xr - Xn)))):.1e}。"
-               "時間はサーバーの混み具合で変わる。直接計算は N を2倍にすると約4倍, FFT は約2倍になる。")
+    st.caption(f"3つの結果の最大の差:${_sci(float(max(np.max(np.abs(Xd - Xn)), np.max(np.abs(Xr - Xn)))))}$。"
+               "時間はサーバーの混み具合で変わる。直接計算は $N$ を2倍にすると約 $4$ 倍, FFT は約 $2$ 倍になる。")
     with st.expander("FFT のプログラム(Python)"):
         st.code('''import numpy as np
 
@@ -238,9 +246,9 @@ def fft(x):
         st.markdown("**問1** $x=(1,\\ 2,\\ 3,\\ 4)$ の DFT を, 偶数番目 $(1,3)$ と奇数番目 $(2,4)$ に分けて, バタフライ演算で求めよ。")
         st.markdown("**問2** $N=2^{12}=4096$ のとき, 直接計算と FFT の掛け算の回数を比べよ。")
         if st.toggle("解答・解説を表示", key="pr_fft"):
-            st.markdown("**答1** 長さ 2 の DFT は $(a,b)\\mapsto(a+b,\\ a-b)$ なので $E=(4,\\ -2)$, $O=(6,\\ -2)$。$W_4=-i$ より")
+            st.markdown("**答1** 長さ $2$ の DFT は $(a,b)\\mapsto(a+b,\\ a-b)$ なので $E=(4,\\ -2)$, $O=(6,\\ -2)$。$W_4=-i$ より")
             st.latex(r"X_0=E_0+O_0=10,\ X_1=E_1+(-i)O_1=-2+2i,\ X_2=E_0-O_0=-2,\ X_3=E_1-(-i)O_1=-2-2i")
-            st.markdown("**答2** 直接計算 $4096^2=16{,}777{,}216$ 回, FFT $2048\\times12=24{,}576$ 回(約 683 倍)。")
+            st.markdown("**答2** 直接計算 $4096^2=16{,}777{,}216$ 回, FFT $2048\\times12=24{,}576$ 回(約 $683$ 倍)。")
     page_refs([("cooleytukey1965", "FFT の論文。"), ("heideman1985", "ガウスと FFT の歴史。"),
                ("ieee_fft", "1964年の IBM での実演と, 核実験の検出という動機。"), ("oppenheim1997", "FFT と信号処理。")])
 
@@ -259,6 +267,11 @@ def tone_wav(f, fs=44100, dur=1.5):
     return buf.getvalue()
 
 
+def _sci(x):
+    m, e = f"{x:.1e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
+
+
 def alias_freq(f, fs):
     return abs(f - fs * round(f / fs))
 
@@ -267,10 +280,13 @@ def tab_sampling():
     st.info("信号に含まれる最大周波数が $f_{\\max}$ のとき, サンプリング周波数 $f_s>2f_{\\max}$ なら, "
             "サンプル値から元の信号を完全に復元できる(シャノンの標本化定理)。")
     st.subheader("定理")
-    st.markdown("$x(t)$ のフーリエ変換 $X(f)=\\int x(t)e^{-2\\pi ift}dt$ が $|f|>B$ で $0$(帯域制限)ならば, $f_s=\\dfrac1{T_s}\\ge2B$ のサンプル値 $x(nT_s)$ から")
+    st.markdown("2乗可積分な $x(t)$ のフーリエ変換 $X(f)=\\int x(t)e^{-2\\pi ift}dt$ が $|f|>B$ で $0$(帯域制限)ならば, $f_s=\\dfrac1{T_s}\\ge2B$ のサンプル値 $x(nT_s)$ から")
     st.latex(r"x(t)=\sum_{n=-\infty}^{\infty}x(nT_s)\,\mathrm{sinc}\!\left(\frac{t-nT_s}{T_s}\right),\quad "
              r"T_s=\frac{1}{f_s},\quad \mathrm{sinc}\,u=\frac{\sin\pi u}{\pi u}")
-    st.markdown("と完全に復元できる。$\\dfrac{f_s}{2}$ を**ナイキスト周波数**という。$f_s/2$ より高い成分は, 低い周波数の成分と区別できなくなる(**エイリアシング**, 折り返し)。")
+    st.markdown("と完全に復元できる。$\\dfrac{f_s}{2}$ を**ナイキスト周波数**という。$\\dfrac{f_s}{2}$ より高い成分は, 低い周波数の成分と区別できなくなる(**エイリアシング**, 折り返し)。")
+    st.caption("正弦波のように, スペクトルが $f=\\pm B$ の1点に集中している(デルタ関数になる)信号では $f_s=2B$ では足りない。"
+               "例えば $\\sin2\\pi Bt$ を $f_s=2B$ でサンプリングすると $\\sin\\pi n=0$ で, サンプル値がすべて $0$ になる。"
+               "そのため実用上は $f_s>2f_{\\max}$ とする(上の説明と下の図はこの条件)。")
     with st.expander("定理の証明(スペクトルの周期化)"):
         st.markdown("**1.** サンプル値でつくった列のスペクトルは, もとのスペクトルを $f_s$ ごとにずらして足したものになる(ポアソンの和公式):")
         st.latex(r"T_s\sum_{n=-\infty}^{\infty}x(nT_s)e^{-2\pi ifnT_s}=\sum_{m=-\infty}^{\infty}X(f-mf_s)")
@@ -296,12 +312,12 @@ def tab_sampling():
     inner = (t > 1) & (t < 3)
     err = float(np.max(np.abs(xr - x(t))[inner]))
     if fs > 2 * fmax:
-        st.success(f"f_s = {fs:g} > 2 f_max = {2 * fmax:g}:復元できる(区間 1 < t < 3 での最大誤差 {err:.3f}、"
+        st.success(f"$f_s={fs:g}>2f_{{\\max}}={2 * fmax:g}$:復元できる(区間 $1<t<3$ での最大誤差 ${err:.3f}$, "
                    "有限個のサンプルで打ち切った誤差を含む)")
     else:
         al = [alias_freq(f, fs) for f in (f1, f2)]
-        st.error(f"f_s = {fs:g} ≤ 2 f_max = {2 * fmax:g}:エイリアシングが起こり、"
-                 f"{f1:g} Hz → {al[0]:g} Hz、{f2:g} Hz → {al[1]:g} Hz の信号と区別できない(最大誤差 {err:.3f})。")
+        st.error(f"$f_s={fs:g}\\le 2f_{{\\max}}={2 * fmax:g}$:エイリアシングが起こり, "
+                 f"${f1:g}\\ \\mathrm{{Hz}}\\to{al[0]:g}\\ \\mathrm{{Hz}}$, ${f2:g}\\ \\mathrm{{Hz}}\\to{al[1]:g}\\ \\mathrm{{Hz}}$ の信号と区別できない(最大誤差 ${err:.3f}$)。")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=t, y=x(t), mode="lines", line=dict(color=GRAY, width=2), name="元の信号 x(t)"))
     fig.add_trace(go.Scatter(x=t, y=xr, mode="lines", line=dict(color=C2, width=2, dash="dash"), name="sinc 補間で復元"))
@@ -322,7 +338,7 @@ def tab_sampling():
     layout(fig, title="サンプリング後のスペクトル:元のスペクトルが f_s ごとに繰り返す(緑:|f| < f_s/2)",
            xlab="周波数 [Hz]", height=280, xrange=(-2.5 * fs, 2.5 * fs), legend=False)
     show(fig)
-    st.caption("実線が元の成分、点線がサンプリングで生じる複製。緑の帯の中で複製が元の成分と重ならなければ、"
+    st.caption("実線が元の成分, 点線がサンプリングで生じる複製。緑の帯の中で複製が元の成分と重ならなければ, "
                "低域フィルタ(sinc 補間)で元に戻せる。")
 
     st.subheader("耳で確かめる:エイリアシング")
@@ -330,21 +346,24 @@ def tab_sampling():
     ft = c[0].slider("もとの音の周波数 [Hz]", 200, 12000, 5000, 100, key="sa_ft")
     fsa = c[1].select_slider("記録するサンプリング周波数 [Hz]", [4000, 8000, 16000, 44100], value=8000, key="sa_fsa")
     fa = alias_freq(ft, fsa)
+    zero = (2 * ft) % fsa == 0          # サンプル点で sin 2πft がすべて 0(f が f_s/2 の整数倍)
     cA, cB = st.columns(2)
     with cA:
-        st.markdown(f"もとの音({ft} Hz)")
+        st.markdown(f"もとの音(${ft}\\ \\mathrm{{Hz}}$)")
         st.audio(tone_wav(ft), format="audio/wav")
     with cB:
-        st.markdown(f"$f_s={fsa}$ Hz で記録して再生した音({fa:g} Hz)")
-        st.audio(tone_wav(fa), format="audio/wav")
-    if fa == 0:
-        st.warning(f"{ft} Hz はサンプリング周波数 {fsa} Hz の整数倍なので, サンプル値がすべて同じ値になり, 音にならない(0 Hz に折り返す)。")
+        st.markdown(f"$f_s={fsa}\\ \\mathrm{{Hz}}$ で記録して再生した音(${0 if zero else fa:g}\\ \\mathrm{{Hz}}$)")
+        st.audio(tone_wav(0 if zero else fa), format="audio/wav")
+    if zero:
+        st.warning(f"${ft}\\ \\mathrm{{Hz}}$ はナイキスト周波数 ${fsa / 2:g}\\ \\mathrm{{Hz}}$ の整数倍なので, "
+                   "サンプル点で $\\sin2\\pi ft$ がすべて $0$ になり, 音にならない。")
     elif ft > fsa / 2:
-        st.warning(f"{ft} Hz はナイキスト周波数 {fsa / 2:g} Hz を超えるので, |{ft} − {fsa} × {round(ft / fsa)}| = {fa:g} Hz の音として記録される。")
+        st.warning(f"${ft}\\ \\mathrm{{Hz}}$ はナイキスト周波数 ${fsa / 2:g}\\ \\mathrm{{Hz}}$ を超えるので, "
+                   f"$|{ft}-{fsa}\\times{round(ft / fsa)}|={fa:g}\\ \\mathrm{{Hz}}$ の音として記録される。")
     else:
-        st.success(f"{ft} Hz はナイキスト周波数 {fsa / 2:g} Hz より低いので, そのまま記録できる。")
-    st.caption("再生音は, 標本化定理どおり(sinc 補間)に復元した音を 44100 Hz で鳴らしている。"
-               "電話(8000 Hz)で高い音がこもって聞こえるのは, 4000 Hz より上をあらかじめフィルタで消しているため(消さないと折り返しの雑音になる)。")
+        st.success(f"${ft}\\ \\mathrm{{Hz}}$ はナイキスト周波数 ${fsa / 2:g}\\ \\mathrm{{Hz}}$ より低いので, そのまま記録できる。")
+    st.caption("再生音は, 標本化定理どおり(sinc 補間)に復元した音を $44100\\ \\mathrm{Hz}$ で鳴らしている。"
+               "電話($8000\\ \\mathrm{Hz}$)で高い音がこもって聞こえるのは, $4000\\ \\mathrm{Hz}$ より上をあらかじめフィルタで消しているため(消さないと折り返しの雑音になる)。")
 
     with st.expander("標本化定理はどのように生まれたか"):
         st.markdown(
@@ -354,13 +373,13 @@ def tab_sampling():
             "- **シャノン(1949年, 書かれたのは 1940年)**:情報理論の中で定理をはっきり述べ, 証明した。\n"
             "- **染谷勲(1949年)**:著書『波形伝送』で, シャノンとは独立に同じ定理を示した。そのため日本では「シャノン=染谷の標本化定理」とも呼ばれる。")
     with st.expander("練習問題"):
-        st.markdown("**問1** 音楽 CD のサンプリング周波数は 44.1 kHz。記録できる最大の周波数は?")
-        st.markdown("**問2** 電話のサンプリング周波数は 8 kHz。7 kHz の音をフィルタを通さずにサンプリングすると, 何 Hz の音として記録されるか。")
-        st.markdown("**問3** 最大周波数 50 Hz の脳波を記録するには, サンプリング周波数を何 Hz より大きくすればよいか。")
+        st.markdown("**問1** 音楽 CD のサンプリング周波数は $44.1\\ \\mathrm{kHz}$。記録できる周波数の上限は何 kHz か。")
+        st.markdown("**問2** 電話のサンプリング周波数は $8\\ \\mathrm{kHz}$。$7\\ \\mathrm{kHz}$ の音をフィルタを通さずにサンプリングすると, 何 Hz の音として記録されるか。")
+        st.markdown("**問3** 最大周波数 $50\\ \\mathrm{Hz}$ の脳波を記録するには, サンプリング周波数を何 Hz より大きくすればよいか。")
         if st.toggle("解答・解説を表示", key="pr_other_169"):
-            st.markdown("**答1** ナイキスト周波数 22.05 kHz(人の可聴域 約 20 kHz をカバーする)。")
-            st.markdown("**答2** $|7-8|=1$ kHz。")
-            st.markdown("**答3** $2\\times50=100$ Hz より大きく。")
+            st.markdown("**答1** ナイキスト周波数 $22.05\\ \\mathrm{kHz}$(これ未満の周波数。人の可聴域 約 $20\\ \\mathrm{kHz}$ をカバーする)。")
+            st.markdown("**答2** $|7-8|=1$ より $1\\ \\mathrm{kHz}$。")
+            st.markdown("**答3** $2\\times50=100$ より, $100\\ \\mathrm{Hz}$ より大きくする。")
     page_refs([("shannon1949", "標本化定理(1940年に投稿, 1949年に掲載)。"), ("someya1949", "シャノンと独立に示した標本化定理。"),
                ("yoshino2015", "シャノン=染谷の標本化定理と複素解析的な方法(日本語)。"),
                ("unser2000", "標本化定理のその後の発展(スプライン・ウェーブレットとの関係)。"),

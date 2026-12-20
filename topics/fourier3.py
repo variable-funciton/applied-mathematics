@@ -26,6 +26,12 @@ PER = {
 }
 
 
+def _sci(x):
+    """1.7e-02 を 1.7\\times10^{-2} に"""
+    m, e = f"{x:.1e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
+
+
 def per_conv(fv, gv):
     """(f*g)(x) = (1/2π)∫ f(x−t) g(t) dt を格子上で(円形の合成積 = 係数の積)"""
     h = np.real(np.fft.ifft(np.fft.fft(fv) * np.fft.fft(gv))) / M
@@ -40,8 +46,8 @@ def cn_grid(v, nmax):
 
 
 def tab_series_convolution():
-    st.info("2つの周期関数を「ずらしながらかけて平均する」のが合成積。フーリエ係数で見ると、合成積は**係数の積**になる。"
-            "部分和 $S_N$ やフェイェール平均も、合成積で表せる。ここでは周期 $2\\pi$ で考える。")
+    st.info("2つの周期関数を「ずらしながらかけて平均する」のが合成積。フーリエ係数で見ると, 合成積は**係数の積**になる。"
+            "部分和 $S_N$ やフェイェール平均も, 合成積で表せる。ここでは周期 $2\\pi$ で考える。")
     st.subheader("定義")
     st.markdown("周期 $2\\pi$ の関数 $f,\\ g$ の合成積(たたみこみ)を")
     st.latex(r"(f*g)(x)=\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x-t)\,g(t)\,dt")
@@ -56,12 +62,12 @@ def tab_series_convolution():
 | 結合法則 | $(f*g)*h=f*(g*h)$ |
 | 分配法則・定数倍 | $f*(ag+bh)=a(f*g)+b(f*h)$ |
 | 平行移動 | $f(x-a)*g=(f*g)(x-a)$ |
-| 微分 | $(f*g)'=f'*g$($f$ がなめらかなとき) |
+| 微分 | $(f*g)'=f'*g$($f$ が $C^1$ 級のとき) |
 | 大きさの評価 | $\lvert(f*g)(x)\rvert\le \max\lvert f\rvert\cdot\dfrac{1}{2\pi}\displaystyle\int_{-\pi}^{\pi}\lvert g(t)\rvert dt$ |
 | **フーリエ係数** | $c_n(f*g)=c_n(f)\,c_n(g)$ |
 """)
     st.caption("$c_n(f)=\\dfrac{1}{2\\pi}\\displaystyle\\int_{-\\pi}^{\\pi}f(x)e^{-inx}dx$ は複素フーリエ係数。"
-               "合成積をとると, なめらかな方の性質を受けつぐ(不連続な関数どうしでも, 合成積は連続になる)。")
+               "合成積をとると, なめらかな方の性質を受けつぐ(有界で積分可能な関数どうしなら, 不連続でも合成積は連続になる)。")
     with st.expander("フーリエ係数の性質の証明"):
         st.markdown("積分の順序を入れかえ, $s=x-t$ とおく($f$ は周期 $2\\pi$ なので, $s$ の積分区間は1周期分のままでよい)。")
         st.latex(r"c_n(f*g)=\frac{1}{2\pi}\int_{-\pi}^{\pi}\left\{\frac{1}{2\pi}\int_{-\pi}^{\pi}f(x-t)g(t)\,dt\right\}e^{-inx}dx"
@@ -79,7 +85,7 @@ def tab_series_convolution():
     f, g = PER[fn][0], PER[gn][0]
     fv, gv = f(XG, d), g(XG, d)
     hv = per_conv(fv, gv)
-    k = st.slider("調べる点 x₀ = kπ/12 の k", -12, 12, 4, key="fc_k")
+    k = st.slider("調べる点 $x_0=\\dfrac{k\\pi}{12}$ の $k$", -12, 12, 4, key="fc_k")
     x0 = k * PI / 12
     st.latex(rf"f(x)={PER[fn][1]},\qquad g(x)={PER[gn][1]}")
     prod = f(x0 - XG, d) * gv
@@ -98,7 +104,7 @@ def tab_series_convolution():
         fig.add_trace(go.Scatter(x=[x0], y=[val], mode="markers", marker=dict(color="black", size=11), name="(f*g)(x₀)"))
         layout(fig, title="合成積 (f*g)(x)", xlab="x", height=360)
         show(fig)
-    st.write(f"(f*g)(x₀) = (1/2π)∫ f(x₀−t)g(t) dt ≈ {val:.4f}(左の色のついた部分の面積 ÷ 2π)")
+    st.write(f"$(f*g)(x_0)=\\dfrac{{1}}{{2\\pi}}\\displaystyle\\int_{{-\\pi}}^{{\\pi}}f(x_0-t)g(t)\\,dt\\approx {val:.4f}$(左の色のついた部分の面積 $\\div 2\\pi$)")
 
     st.markdown("**係数の積になることを確かめる**")
     n, cf = cn_grid(fv, 12)
@@ -110,7 +116,7 @@ def tab_series_convolution():
                              name="|c_n(f*g)|(合成積を直接計算)"))
     layout(fig, title="c_n(f*g) = c_n(f) c_n(g)", xlab="n", height=320)
     show(fig)
-    st.caption(f"最大のずれ:{np.max(np.abs(ch - cf * cg)):.1e}。高い周波数の係数は, 積になってさらに小さくなる(合成積はなめらかになる)。")
+    st.caption(f"最大のずれ:${_sci(np.max(np.abs(ch - cf * cg)))}$。高い周波数の係数は, 積になってさらに小さくなる(合成積はなめらかになる)。")
 
     st.divider()
     st.subheader("部分和とフェイェール平均も合成積")
@@ -118,7 +124,7 @@ def tab_series_convolution():
     st.latex(r"S_N(x)=\sum_{n=-N}^{N}c_ne^{inx}=(f*D_N)(x),\qquad D_N(x)=\sum_{n=-N}^{N}e^{inx}=\frac{\sin\left(N+\frac12\right)x}{\sin\frac{x}{2}}")
     st.latex(r"\sigma_N(x)=\frac{S_0+S_1+\cdots+S_N}{N+1}=(f*F_N)(x),\qquad "
              r"F_N(x)=\sum_{n=-N}^{N}\left(1-\frac{|n|}{N+1}\right)e^{inx}=\frac{1}{N+1}\left(\frac{\sin\frac{(N+1)x}{2}}{\sin\frac{x}{2}}\right)^2")
-    st.caption("$c_n(D_N)=1\\ (|n|\\le N)$ なので, 係数の積の性質から $c_n(f*D_N)=c_n(f)$($|n|\\le N$)、それ以外は 0。")
+    st.caption("$c_n(D_N)=1\\ (|n|\\le N)$ なので, 係数の積の性質から $c_n(f*D_N)=c_n(f)$($|n|\\le N$), それ以外は $0$。")
     N = st.slider("N", 1, 40, 8, key="fc_N")
     nn = np.arange(-N, N + 1)[:, None]
     DN = np.real(np.exp(1j * nn * XG)).sum(axis=0)
@@ -157,7 +163,7 @@ def tab_series_convolution():
             st.markdown("**答3**")
             st.markdown("$\\cos x$ の複素フーリエ係数は $c_{\\pm1}=\\dfrac12$, それ以外 $0$。係数の積の性質より")
             st.latex(r"(\cos x)*g=\frac12\left(c_1(g)e^{ix}+c_{-1}(g)e^{-ix}\right)=\frac12(a_1\cos x+b_1\sin x)")
-            st.caption("$\\cos x$ との合成積は, $g$ から周波数 1 の成分だけを取り出す「フィルタ」になる(問2:$b_1=2$)。")
+            st.caption("$\\cos x$ との合成積は, $g$ から周波数 $1$ の成分だけを取り出す「フィルタ」になる(問2:$b_1=2$)。")
 
 
 # ============================================================
@@ -168,16 +174,16 @@ DT = TG[1] - TG[0]
 
 
 def sig(name, p):
-    """信号と、そのフーリエ変換 F(ω) = ∫ f(t) e^{−iωt} dt"""
+    """信号と, そのフーリエ変換 F(ω) = ∫ f(t) e^{−iωt} dt"""
     if name == "矩形パルス":
-        return (lambda t: (np.abs(t) < p / 2).astype(float),
+        return (lambda t: np.clip((p / 2 - np.abs(t)) / DT + 0.5, 0.0, 1.0),   # 端の格子だけ面積の割合(数値積分の誤差を減らす)
                 lambda w: np.where(np.abs(w) < 1e-12, p, 2 * np.sin(w * p / 2) / np.where(w == 0, 1, w)),
-                rf"\mathrm{{rect}}(t)=\begin{{cases}}1&(|t|<{p / 2:g})\\0&(|t|>{p / 2:g})\end{{cases}}")
+                rf"\begin{{cases}}1&(|t|<{p / 2:g})\\0&(|t|>{p / 2:g})\end{{cases}}")
     if name == "ガウス関数":
         return (lambda t: np.exp(-t ** 2 / (2 * p ** 2)),
                 lambda w: p * np.sqrt(2 * PI) * np.exp(-p ** 2 * w ** 2 / 2),
                 rf"e^{{-t^2/(2\cdot{p:g}^2)}}")
-    return (lambda t: np.where(t >= 0, np.exp(-p * np.abs(t)), 0.0),
+    return (lambda t: np.where(t > DT / 2, np.exp(-p * np.abs(t)), np.where(np.abs(t) <= DT / 2, 0.5, 0.0)),   # t = 0 は跳びの中点
             lambda w: 1 / (p + 1j * w),
             rf"e^{{-{p:g}t}}u(t)\ (u\text{{ は単位ステップ関数}})")
 
@@ -200,7 +206,7 @@ def tab_ft_convolution():
 |---|---|
 | 交換・結合・分配法則 | $f*g=g*f$, $(f*g)*h=f*(g*h)$, $f*(g+h)=f*g+f*h$ |
 | 時間推移 | $f(t-a)*g=(f*g)(t-a)$ |
-| 微分 | $\dfrac{d}{dt}(f*g)=f'*g=f*g'$ |
+| 微分 | $\dfrac{d}{dt}(f*g)=f'*g$($f$ が $C^1$ 級で $f'$ が有界なとき。$g$ についても同様) |
 | デルタ関数 | $f*\delta=f$(デルタ関数が合成積の「1」) |
 | 面積 | $\displaystyle\int_{-\infty}^{\infty}(f*g)\,dt=\int f\,dt\cdot\int g\,dt$ |
 | 幅 | $f$ が $[a,\ b]$, $g$ が $[c,\ d]$ の外で 0 なら, $f*g$ は $[a+c,\ b+d]$ の外で 0 |
@@ -208,7 +214,7 @@ def tab_ft_convolution():
 | 積のフーリエ変換 | $\mathcal F[fg]=\dfrac{1}{2\pi}(F*G)(\omega)$ |
 """)
     with st.expander("合成積定理の証明"):
-        st.markdown("積分の順序を入れかえ, $s=t-\\tau$ とおく。")
+        st.markdown("$f,\\ g$ が絶対可積分なら積分の順序を入れかえてよい。$s=t-\\tau$ とおく。")
         st.latex(r"\mathcal F[f*g](\omega)=\int_{-\infty}^{\infty}\left\{\int_{-\infty}^{\infty}f(t-\tau)g(\tau)d\tau\right\}e^{-i\omega t}dt"
                  r"=\int_{-\infty}^{\infty}g(\tau)e^{-i\omega\tau}\left\{\int_{-\infty}^{\infty}f(t-\tau)e^{-i\omega(t-\tau)}dt\right\}d\tau")
         st.latex(r"=\int_{-\infty}^{\infty}g(\tau)e^{-i\omega\tau}F(\omega)\,d\tau=F(\omega)G(\omega)")
@@ -228,7 +234,7 @@ def tab_ft_convolution():
     st.latex(rf"f(t)={ftex},\qquad g(t)={gtex}")
     fv, gv = f(TG), g(TG)
     hv = np.convolve(fv, gv, mode="same") * DT
-    t0 = st.slider("t(ずらす量)", -6.0, 6.0, 0.5, 0.1, key="ftc_t")
+    t0 = st.slider("$t$(ずらす量)", -6.0, 6.0, 0.5, 0.1, key="ftc_t")
     prod = f(t0 - TG) * gv
     val = float(trapz(prod, TG))
     cA, cB = st.columns(2)
@@ -245,10 +251,10 @@ def tab_ft_convolution():
         fig.add_trace(go.Scatter(x=[t0], y=[val], mode="markers", marker=dict(color="black", size=11), name="(f*g)(t)"))
         layout(fig, title="合成積 (f*g)(t)", xlab="t", height=360, xrange=(-6, 6))
         show(fig)
-    st.write(f"(f*g)({t0:g}) = ∫ f(t−τ)g(τ) dτ ≈ {val:.4f}(左の色のついた部分の面積)")
+    st.write(f"$(f*g)({t0:g})=\\displaystyle\\int_{{-\\infty}}^{{\\infty}}f({t0:g}-\\tau)g(\\tau)\\,d\\tau\\approx {val:.4f}$(左の色のついた部分の面積)")
     note = {("矩形パルス", "矩形パルス"): "矩形パルスどうしの合成積は台形(幅が等しければ三角形)。幅は2つの幅の和になる。",
-            ("ガウス関数", "ガウス関数"): "ガウス関数どうしの合成積もガウス関数で, σ² が足される:σ² = σ_f² + σ_g²。",
-            ("片側指数関数", "片側指数関数"): "a が等しいとき, e^{−at}u(t) * e^{−at}u(t) = t e^{−at} u(t)。"}
+            ("ガウス関数", "ガウス関数"): "ガウス関数どうしの合成積もガウス関数で, $\\sigma^2$ が足される:$\\sigma^2=\\sigma_f^2+\\sigma_g^2$。",
+            ("片側指数関数", "片側指数関数"): "$a$ が等しいとき, $e^{-at}u(t)*e^{-at}u(t)=te^{-at}u(t)$。"}
     if (fn, gn) in note:
         st.caption(note[(fn, gn)])
 
@@ -268,15 +274,15 @@ def tab_ft_convolution():
         fig.add_trace(go.Scatter(x=w, y=np.abs(G(w)), mode="lines", line=dict(color=C3, dash="dash"), name="|G|"))
         layout(fig, title="それぞれの振幅スペクトル", xlab="ω", height=320)
         show(fig)
-    st.caption(f"最大のずれ:{np.max(np.abs(Hn - FG)):.1e}(数値積分の誤差)。|F|, |G| の小さい周波数は, 合成積でさらに小さくなる → 合成積は「ぼかし」になる。")
+    st.caption(f"最大のずれ:${_sci(np.max(np.abs(Hn - FG)))}$(区間 $[-12,\\ 12]$ で打ち切った数値積分の誤差。$a$ が小さい片側指数関数では大きくなる)。$|F|,\\ |G|$ の小さい周波数は, 合成積でさらに小さくなる → 合成積は「ぼかし」になる。")
 
     with st.expander("応用:線形システムと RC 回路"):
         st.markdown("入力 $x(t)$ に対する出力 $y(t)$ が線形で時間によらないシステムでは, デルタ関数を入れたときの出力 "
                     "$h(t)$(インパルス応答)を使って")
         st.latex(r"y(t)=(h*x)(t)=\int_{-\infty}^{\infty}h(t-\tau)x(\tau)\,d\tau,\qquad Y(\omega)=H(\omega)X(\omega)")
         st.markdown("と書ける。$H(\\omega)$ を**伝達関数**(周波数応答)という。RC 回路(コンデンサーの電圧を出力)では "
-                    "$h(t)=\\dfrac{1}{RC}e^{-t/RC}u(t)$, $H(\\omega)=\\dfrac{1}{1+i\\omega RC}$ で, 高い周波数ほど $|H|$ が小さい(ローパスフィルタ)。"
-                    "上の図で g を片側指数関数にすると, f をなめらかにする様子が見られる。")
+                    "$h(t)=\\dfrac{1}{RC}e^{-t/RC}u(t)$($u(t)$ は単位ステップ関数), $H(\\omega)=\\dfrac{1}{1+i\\omega RC}$ で, 高い周波数ほど $|H|$ が小さい(ローパスフィルタ)。"
+                    "上の図で $g$ を片側指数関数にすると, $f$ をなめらかにする様子が見られる。")
 
     with st.expander("練習問題"):
         st.markdown("**問1** $f(t)=\\begin{cases}1&(|t|<\\frac12)\\\\0&(|t|>\\frac12)\\end{cases}$ のとき, $(f*f)(t)$ を求めよ。"
@@ -292,4 +298,4 @@ def tab_ft_convolution():
             st.latex(r"(f*f)(t)=\int_0^te^{-(t-\tau)}e^{-\tau}d\tau=te^{-t}\ (t\ge0),\ 0\ (t<0),\qquad \mathcal F[f*f]=\frac{1}{(1+i\omega)^2}")
             st.caption("$\\tau$ の積分範囲は, $f(\\tau)\\ne0$ と $f(t-\\tau)\\ne0$ の両方をみたす $0\\le\\tau\\le t$。")
             st.markdown("**答3**")
-            st.write("三角形 1 − |t| の面積は 1、f の面積は 1 なので 1 = 1 × 1。")
+            st.write("三角形 $1-|t|$ の面積は $1$, $f$ の面積は $1$ なので $1=1\\times1$。")

@@ -1,6 +1,6 @@
 """③ フーリエ解析 応用:学科別の応用例とサンプル例題(機械・電気電子・都市・化学)
 
-各節は「応用例の説明 → 動かして確かめる図 → 例題(問題を先に並べ、解答はトグルで表示)→ 参考 URL」の順。
+各節は「応用例の説明 → 動かして確かめる図 → 例題(問題を先に並べ, 解答はトグルで表示)→ 参考 URL」の順。
 例題の数値は tests で独立に検算している。参考 URL は 2026 年 11 月に内容を確認したもの。
 """
 import math
@@ -78,9 +78,9 @@ def tab_mech():
                             "高調波ごとの大きさ(最大を1に)")
         show(fig)
     kmax = int(n[np.argmax(Xn)])
-    st.write(f"変位でいちばん大きいのは n = {kmax} の成分(周波数は力の基本周波数の {kmax} 倍)。")
-    st.caption("ω₀ ÷ ω を 3 や 5 に合わせると, 矩形波に含まれる 3 倍・5 倍の高調波で共振し, 変位が力の基本周期より速く振動する。"
-               "矩形波には偶数倍の成分がないので, ω₀ ÷ ω = 2 では共振しない。")
+    st.write(f"変位でいちばん大きいのは $n={kmax}$ の成分(周波数は力の基本周波数の ${kmax}$ 倍)。")
+    st.caption("$\\omega_0\\div\\omega$ を $3$ や $5$ に合わせると, 矩形波に含まれる $3$ 倍・$5$ 倍の高調波で共振し, 変位が力の基本周期より速く振動する。"
+               "矩形波には偶数倍の成分がないので, $\\omega_0\\div\\omega=2$ では共振しない。")
     examples("f_mech", MECH_EX)
     refs([("MIT OpenCourseWare 18.03SC:ODE's with Periodic Input, Resonance",
            "https://ocw.mit.edu/courses/18-03sc-differential-equations-fall-2011/pages/unit-iii-fourier-series-and-laplace-transform/odes-with-periodic-input-resonance",
@@ -173,7 +173,7 @@ def tab_elec():
         st.caption(f"この波形は周期が $\\frac{{2\\pi}}{{{k1}}}$ なので, 角周波数 $\\omega$ の成分は $0$ で, "
                    f"基本波は ${k1}\\omega$ の成分($n={k1}$)になる。ひずみ率はこの成分を基準にして計算している。")
     st.caption("実効値は, 入力は $\\sqrt{\\frac{1}{2\\pi}\\int v^2dt}$(数値積分), 出力は各成分から $\\sqrt{A_0^2+\\sum A_n^2/2}$ で計算(パーセバルの等式)。"
-               "ωc を小さくすると高調波が削られて正弦波に近づき(ひずみ率が下がる), 直流分は通る。")
+               "$\\omega_c$ を小さくすると高調波が削られて正弦波に近づき(ひずみ率が下がる), 直流分は通る。")
     examples("f_elec", ELEC_EX)
     refs([("長崎大学学術研究成果リポジトリ:第14章 フーリエ級数によるひずみ波の解析",
            "https://nagasaki-u.repo.nii.ac.jp/record/5525/files/Chapter%2014.pdf",
@@ -246,8 +246,8 @@ def tab_city():
         fig.add_vline(x=24 / P, line=dict(color=GRAY, dash="dot"), annotation_text=k.split("(")[0])
     layout(fig, title="60 日分を FFT したスペクトル(周波数の単位:1日あたりの回数)", xlab="周波数 [回/日]", height=300, legend=False)
     show(fig)
-    st.caption("M2 と S2 の周期が少しだけ違うため, 2つが強め合う大潮と弱め合う小潮が約 15 日ごとにくり返す(うなり)。"
-               "スペクトルでは, 1日約 2 回(半日周潮)と約 1 回(日周潮)のところにピークが並ぶ。")
+    st.caption("M2 と S2 の周期が少しだけ違うため, 2つが強め合う大潮と弱め合う小潮が約 $15$ 日ごとにくり返す(うなり)。"
+               "スペクトルでは, 1日約 $2$ 回(半日周潮)と約 $1$ 回(日周潮)のところにピークが並ぶ。")
 
     st.subheader("動かして確かめる:地震動の周期と建物の共振")
     c = st.columns(2)
@@ -259,8 +259,8 @@ def tab_city():
     fig.add_vline(x=Tn, line=dict(color=GRAY, dash="dot"), annotation_text="T")
     layout(fig, title="地面の変位に対する建物の揺れ(相対変位)の倍率", xlab="地震動の成分の周期 [s]", height=320, legend=False)
     show(fig)
-    st.caption(f"地震動の周期が固有周期 T と一致すると倍率 1/(2h) = {1 / (2 * zeta):.1f} 倍になる。"
-               "地震動のフーリエスペクトルが T の付近で大きいほど, 建物は大きく揺れる。")
+    st.caption(f"地震動の周期が固有周期 $T$ と一致すると倍率 $\\dfrac{{1}}{{2h}}={1 / (2 * zeta):.1f}$ 倍になる。"
+               "地震動のフーリエスペクトルが $T$ の付近で大きいほど, 建物は大きく揺れる。")
     examples("f_city", CITY_EX)
     refs([("気象庁:潮汐・海面水位の知識 用語集", "https://www.data.jma.go.jp/kaiyou/db/tide/knowledge/tide/sakuin.html",
            "「分潮」の項:主要4分潮 M2・S2・K1・O1, 天文潮位の計算に使う分潮"),
@@ -313,7 +313,7 @@ def tab_chem():
         "フーリエ変換すると周波数ごとのピーク(NMR スペクトル)になる。減衰が速い(緩和時間 $T_2$ が短い)ほどピークは太い。\n"
         "- **FT-IR**:干渉計の鏡を動かして光路差 $\\delta$ の関数として光の強さ(**インターフェログラム**)を測り, "
         "フーリエ変換して波数 $\\tilde\\nu$ ごとの吸収スペクトルを得る。すべての波数を一度に測れるので速く, 感度が高い。\n"
-        "- **拡散**:両端の濃度を 0 に保った厚さ $L$ の膜の濃度は $c=\\sum b_ne^{-D(n\\pi/L)^2t}\\sin\\dfrac{n\\pi x}{L}$。"
+        "- **拡散**:両端の濃度を $0$ に保った厚さ $L$ の膜の濃度は $c=\\sum b_ne^{-D(n\\pi/L)^2t}\\sin\\dfrac{n\\pi x}{L}$。"
         "細かい凹凸(大きい $n$)ほど速く消える。")
     st.subheader("動かして確かめる:FID をフーリエ変換して NMR スペクトルをつくる")
     c = st.columns(4)
@@ -332,8 +332,8 @@ def tab_chem():
         fig = go.Figure(go.Scatter(x=f[m], y=S[m], mode="lines", line=dict(color=C2, width=2), name="Re F"))
         layout(fig, title="スペクトル(フーリエ変換の実部, 周波数の関数)", xlab="周波数 [Hz]", height=320, legend=False)
         show(fig)
-    st.caption(f"ピークの半値幅は約 1/(πT₂) = {1 / (PI * T2):.2f} Hz。2つの周波数の差がこれより小さいと, ピークが重なって分けられない"
-               "(T₂ を小さくして確かめよう)。FID の振動の速さが周波数, 強さがピークの高さ(面積)に対応する。")
+    st.caption(f"ピークの半値全幅は約 $\\dfrac{{1}}{{\\pi T_2}}={1 / (PI * T2):.2f}\\ \\mathrm{{Hz}}$。2つの周波数の差がこれより小さいと, ピークが重なって分けられない"
+               "($T_2$ を小さくして確かめよう)。FID の振動の速さが周波数, 強さがピークの高さ(面積)に対応する。")
     examples("f_chem", CHEM_EX)
     refs([("日本分析機器工業会(JAIMA):分析の原理 No.19「フーリエ変換赤外分光光度計の原理と応用」",
            "https://www.jaima.or.jp/resource/jp/basic//pdf/basic_19.pdf",
@@ -357,8 +357,8 @@ CHEM_EX = [
      r"また, 最大光路差 $\delta_{\max}=0.25\ \mathrm{cm}$ のときの波数分解能の目安 $\Delta\tilde\nu\approx\dfrac{1}{\delta_{\max}}$ を求めよ。",
      [r"周期は $\dfrac{1}{\tilde\nu}=10^{-3}\ \mathrm{cm}=10\ \mu\mathrm m$。",
       r"$\Delta\tilde\nu\approx\dfrac{1}{0.25}=4\ \mathrm{cm^{-1}}$。鏡を長く動かすほど細かく分けられる(フーリエ変換の不確定性と同じ考え方)。"]),
-    (r"厚さ $L=1\ \mathrm{cm}$ の膜で, 両端の濃度を 0 に保つ。拡散係数 $D=1.0\times10^{-5}\ \mathrm{cm^2/s}$ のとき, "
+    (r"厚さ $L=1\ \mathrm{cm}$ の膜で, 両端の濃度を $0$ に保つ。拡散係数 $D=1.0\times10^{-5}\ \mathrm{cm^2/s}$ のとき, "
      r"濃度 $c=\sum b_ne^{-D(n\pi/L)^2t}\sin\dfrac{n\pi x}{L}$ の $n=1$ の成分が $\dfrac1e$ になる時間を求めよ。$n=3$ の成分は何倍速く減るか。",
-     [r"$n=1$:$\tau_1=\dfrac{L^2}{\pi^2D}=\dfrac{1}{\pi^2\times10^{-5}}\approx1.01\times10^4\ \mathrm s$(約 2.8 時間)。",
+     [r"$n=1$:$\tau_1=\dfrac{L^2}{\pi^2D}=\dfrac{1}{\pi^2\times10^{-5}}\approx1.01\times10^4\ \mathrm s$(約 $2.8$ 時間)。",
       r"減り方の速さは $n^2$ に比例するので, $n=3$ は $9$ 倍速い。時間がたつと, ほぼ $n=1$ の形 $\sin\dfrac{\pi x}{L}$ だけが残る。"]),
 ]

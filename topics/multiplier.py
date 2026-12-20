@@ -142,19 +142,19 @@ def tab_multiplier():
     n2f, n2g = norm(f, 2), norm(g, 2)
     ninf_f, ninf_g = norm(f, math.inf), norm(g, math.inf)
     mm = st.columns(3)
-    mm[0].metric("sup |m(ω)|", "∞(有界でない)" if s == math.inf else f"{s:g}")
-    mm[1].metric("‖T_m f‖₂ / ‖f‖₂", f"{n2g / n2f:.4f}")
-    mm[2].metric("‖T_m f‖∞ / ‖f‖∞", f"{ninf_g / ninf_f:.4f}")
-    st.caption("数値計算は区間 [−40, 40) を周期とみなした FFT による。"
+    mm[0].metric(r"$\sup|m(\omega)|$", "∞(有界でない)" if s == math.inf else f"{s:g}")
+    mm[1].metric(r"$\|T_mf\|_2/\|f\|_2$", f"{n2g / n2f:.4f}")
+    mm[2].metric(r"$\|T_mf\|_\infty/\|f\|_\infty$", f"{ninf_g / ninf_f:.4f}")
+    st.caption("数値計算は区間 $[-40,\\ 40)$ を周期とみなした FFT による。"
                "理想ローパスやヒルベルト変換で矩形パルスを入れると, 段差のところで出力が飛び出す(ギブス現象)・発散する(対数の特異性)。"
-               "m がなめらかだと核 K が速く減衰し, 出力もなめらかになる。微分・分数冪の微分は高い周波数を大きくするので, 矩形パルスでは出力が大きくとがる。")
+               "$m$ がなめらかだと核 $K$ が速く減衰し, 出力もなめらかになる。微分・分数冪の微分は高い周波数を大きくするので, 矩形パルスでは出力が大きくとがる。")
 
     st.subheader("L² での有界性:プランシュレルの等式から")
     st.caption("$L^2$, $L^p$ ノルムの定義と性質は「発展 7. 関数空間 L² と Lᵖ」を参照。")
     st.markdown("プランシュレルの等式 $\\|f\\|_2^2=\\frac{1}{2\\pi}\\|\\hat f\\|_2^2$(第2章 3.)より")
     st.latex(r"\|T_mf\|_2^2=\frac{1}{2\pi}\int|m(\omega)|^2|\hat f(\omega)|^2d\omega\le\left(\sup_\omega|m(\omega)|\right)^2\|f\|_2^2")
     st.markdown("なので, **$m$ が有界なら $T_m$ は $L^2$ で有界**で, 作用素のノルムはちょうど $\\sup|m|$ になる(逆も成り立つ)。"
-                "上の「‖T_m f‖₂ / ‖f‖₂」は, どの入力でも sup|m| を超えない。")
+                "上の $\\|T_mf\\|_2/\\|f\\|_2$ は, どの入力でも $\\sup|m|$ を超えない。")
     st.subheader("Lᵖ での有界性(p ≠ 2):調和解析の問題")
     st.markdown(
         "$p\\ne2$ ではプランシュレルの等式が使えず, $m$ が有界でも $T_m$ が $L^p$ で有界とは限らない。\n"
@@ -171,8 +171,8 @@ def tab_multiplier():
     fig.add_trace(go.Scatter(x=tk, y=Hf, mode="lines", line=dict(color=C2, width=2), name="Hf"))
     layout(fig, title="ヒルベルト変換:Hχ_[−1,1](t) = (1/π) log|(t+1)/(t−1)|", xlab="t", height=300, yrange=(-3, 3))
     show(fig)
-    st.caption("有界な関数 f(|f| ≤ 1)なのに, Hf は t = ±1 で無限大になる:H は L^∞ で有界でない。"
-               "ただし log の特異性は弱く, 遠くでは Hf ≈ 2/(πt) なので, Hf は 1 < p < ∞ で p 乗可積分になる(リースの定理と合う)。")
+    st.caption("有界な関数 $f$($|f|\\le1$)なのに, $Hf$ は $t=\\pm1$ で無限大になる:$H$ は $L^\\infty$ で有界でない。"
+               "ただし $\\log$ の特異性は弱く, 遠くでは $Hf\\approx\\dfrac{2}{\\pi t}$ なので, $Hf$ は $1<p<\\infty$ で $p$ 乗可積分になる(リースの定理と合う)。")
 
     st.subheader("リースポテンシャル(分数冪積分)")
     st.markdown("$0<\\alpha<1$ に対し, マルチプライヤー $|\\omega|^{-\\alpha}$ の作用素を**リースポテンシャル**(分数冪積分作用素)という。"
@@ -209,8 +209,8 @@ def tab_multiplier():
     fig.add_trace(go.Scatter(x=tr, y=scale(a) * riesz_pulse(tr, a, wid), mode="lines", line=dict(color=C2, width=2.5), name=f"α = {a:g}(スライダー)"))
     layout(fig, title="矩形パルスのリースポテンシャル", xlab="t", height=320)
     show(fig)
-    st.caption("c_α ありでは α → 0 で f に近づき, 縁の尖りは鋭くなる。c_α なしでは α → 0 で値が 1/α のように発散する(核 |t|^{α−1} の特異性が強まるため)。"
-               "逆に α → 1 では cos(πα/2) → 0 より c_α → ∞ となり, c_α ありの値は大きくなる(|ω|^{−1} は ω = 0 で可積分でない)。")
+    st.caption("$c_\\alpha$ ありでは $\\alpha\\to0$ で $f$ に近づき, 縁の尖りは鋭くなる。$c_\\alpha$ なしでは $\\alpha\\to0$ で値が $\\dfrac1\\alpha$ のように発散する(核 $|t|^{\\alpha-1}$ の特異性が強まるため)。"
+               "逆に $\\alpha\\to1$ では $\\cos\\dfrac{\\pi\\alpha}{2}\\to0$ より $c_\\alpha\\to\\infty$ となり, $c_\\alpha$ ありの値は大きくなる($|\\omega|^{-1}$ は $\\omega=0$ の近くで積分できない)。")
 
     st.markdown("**縁 $t=w/2$ の拡大**:$\\dfrac{\\alpha}{c_\\alpha}\\bigl(I_\\alpha f(w/2)-I_\\alpha f(t)\\bigr)$ を $x=t-w/2$ に対して描く(主要部は $|x|^\\alpha$)。")
     xr = np.linspace(-0.2, 0.2, 2001)
@@ -220,7 +220,7 @@ def tab_multiplier():
         fig.add_trace(go.Scatter(x=xr, y=y, mode="lines", line=dict(color=col, width=2), name=f"α = {aa:g}"))
     layout(fig, title="縁の尖り:α が小さいほど鋭い(接線は垂直)", xlab="x = t − w/2", height=300)
     show(fig)
-    st.caption("どの α でも x = 0 で接線が垂直(導関数 ∝ |x|^{α−1} → ∞)。α が小さいほど |x|^α は 0 の近くで急に立ち上がり, 段差(α = 0)に近づく。")
+    st.caption("どの $\\alpha$ でも $x=0$ で接線が垂直(導関数 $\\propto|x|^{\\alpha-1}\\to\\infty$)。$\\alpha$ が小さいほど $|x|^\\alpha$ は $0$ の近くで急に立ち上がり, 段差($\\alpha=0$)に近づく。")
     st.markdown("**ハーディ・リトルウッド・ソボレフの不等式**(1次元):$0<\\alpha<1$, $1<p<\\dfrac1\\alpha$, $\\dfrac1q=\\dfrac1p-\\alpha$ のとき")
     st.latex(r"\|I_\alpha f\|_{L^q}\le C\|f\|_{L^p}")
     st.markdown("**$q$ がこの値でなければならない理由(スケーリング)**:幅 $w$ のパルス $f_w$ では $\\|f_w\\|_p=w^{1/p}$, "
@@ -242,7 +242,7 @@ def tab_multiplier():
         fig.update_yaxes(type="log")
         layout(fig, title=f"‖I_α f_w‖_q / ‖f_w‖_p(α = {a:g}, p = {p_:g})", xlab="パルスの幅 w", height=340)
         show(fig)
-        st.caption("正しい q では比が一定(水平な線)。他の q では, w を小さく(または大きく)すると比がいくらでも大きくなるので, 不等式は成り立たない。")
+        st.caption("正しい $q$ では比が一定(水平な線)。他の $q$ では, $w$ を小さく(または大きく)すると比がいくらでも大きくなるので, 不等式は成り立たない。")
     st.markdown("リースポテンシャルは, ソボレフの埋め込み定理(微分の可積分性から関数自身の可積分性を導く)の基礎になる。"
                 "その有界性は, モレー空間(アダムスの定理)やオーリッチ空間など, いろいろな関数空間の上で現在も研究されている。")
 

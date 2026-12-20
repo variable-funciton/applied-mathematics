@@ -100,7 +100,7 @@ def tab_lp():
     st.markdown("足し算の $\\sum_k$ が積分 $\\int dx$ に変わっただけである。"
                 "$\\|f\\|_2<\\infty$ となる関数全体を $L^2$ と書き, $\\|f-g\\|_2$ を2つの関数の「距離」(2乗平均誤差)とみる。")
     st.markdown("**なぜ共役 $\\overline{g}$ をつけるのか**:複素数値の関数では, 共役をつけないと "
-                "$\\int_{-\\pi}^{\\pi}e^{ix}e^{ix}dx=0$ となり, 0 でない関数の「大きさ」が 0 になってしまう。"
+                "$\\int_{-\\pi}^{\\pi}e^{ix}e^{ix}dx=0$ となり, $0$ でない関数の「大きさ」が $0$ になってしまう。"
                 "共役をつけると $\\langle f,f\\rangle=\\int|f|^2dx\\ge0$ となる。そのかわり $\\langle g,f\\rangle=\\overline{\\langle f,g\\rangle}$, "
                 "$\\langle f,cg\\rangle=\\bar c\\langle f,g\\rangle$ となることに注意する。")
     st.latex(r"|\langle f,g\rangle|\le\|f\|_2\|g\|_2\quad(\text{コーシー・シュワルツ}),\qquad "
@@ -113,11 +113,11 @@ def tab_lp():
     g, gt = FUNCS[gn][0](XS), FUNCS[gn][1]
     v, nf, ng = ip(f, g), nrm(f), nrm(g)
     mm = st.columns(4)
-    mm[0].metric("⟨f, g⟩", ctxt(v))
-    mm[1].metric("‖f‖₂", f"{nf:.4f}")
-    mm[2].metric("‖g‖₂", f"{ng:.4f}")
+    mm[0].metric(r"$\langle f,g\rangle$", ctxt(v))
+    mm[1].metric(r"$\|f\|_2$", f"{nf:.4f}")
+    mm[2].metric(r"$\|g\|_2$", f"{ng:.4f}")
     cos = abs(v) / (nf * ng)
-    mm[3].metric("|⟨f, g⟩| / (‖f‖₂‖g‖₂)", f"{cos:.4f}")
+    mm[3].metric(r"$\dfrac{|\langle f,g\rangle|}{\|f\|_2\|g\|_2}$", f"{cos:.4f}")
     fig = go.Figure()
     for y, nm, col, dash in ((f, f"Re f = Re {fn}", C1, None), (g, f"Re g = Re {gn}", C2, None)):
         fig.add_trace(go.Scatter(x=XS, y=np.real(y), mode="lines", line=dict(color=col, width=2, dash=dash), name=nm))
@@ -131,7 +131,7 @@ def tab_lp():
     elif cos > 1 - 1e-9:
         st.info("$|\\langle f,g\\rangle|=\\|f\\|_2\\|g\\|_2$:一方が他方の定数倍のとき(平行)だけ, コーシー・シュワルツの不等式で等号が成り立つ。")
     st.caption("実数値の関数では $\\cos\\theta=\\dfrac{\\langle f,g\\rangle}{\\|f\\|_2\\|g\\|_2}$ を2つの関数の「なす角」とみなせる。"
-               "コーシー・シュワルツの不等式は, この値が −1 から 1 の間にあることを保証する。数値は台形公式による。")
+               "コーシー・シュワルツの不等式は, この値が $-1$ から $1$ の間にあることを保証する。数値は台形公式による。")
 
     # ------------------------------------------------------------
     st.subheader("2. 正規直交系とフーリエ級数:係数は正射影")
@@ -163,13 +163,13 @@ def tab_lp():
     show(fig)
     mm = st.columns(3)
     e0 = nrm(fa - SN) ** 2
-    mm[0].metric("‖f − S_N f‖₂²", f"{e0:.4f}")
+    mm[0].metric(r"$\|f-S_Nf\|_2^2$", f"{e0:.4f}")
     if N >= 1:
         e1 = nrm(fa - tN) ** 2
         mm[1].metric("c₁ をずらしたときの誤差²", f"{e1:.4f}", delta=f"{e1 - e0:+.4f}(= 2π|δ|² = {2 * PI * dl ** 2:.4f})", delta_color="inverse")
     else:
         mm[1].metric("c₁ をずらしたときの誤差²", "N ≥ 1 で表示")
-    mm[2].metric("2π Σ|c_n|² / ‖f‖₂²", f"{nrm(SN) ** 2 / nrm(fa) ** 2:.4f}")
+    mm[2].metric(r"$\dfrac{2\pi\sum_{|n|\le N}|c_n|^2}{\|f\|_2^2}$", f"{nrm(SN) ** 2 / nrm(fa) ** 2:.4f}")
     st.caption("係数をずらすと, 誤差の2乗は $\\|f-S_Nf\\|_2^2+2\\pi|\\delta|^2$ に増える(三平方の定理)。"
                "下の図:$N$ を増やすと $2\\pi\\sum_{|n|\\le N}|c_n|^2$ は $\\|f\\|_2^2$ に下から近づく(ベッセル → パーセバル)。")
     Ns = np.arange(0, 31)
@@ -271,7 +271,7 @@ def tab_lp():
     fig.add_trace(go.Scatter(x=[2], y=[2], mode="markers", marker=dict(color="black", size=10), name="p = 2 で一致"))
     layout(fig, title="中線定理が成り立つのは p = 2 のときだけ", xlab="p", height=300)
     show(fig)
-    st.markdown("両辺が等しいのは $2-\\frac2p=1$, すなわち $p=2$ のときだけである($p=\\infty$ でも左辺 2, 右辺 4)。"
+    st.markdown("両辺が等しいのは $2-\\frac2p=1$, すなわち $p=2$ のときだけである($p=\\infty$ でも左辺 $2$, 右辺 $4$)。"
                 "したがって $p\\ne2$ の $L^p$ には, ノルムに合う内積がない。角度・直交・正射影が使えるのは $L^2$ だけで, "
                 "フーリエ解析で $L^2$ が特別に扱いやすい(プランシュレルの等式)理由はここにある。"
                 "$p\\ne2$ の $L^p$ での議論は難しくなるが, その分だけ豊かな理論がある(発展 8. のヒルベルト変換, 9. のマルチプライヤー定理・ハーディ・リトルウッド・ソボレフの不等式)。")
@@ -289,7 +289,7 @@ def tab_lp():
                     "(例:$f\\in L\\log L$ ならヒルベルト変換 $Hf$ は区間上で可積分になる(ジグムント))。\n"
                     "- **モレー空間**:すべての区間 $I$ で $\\dfrac{1}{|I|^\\lambda}\\displaystyle\\int_I|f|^pdx$ が一様に有界な関数の空間"
                     "($0\\le\\lambda\\le1$。$\\lambda=0$ で $L^p$, $\\lambda=1$ で $L^\\infty$)。局所的な大きさを細かく測る空間で, "
-                    "偏微分方程式の解のなめらかさの研究から生まれた(モレー, 1938)。リースポテンシャルのモレー空間での有界性(アダムスの定理)は発展 8. を参照。\n\n"
+                    "偏微分方程式の解のなめらかさの研究から生まれた(モレー, 1938)。リースポテンシャルのモレー空間での有界性(アダムスの定理)は発展 9. を参照。\n\n"
                     "これらの空間での作用素(極大作用素・特異積分・分数冪積分など)の有界性は, 現在も活発に研究されている。")
 
     with st.expander("練習問題"):

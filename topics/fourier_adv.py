@@ -39,14 +39,14 @@ def sq_partial(x, N, factor=None):
 
 
 def tab_gibbs():
-    st.info("不連続点をもつ関数のフーリエ級数の部分和は, 不連続点のそばで**跳びの約 9% だけ飛び出す**。"
+    st.info("不連続点をもつ関数のフーリエ級数の部分和は, 不連続点のそばで**跳びの約 $9\\%$ だけ飛び出す**。"
             "項を増やしても飛び出しの高さは小さくならず, 幅が狭くなるだけである。これを**ギブス現象**という。")
     st.markdown("矩形波 $f(x)=\\begin{cases}-1&(-\\pi<x<0)\\\\1&(0<x<\\pi)\\end{cases}$ の部分和")
     st.latex(r"S_N(x)=\frac{4}{\pi}\sum_{\substack{k=1\\k:\text{奇数}}}^{N}\frac{\sin kx}{k}")
     st.markdown("の最大値は, $N\\to\\infty$ で $1$ ではなく")
     st.latex(r"\lim_{N\to\infty}\max_x S_N(x)=\frac{2}{\pi}\,\mathrm{Si}(\pi)=1.17897\cdots,\qquad "
              r"\mathrm{Si}(t)=\int_0^t\frac{\sin u}{u}\,du")
-    st.markdown(f"に近づく。跳びの大きさ $2$ に対する飛び出しの割合は $\\dfrac{{\\mathrm{{Si}}(\\pi)}}{{\\pi}}-\\dfrac12={GIBBS:.4f}$(約 9%)で, "
+    st.markdown(f"に近づく。跳びの大きさ $2$ に対する飛び出しの割合は $\\dfrac{{\\mathrm{{Si}}(\\pi)}}{{\\pi}}-\\dfrac12={GIBBS:.4f}$(約 $9\\%$)で, "
                 "どんな不連続点でも, 跳びの大きさに対して同じ割合になる。")
 
     N = st.slider("N(項の最大の次数)", 1, 99, 15, 2, key="gb_N")
@@ -67,8 +67,8 @@ def tab_gibbs():
         layout(fig, title="不連続点 x = 0 の付近を拡大", xlab="x", height=360, yrange=(-1.4, 1.4))
         show(fig)
     m = float(s.max())
-    st.write(f"max S_{N}(x) = {m:.5f}(飛び出し {m - 1:.5f}, 跳び 2 に対して {100 * (m - 1) / 2:.2f}%)。"
-             f"N → ∞ の極限は 1.17898(8.95%)。")
+    st.write(f"$\\max S_{{{N}}}(x)={m:.5f}$(飛び出し ${m - 1:.5f}$, 跳び $2$ に対して ${100 * (m - 1) / 2:.2f}\\%$)。"
+             f"$N\\to\\infty$ の極限は $1.17898$($8.95\\%$)。")
 
     st.subheader("飛び出しは小さくならず, 幅が縮むだけ")
     st.markdown("横軸を $N$ 倍して $t=Nx$ で見ると, $N$ によらず同じ形 $\\dfrac{2}{\\pi}\\mathrm{Si}(t)$ に近づく。")
@@ -102,15 +102,15 @@ def tab_gibbs():
     N2 = st.slider("N(総和法の比較)", 3, 99, 31, 2, key="gb_N2")
     fig = go.Figure(go.Scatter(x=xz, y=np.sign(xz), mode="lines", line=dict(color=GRAY, width=2), name="f"))
     rows = []
-    for fac, nm, col in ((None, "部分和 S_N", C1), ("lanczos", "ランチョスの σ 因子", C3), ("fejer", "フェイェール平均 σ_N", C2)):
+    for fac, nm, col in ((None, "部分和 $S_N$", C1), ("lanczos", "ランチョスの $\\sigma$ 因子", C3), ("fejer", "フェイェール平均 $\\sigma_N$", C2)):
         y = sq_partial(xz, N2, fac)
         fig.add_trace(go.Scatter(x=xz, y=y, mode="lines", line=dict(color=col), name=nm))
-        rows.append(f"{nm}:最大値 {float(sq_partial(x, N2, fac).max()):.4f}")
+        rows.append(f"{nm}:最大値 ${float(sq_partial(x, N2, fac).max()):.4f}$")
     layout(fig, title=f"x = 0 の付近(N = {N2})", xlab="x", height=360, yrange=(-1.4, 1.4))
     show(fig)
-    st.write("、".join(rows))
+    st.write(", ".join(rows))
     st.caption("フェイェール平均は飛び出さないかわりに, 不連続点のそばの立ち上がりがなだらかになる。"
-               "ランチョスの因子はその中間(飛び出しは跳びの約 1%)。")
+               "ランチョスの因子はその中間(飛び出しは跳びの約 $1\\%$)。")
     with st.expander("歴史"):
         st.markdown("- 1848 年に H. Wilbraham が最初に指摘したが, 注目されなかった。\n"
                     "- 1898 年, A. A. Michelson が調和解析機(フーリエ級数を機械で足し合わせる装置)で矩形波の飛び出しに気づき, "
@@ -118,11 +118,11 @@ def tab_gibbs():
                     "- 1906 年に M. Bôcher が「ギブス現象」と名づけた。ギブス–ウィルブラハム現象ともいう。")
     with st.expander("練習問題"):
         st.markdown("**問1** のこぎり波 $f(x)=x\\ (-\\pi<x<\\pi)$ の部分和は, $x=\\pi$ の付近でおよそどこまで飛び出すか。")
-        st.markdown("**問2** 上の導出にならって, $S_N\\!\\left(\\dfrac{\\pi}{2M}\\right)$ を $M=1,\\ 2$ について計算し, 1.179 に近づくことを確かめよ。")
+        st.markdown("**問2** 上の導出にならって, $S_N\\!\\left(\\dfrac{\\pi}{2M}\\right)$ を $M=1,\\ 2$ について計算し, $1.179$ に近づくことを確かめよ。")
         if st.toggle("解答・解説を表示", key="pr_fadv_gibbs"):
             st.markdown("**答1**")
-            st.write(f"跳びの大きさは 2π なので, 飛び出しは約 {GIBBS:.4f} × 2π ≈ {GIBBS * 2 * PI:.3f}。"
-                     f"π ≈ 3.142 を超えて, およそ {PI + GIBBS * 2 * PI:.3f} まで上がる。")
+            st.write(f"$x=\\pi$ での跳びの大きさは $2\\pi$ なので, 飛び出しは約 ${GIBBS:.4f}\\times2\\pi\\approx{GIBBS * 2 * PI:.3f}$。"
+                     f"$\\pi\\approx3.142$ を超えて, およそ ${PI + GIBBS * 2 * PI:.3f}$ まで上がる。")
             st.markdown("**答2**")
             st.latex(r"M=1:\ S_1\!\left(\frac\pi2\right)=\frac4\pi=1.273,\qquad "
                      r"M=2:\ S_3\!\left(\frac\pi4\right)=\frac4\pi\left(\frac{1}{\sqrt2}+\frac{1}{3\sqrt2}\right)=\frac{16}{3\sqrt2\,\pi}=1.200")
@@ -158,7 +158,7 @@ def radial_profile(d, R, a=1.0, nr=6001):
 
 
 def tab_pinsky():
-    st.info("3次元で, 球の内側で 1, 外側で 0 となる関数(球の**特性関数**)をフーリエ積分で表すと, "
+    st.info("3次元で, 球の内側で $1$, 外側で $0$ となる関数(球の**特性関数**)をフーリエ積分で表すと, "
             "不連続点のない**球の中心**で収束しない。これを**ピンスキー現象**という。球面上の不連続から出た波が, "
             "中心に集まる(レンズの焦点のように)ために起こる。")
     st.markdown("$d$ 次元の関数 $f$ のフーリエ変換 $F(\\omega)=\\displaystyle\\int_{\\mathbb R^d}f(x)e^{-i\\omega\\cdot x}dx$ に対して, "
@@ -213,8 +213,8 @@ def tab_pinsky():
                                  name="球面 |x| = 1"))
         layout(fig, title="z = 0 の断面", xlab="x", ylab="y", height=360, equal=True, legend=False)
         show(fig)
-    st.write(f"中心の値 S_R f(0) = {prof[0]:.4f}(R を変えると 1 のまわりを ±0.64 で上下する)。")
-    st.caption("$\\rho\\ne0$ では, $R$ を大きくすると $f$ に近づく(球面 $\\rho=1$ のそばにはギブス現象の飛び出しが残る)。"
+    st.write(f"中心の値 $S_Rf(0)={prof[0]:.4f}$($R$ を変えると $1$ のまわりを $\\pm0.64$ で上下する)。")
+    st.caption("$\\rho\\ne0$ では, $R$ を大きくすると $f$ に近づく(球面 $\\rho=a=1$ のそばにはギブス現象の飛び出しが残る)。"
                "中心だけが特別なのは, 球面上のすべての点から等しい距離にあるため, 球面から来る振動が同じ位相でそろって重なるからである。")
     with st.expander("まとめと文献"):
         st.markdown(r"""
@@ -315,7 +315,7 @@ def tab_kuratsubo():
     st.markdown(r"""
 | 現象 | 次元 | どこで | 何が起こるか |
 |---|---|---|---|
-| ギブス–ウィルブラハム現象 | $d\le4$ | 球面 $\lvert x\rvert=a$ のそば | 跳びの約 9% の飛び出し |
+| ギブス–ウィルブラハム現象 | $d\le4$ | 球面 $\lvert x\rvert=a$ のそば | 跳びの約 $9\%$ の飛び出し |
 | ピンスキー現象 | $d\ge3$ | 球の中心 | $S_\lambda f(0)-1$ が振幅 $P_d\lambda^{(d-3)/2}$ で振動 |
 | **倉坪現象** | $d\ge5$ | すべての有理点 | $S_\lambda f(x)-f(x)$ が $0$ に近づかない($d\ge6$ では $\lambda^{(d-5)/2}$ で大きくなる) |
 """)
@@ -349,8 +349,8 @@ def tab_kuratsubo():
     fig.add_hline(y=0, line=dict(color="black", width=1))
     layout(fig, title=f"d = {d}, a = {a}:球面部分和の誤差", xlab="λ", height=420)
     show(fig)
-    st.caption("横軸 λ を増やすと, 半径 λ の球に入る格子点が増える(格子点が入るたびに値がとぶので階段状になる)。"
-               "d = 5 で有理点と無理点を比べると, 無理点の誤差は 0 に近づくが, 有理点の誤差は小さくならない。d = 4 では有理点でも 0 に近づく。")
+    st.caption("横軸 $\\lambda$ を増やすと, 半径 $\\lambda$ の球に入る格子点が増える(格子点が入るたびに値がとぶので階段状になる)。"
+               "$d=5$ で有理点と無理点を比べると, 無理点の誤差は $0$ に近づくが, 有理点の誤差は小さくならない。$d=4$ では有理点でも $0$ に近づく。")
 
     st.subheader("3つの現象を1本の線で見る")
     st.markdown("点 $x=(t,0,\\ldots,0)$ を $0\\le t\\le\\tfrac12$ で動かして, $S_\\lambda f$ をグラフにする。")
@@ -364,7 +364,7 @@ def tab_kuratsubo():
     layout(fig, title=f"d = {d2}, a = 1/4, λ = {lam2}", xlab="t", height=360)
     show(fig)
     st.caption("$t=a$ のそばの飛び出しがギブス現象, $t=0$ で $1$ から大きくずれるのがピンスキー現象($d\\ge3$)。"
-               "$t=\\frac12$ は有理点で, $d=5$ では λ を変えてもずれが残る。")
+               "$t=\\frac12$ は有理点で, $d=5$ では $\\lambda$ を変えてもずれが残る。")
 
     with st.expander("なぜ有理点で収束しないのか(格子点の問題)"):
         st.markdown("$\\hat f(m)$ は $|m|$ だけで決まるので, $|m|^2=k$ となる格子点の数 $r_d(k)$ をまとめて")

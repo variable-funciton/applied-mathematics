@@ -112,7 +112,7 @@ class Coef:
 
 
 def with_L(R, m, p, q, pat, L):
-    """係数 R L^m pat/(n^p π^q) を、L(整数か "pi")に合わせて Coef にする"""
+    """係数 R L^m pat/(n^p π^q) を, L(整数か "pi")に合わせて Coef にする"""
     if L == "pi":
         return Coef(R, pat, p, q - m)
     return Coef(F(R) * L ** m, pat, p, q)
@@ -127,7 +127,7 @@ def Ltex(L):
 
 
 def arg_tex(L):
-    """cos の中身:nx(L = π)、nπx(L = 1)、\\frac{nπx}{L}"""
+    """cos の中身:nx(L = π), nπx(L = 1), \\frac{nπx}{L}"""
     if L == "pi":
         return "nx"
     if L == 1:
@@ -238,7 +238,7 @@ def g_series_2pi(rng):
     flip = Coef(main.R, FLIP[main.pat], main.p, main.q)
     cands.append((series_tex(fam, an=flip if an is not None else None, bn=flip if bn is not None else None),
                   "符号の形を確かめよう:$\\cos n\\pi=(-1)^n$。"))
-    cands.append((series_tex(fam, swap=True), "偶関数のフーリエ級数は $\\cos$ だけ、奇関数は $\\sin$ だけ(定数項を除く)。"))
+    cands.append((series_tex(fam, swap=True), "偶関数のフーリエ級数は $\\cos$ だけ, 奇関数は $\\sin$ だけ(定数項を除く)。"))
     half = Coef(main.R / 2, main.pat, main.p, main.q)
     cands.append((series_tex(fam, an=half if an is not None else None, bn=half if bn is not None else None),
                   "係数は $\\dfrac1\\pi\\int_{-\\pi}^{\\pi}$。偶関数・奇関数なら $\\dfrac2\\pi\\int_0^{\\pi}$ になる。"))
@@ -255,7 +255,7 @@ def g_series_2pi(rng):
         raise Retry
     return Problem("周期 2π のフーリエ級数", "基本",
                    rf"周期 $2\pi$ の関数 {fam_text(fam)} のフーリエ級数を求めよ。",
-                   choices, hints=["規約:" + CONV_PI, r"偶関数なら $b_n=0$、奇関数なら $a_n=0$。$\cos n\pi=(-1)^n$, $\sin n\pi=0$。"],
+                   choices, hints=["規約:" + CONV_PI, r"偶関数なら $b_n=0$, 奇関数なら $a_n=0$。$\cos n\pi=(-1)^n$, $\sin n\pi=0$。"],
                    solution=coef_solution(fam), meta=dict(fam=fam))
 
 
@@ -270,7 +270,7 @@ def g_coef_general(rng):
     name = "a_n" if which == "an" else "b_n"
     R_ = co.R / (F(L) ** {"x": 1, "abs": 1, "sq": 2, "half": 1}[fam["kind"]])     # L を除いた係数
     m = {"x": 1, "abs": 1, "sq": 2, "half": 1}[fam["kind"]]
-    cands = [(Coef(R_, co.pat, co.p, co.q), f"$a_n=\\dfrac1L\\int_{{-L}}^{{L}}$ で $x=\\dfrac{{Lu}}{{\\pi}}$ と置換すると $L^{{{m}}}$ が出る。"),
+    cands = [(Coef(R_, co.pat, co.p, co.q), f"${name}=\\dfrac1L\\int_{{-L}}^{{L}}\\cdots$ で $x=\\dfrac{{Lu}}{{\\pi}}$ と置換すると, 係数に " + ("$L$" if m == 1 else f"$L^{{{m}}}$") + " がかかる。それが抜けていないか。"),
              (Coef(co.R, FLIP[co.pat], co.p, co.q), "符号の形を確かめよう:$\\cos n\\pi=(-1)^n$。"),
              (Coef(co.R, co.pat, co.p, co.q - 1), "$\\dfrac{n\\pi x}{L}$ の積分で出る $\\pi$ を確かめよう。"),
              (Coef(co.R * L, co.pat, co.p, co.q), "$\\dfrac1L$ をかけ忘れていないか。"),
@@ -289,7 +289,7 @@ def g_coef_general(rng):
 
 
 # ============================================================
-# 基本:収束定理で、フーリエ級数が収束する値
+# 基本:収束定理で, フーリエ級数が収束する値
 # ============================================================
 POINTS = [(F(0), "0"), (F(1), r"\pi"), (F(-1), r"-\pi"), (F(1, 2), r"\frac{\pi}{2}"), (F(-1, 2), r"-\frac{\pi}{2}"),
           (F(2), r"2\pi"), (F(3), r"3\pi")]
@@ -330,8 +330,8 @@ def g_conv_value(rng):
     t, ttex = rng.choice(POINTS)
     lft, rgt = fval_pi(fam, t, -1), fval_pi(fam, t, 1)
     ok = (lft + rgt).scale(F(1, 2))
-    cands = [(rgt, "不連続点では、右側の極限ではなく左右の極限の平均に収束する。"),
-             (lft, "不連続点では、左側の極限ではなく左右の極限の平均に収束する。"),
+    cands = [(rgt, "不連続点では, 右側の極限ではなく左右の極限の平均に収束する。"),
+             (lft, "不連続点では, 左側の極限ではなく左右の極限の平均に収束する。"),
              (P(), "収束定理:$\\dfrac{f(x_0+0)+f(x_0-0)}{2}$ に収束する。周期性で $(-\\pi,\\pi]$ に戻して考える。"),
              (lft + rgt, "左右の極限の**平均**($\\frac12$ をかける)。"),
              (P(fam.get("c", 1), 1), "周期 $2\\pi$ で $(-\\pi,\\pi]$ に戻してから値を求めよう。")]
@@ -449,7 +449,7 @@ def g_conv_sum(rng):
     fam, x0, stex, val, sol = conv_sum_parts(rng)
     wrong = [w for w in WRONG_SUMS if w.key() != val.key()]
     rng.shuffle(wrong)
-    choices = [Choice(val.tex(), True, value=float(val))] + [Choice(w.tex(), why="$x_0$ を代入した式を、求める級数について解き直そう。",
+    choices = [Choice(val.tex(), True, value=float(val))] + [Choice(w.tex(), why="$x_0$ を代入した式を, 求める級数について解き直そう。",
                                                                     value=float(w)) for w in wrong[:3]]
     return Problem("収束定理による級数の和", "標準",
                    rf"周期 $2\pi$ の関数 {fam_text(fam)}(グラフは下の図)のフーリエ級数は $f(x)\sim {series_tex(fam)}$ である。"
@@ -578,13 +578,13 @@ def g_series_general(rng):
         return dict(an=fn(an) if an is not None else None, bn=fn(bn) if bn is not None else None)
     cands = [(series_tex(fam, L="pi"), r"周期 $2L$ では $\cos\dfrac{n\pi x}{L},\ \sin\dfrac{n\pi x}{L}$ を使う($\cos nx$ は周期 $2\pi$ のとき)。"),
              (series_tex(fam, **mod(lambda c: Coef(c.R / F(L) ** m, c.pat, c.p, c.q))),
-              rf"$x=\dfrac{{Lu}}{{\pi}}$ と置換すると係数に $L^{{{m}}}$ が出る。"),
+              rf"$x=\dfrac{{Lu}}{{\pi}}$ と置換すると, 係数に " + ("$L$" if m == 1 else rf"$L^{{{m}}}$") + " がかかる。それが抜けていないか。"),
              (series_tex(fam, **mod(lambda c: Coef(c.R, FLIP[c.pat], c.p, c.q))), r"符号の形を確かめよう:$\cos n\pi=(-1)^n$。"),
              (series_tex(fam, **mod(lambda c: Coef(c.R, c.pat, c.p, c.q - 1))), r"$\dfrac{n\pi x}{L}$ の積分で出る $\pi$ の個数を確かめよう。")]
     if fam["a0"].t:
         cands.append((series_tex(fam, a0h=fam["a0"]), r"定数項は $\dfrac{a_0}{2}$($a_0$ ではない)。"))
     if an is None or bn is None:
-        cands.append((series_tex(fam, swap=True), "偶関数のフーリエ級数は $\\cos$ だけ、奇関数は $\\sin$ だけ(定数項を除く)。"))
+        cands.append((series_tex(fam, swap=True), "偶関数のフーリエ級数は $\\cos$ だけ, 奇関数は $\\sin$ だけ(定数項を除く)。"))
     choices = [Choice(ok, True, value=ok)]
     for t, why in cands:
         if all(c.tex != t for c in choices) and len(choices) < 4:

@@ -134,6 +134,11 @@ def sphere_mesh(c, a, n=24):
     return c[0] + a * np.cos(u) * np.sin(v), c[1] + a * np.sin(u) * np.sin(v), c[2] + a * np.cos(v)
 
 
+def _sci(x):
+    m, e = f"{x:.1e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
+
+
 def tab_radon():
     st.info("ラドン変換は, 関数を**直線(平面)に沿って積分した値**の集まり。X 線 CT は, 体のいろいろな方向の X 線の弱まり方(直線に沿う積分)から, "
             "体の中の様子 $f$ を復元する。その数学的な基礎がラドン(1917)の逆変換公式で, フーリエ変換と深く結びついている。")
@@ -184,7 +189,7 @@ def tab_radon():
                                  name="f̂(σω)(2次元フーリエ変換の切り口)"))
         layout(fig, title="大きさの比較", xlab="σ", height=320)
         show(fig)
-    st.caption(f"最大のずれ:{float(np.max(np.abs(Fp - Fs))):.1e}。すべての方向の投影がわかれば, $\\hat f$ が平面全体でわかり, 逆フーリエ変換で $f$ が求まる。")
+    st.caption(f"最大のずれ:${_sci(float(np.max(np.abs(Fp - Fs))))}$。すべての方向の投影がわかれば, $\\hat f$ が平面全体でわかり, 逆フーリエ変換で $f$ が求まる。")
 
     st.subheader("逆変換:フィルタ補正逆投影法")
     st.markdown("投影切断定理と, 2次元の逆フーリエ変換を極座標 $\\xi=\\sigma\\omega$($d\\xi=|\\sigma|\\,d\\sigma\\,d\\theta$)で書くことから")
@@ -211,7 +216,7 @@ def tab_radon():
         layout(fig, title="y = 0 の断面", xlab="x", height=380)
         show(fig)
     if filt.startswith("フィルタ"):
-        st.write(f"2乗平均誤差 {math.sqrt(float(np.mean((rec - img) ** 2))):.3f}(投影の数を増やすと, 筋状の誤差が減る)")
+        st.write(f"2乗平均平方根誤差 ${math.sqrt(float(np.mean((rec - img) ** 2))):.3f}$(投影の数を増やすと, 筋状の誤差が減る)")
     st.caption("ランプフィルタ $|\\sigma|$ は, 掛け算で書くと「すべての $s$ のデータ」を使う(非局所的)。"
                "2次元では, 1点の値を求めるのに, その点を通らない直線のデータも必要になる。")
 
@@ -261,8 +266,8 @@ def tab_radon():
     xq = st.select_slider("逆変換で f を求める点 x = (t, 0, 0) の t", [-0.9, -0.5, -0.2, 0.0, 0.3, 0.5, 0.7, 0.9], value=0.0, key="rd_x")
     val = inverse3_at(balls, (xq, 0, 0))
     true = sum(rho for c_, a, rho in balls if np.linalg.norm(np.subtract((xq, 0, 0), c_)) < a)
-    st.write(f"逆変換の式で数値計算した f({xq}, 0, 0) ≈ {val:.3f}(本当の値 {true:g})")
-    st.caption("球面上の 6 万方向について, s 方向の2階差分で ∂²Rf/∂s² を計算して足し合わせた。")
+    st.write(f"逆変換の式で数値計算した $f({xq},\\ 0,\\ 0)\\approx{val:.3f}$(本当の値 ${true:g}$)")
+    st.caption("球面上の約 $6$ 万方向について, $s$ 方向の2階差分で $\\dfrac{\\partial^2Rf}{\\partial s^2}$ を計算して足し合わせた。")
 
     st.subheader("ラドン変換が使われている分野・研究")
     st.markdown(
