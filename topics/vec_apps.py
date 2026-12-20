@@ -152,7 +152,7 @@ def tab_elec():
             "**アンペールの法則・電磁誘導**(回転・線積分)としてベクトル解析が使われる。マクスウェル方程式はすべて div と rot で書かれている。")
     st.markdown(
         "- **電位と電場**:$\\vec E=-\\nabla\\varphi$。電場は電位の下がる向きで、等電位線に垂直。\n"
-        "- **ガウスの法則**:閉曲面を貫く電場の流束は、内側の電荷だけで決まる:$\\displaystyle\\oiint_S\\vec E\\cdot\\vec n\\,dS=\\frac{Q}{\\varepsilon_0}$、"
+        "- **ガウスの法則**:閉曲面を貫く電場の流束は、内側の電荷だけで決まる:$\\displaystyle\\iint_S\\vec E\\cdot\\vec n\\,dS=\\frac{Q}{\\varepsilon_0}$、"
         "微分形は $\\mathrm{div}\\,\\vec E=\\dfrac{\\rho}{\\varepsilon_0}$。\n"
         "- **アンペールの法則**:電流のまわりの磁場の循環 $\\displaystyle\\int_C\\vec B\\cdot d\\vec r=\\mu_0I$、微分形は $\\mathrm{rot}\\,\\vec B=\\mu_0\\vec j$。")
     st.subheader("動かして確かめる:閉曲線を貫く電場の流束(ガウスの法則)")

@@ -111,7 +111,8 @@ def field_quiver(F, R, n=17, length=None, normalize=True):
 
 # ---------- 勾配 ----------
 def tab_gradient():
-    st.info("勾配 $\\nabla f$ は「$f$ が最も急に増える向き」を指し、等高線に直交する。")
+    st.info("勾配 $\\nabla f$ は「$f$ が最も急に増える向き」を指し, 等高線に直交する($\\nabla f\\neq\\vec 0$ の点で。"
+            "$\\nabla f=\\vec 0$ の点(山頂・谷底・鞍点など)では向きが定まらない)。")
     st.subheader("ナブラと勾配")
     st.markdown("偏微分を成分にもつ記号(演算子)**ナブラ** $\\nabla$ を使う。")
     st.latex(r"\nabla=\left(\frac{\partial}{\partial x},\ \frac{\partial}{\partial y},\ \frac{\partial}{\partial z}\right)"
@@ -154,6 +155,9 @@ def tab_gradient():
     m2.metric("∇f(x₀, y₀)", f"({gx:.3f}, {gy:.3f})")
     m3.metric("|∇f|(最大の傾き)", f"{gnorm:.4f}")
     m4.metric("方向微分係数 D_u f", f"{Du:.4f}")
+    if gnorm < 1e-12:
+        st.warning("この点では $\\nabla f=\\vec 0$ なので, どの向き $\\vec u$ でも方向微分係数 $\\nabla f\\cdot\\vec u$ は $0$ になり, "
+                   "「最も急に増える向き」は定まらない(山頂・谷底・鞍点などの平らな点)。")
 
     g = np.linspace(-R, R, 160)
     X, Y = np.meshgrid(g, g)
@@ -343,6 +347,8 @@ def tab_green():
     st.latex(r"\int_C P\,dx+Q\,dy=\iint_D\left(\frac{\partial Q}{\partial x}-\frac{\partial P}{\partial y}"
              r"\right)dxdy,\qquad \int_C P\,dy-Q\,dx=\iint_D\left(\frac{\partial P}{\partial x}"
              r"+\frac{\partial Q}{\partial y}\right)dxdy")
+    st.caption("ここで $C$ は領域 $D$ の境界で, $D$ を左手に見ながら(外側の境界なら反時計回りに)一周する向きにとる。"
+               "時計回りにとると左辺の符号が変わる。$P,\\ Q$ とその偏導関数は $D$ とその境界で連続とする。")
     name, F = pick_field("gr")
     st.latex(F["tex"] + r",\quad \mathrm{rot}\,\boldsymbol F=" + F["rtex"]
              + r",\quad \mathrm{div}\,\boldsymbol F=" + F["dtex"])

@@ -55,7 +55,7 @@ def tab_products():
     st.markdown("$\\vec a=(a_1,\\ a_2,\\ a_3),\\ \\vec b=(b_1,\\ b_2,\\ b_3)$ とする。")
     st.markdown("**内積**(スカラー):成分どうしをかけて足す")
     st.latex(r"\vec a\cdot\vec b=a_1b_1+a_2b_2+a_3b_3")
-    st.markdown("2つのベクトルのなす角を $\\theta\\ (0\\le\\theta\\le\\pi)$ とすると、"
+    st.markdown("零ベクトルでない2つのベクトルのなす角を $\\theta\\ (0\\le\\theta\\le\\pi)$ とすると, "
                 "内積は**大きさの積と cos θ のかけ算**でも表せる(余弦定理から導かれる)。")
     st.latex(r"\vec a\cdot\vec b=|\vec a|\,|\vec b|\cos\theta\qquad\left(\cos\theta=\frac{\vec a\cdot\vec b}{|\vec a|\,|\vec b|}\right)")
     st.markdown("**外積**(ベクトル)")
@@ -140,7 +140,8 @@ def tab_products():
         st.latex(r"\vec i\cdot\vec i=\vec j\cdot\vec j=\vec k\cdot\vec k=1,\quad \vec i\cdot\vec j=\vec j\cdot\vec k=\vec k\cdot\vec i=0")
         st.latex(r"\vec i\times\vec j=\vec k,\quad \vec j\times\vec k=\vec i,\quad \vec k\times\vec i=\vec j,\quad"
                  r"\vec b\times\vec a=-\vec a\times\vec b")
-        st.latex(r"\vec a\perp\vec b\iff\vec a\cdot\vec b=0,\qquad \vec a\parallel\vec b\iff\vec a\times\vec b=\vec 0")
+        st.latex(r"\vec a\perp\vec b\iff\vec a\cdot\vec b=0,\qquad \vec a\parallel\vec b\iff\vec a\times\vec b=\vec 0"
+                 r"\qquad(\vec a\neq\vec 0,\ \vec b\neq\vec 0)")
         st.markdown("**平行四辺形の面積**($\\vec a,\\ \\vec b$ を2辺とする)")
         st.latex(r"S=|\vec a\times\vec b|=|\vec a|\,|\vec b|\sin\theta=\sqrt{|\vec a|^2|\vec b|^2-(\vec a\cdot\vec b)^2}")
         st.caption("三角形の面積はこの半分。平面のベクトル $(a_1,a_2),(b_1,b_2)$ なら $S=|a_1b_2-a_2b_1|$。")
@@ -155,7 +156,7 @@ def tab_products():
         st.markdown("**問2** 3点 $A(1,0,0),\\ B(0,2,0),\\ C(0,0,3)$ を頂点とする三角形の面積を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_vec_functions_125"):
             st.markdown("**答1**")
-            st.latex(r"\vec a\cdot\vec b=2-2+4=4,\ |\vec a|=|\vec b|=3,\ \cos\theta=\frac49")
+            st.latex(r"\vec a\cdot\vec b=2-2+4=4,\ |\vec a|=|\vec b|=3,\ \cos\theta=\frac49,\ \theta\approx63.61^\circ")
             st.latex(r"\vec a\times\vec b=(4+2,\ 4-2,\ -1-4)=(6,\ 2,\ -5),\quad \pm\frac{1}{\sqrt{65}}(6,\ 2,\ -5)")
             st.markdown("**答2**")
             st.latex(r"\overrightarrow{AB}\times\overrightarrow{AC}=(-1,2,0)\times(-1,0,3)=(6,\ 3,\ 2),\quad "
@@ -171,13 +172,14 @@ CURVES = {
         d1=lambda t: np.array([-np.sin(t), np.cos(t), 0 * t]),
         d2=lambda t: np.array([-np.cos(t), -np.sin(t), 0 * t]),
         tex=r"\vec r(t)=(\cos t,\ \sin t,\ 0)", t=(0.0, 2 * PI),
-        L=lambda a, b: b - a, Ltex=r"\int|\vec r'|dt=\int 1\,dt"),
+        L=lambda a, b: b - a, Ltex=r"\int|\vec r'|dt=\int 1\,dt", Lfml=r"b-a"),
     "らせん (cos t, sin t, 0.2t)": dict(
         r=lambda t: np.array([np.cos(t), np.sin(t), 0.2 * t]),
         d1=lambda t: np.array([-np.sin(t), np.cos(t), 0.2 + 0 * t]),
         d2=lambda t: np.array([-np.cos(t), -np.sin(t), 0 * t]),
         tex=r"\vec r(t)=(\cos t,\ \sin t,\ 0.2t)", t=(0.0, 4 * PI),
-        L=lambda a, b: np.sqrt(1.04) * (b - a), Ltex=r"\int\sqrt{1+0.2^2}\,dt"),
+        L=lambda a, b: np.sqrt(1.04) * (b - a), Ltex=r"\int\sqrt{1+0.2^2}\,dt",
+        Lfml=r"\sqrt{1.04}\,(b-a)=\frac{\sqrt{26}}{5}(b-a)"),
     "放物線 (t, t², 0)": dict(
         r=lambda t: np.array([t, t ** 2, 0 * t]),
         d1=lambda t: np.array([1 + 0 * t, 2 * t, 0 * t]),
@@ -185,7 +187,8 @@ CURVES = {
         tex=r"\vec r(t)=(t,\ t^2,\ 0)", t=(-1.5, 1.5),
         L=lambda a, b: (lambda F: F(b) - F(a))(lambda t: (t * np.sqrt(1 + 4 * t * t)) / 2
                                                   + np.arcsinh(2 * t) / 4),
-        Ltex=r"\int\sqrt{1+4t^2}\,dt"),
+        Ltex=r"\int\sqrt{1+4t^2}\,dt",
+        Lfml=r"\left[\frac{t\sqrt{1+4t^2}}{2}+\frac{\sinh^{-1}2t}{4}\right]_a^b"),
     "サイクロイド (t − sin t, 1 − cos t, 0)": dict(
         r=lambda t: np.array([t - np.sin(t), 1 - np.cos(t), 0 * t]),
         d1=lambda t: np.array([1 - np.cos(t), np.sin(t), 0 * t]),
@@ -277,6 +280,8 @@ def tab_curve():
     st.info("曲線の長さは速さの積分。接線・法線と曲率 κ で、曲線の「曲がり具合」を測る。")
     st.latex(r"s=\int_a^b|\vec r'(t)|\,dt,\quad \vec t=\frac{\vec r'}{|\vec r'|},\quad "
              r"\kappa=\frac{|\vec r'\times\vec r''|}{|\vec r'|^3},\quad \rho=\frac1\kappa\ (\text{曲率半径})")
+    st.caption("接線ベクトル $\\vec t$ と曲率 $\\kappa$ は, $\\vec r'(t)\\neq\\vec 0$ の点で定める"
+               "($\\vec r'=\\vec 0$ の点では向きが定まらない)。")
     name, C = _curve_pick("cv")
     t0, t1 = C["t"]
     c1, c2 = st.columns(2)
@@ -327,17 +332,24 @@ def tab_curve():
         st.metric("数値積分", f"{L_num:.6f}")
         if C["L"] is not None:
             st.metric("公式", f"{float(C['L'](ab[0], ab[1])):.6f}")
+            if C.get("Lfml"):
+                st.latex(rf"s={C['Lfml']}\quad(a={ab[0]:g},\ b={ab[1]:g})")
         st.markdown("**点 t での量**")
-        st.latex(rf"|\vec r'|={nv:.4f},\quad \kappa={kappa:.4f}")
+        if not np.isfinite(kappa):
+            st.latex(rf"|\vec r'|={nv:.4f}")
+            st.warning("この点では $\\vec r'=\\vec 0$(速さ $0$)なので, 接線の向きが定まらず, 曲率は定義されない"
+                       "(サイクロイドの尖った点など)。少しずらした点で見ると, 曲率がとても大きくなっている。")
+        else:
+            st.latex(rf"|\vec r'|={nv:.4f},\quad \kappa={kappa:.4f}")
         if np.isfinite(kappa) and kappa > 1e-9:
             st.latex(rf"\rho=\frac1\kappa={1 / kappa:.4f}")
-        else:
+        elif np.isfinite(kappa):
             st.write("曲率 0(この点では直線的)")
         st.caption("曲率円:その点で曲線に最もよく接する円。曲がりが急なほど小さい。")
 
     with st.expander("練習問題"):
         st.markdown("**問4** らせん $\\vec r(t)=(a\\cos t,\\ a\\sin t,\\ bt)\\ (0\\le t\\le 2\\pi)$ の長さと曲率を求めよ。")
-        st.markdown("**問5** サイクロイド1アーチ $(0\\le t\\le 2\\pi)$ の長さを求めよ。")
+        st.markdown("**問5** サイクロイド1アーチ $\\vec r(t)=(t-\\sin t,\\ 1-\\cos t)\\ (0\\le t\\le 2\\pi)$ の長さを求めよ。")
         if st.toggle("解答・解説を表示", key="pr_vec_functions_306"):
             st.markdown("**答4**")
             st.latex(r"|\vec r'|=\sqrt{a^2+b^2},\quad s=2\pi\sqrt{a^2+b^2},\quad \kappa=\frac{a}{a^2+b^2}")
