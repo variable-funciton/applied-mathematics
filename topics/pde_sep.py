@@ -334,7 +334,7 @@ def tab_separation():
     m = st.columns(2)
     m[0].metric("方程式の残差(差分で代入, 相対値の最大)", f"{res.max():.1e}")
     m[1].metric("初期条件のずれ(最大)", f"{ic:.1e}")
-    st.caption("残差は数値微分の誤差(10⁻⁶ 程度)まで 0 になっている:作った関数は確かに解である。")
+    st.caption("残差は数値微分の誤差($10^{-6}$ 程度)まで $0$ になっている:作った関数は確かに解である。")
     xs, ys = np.linspace(-0.5, 0.5, 81), np.linspace(0, 0.5, 51)
     XX, YY = np.meshgrid(xs, ys)
     fig = go.Figure(go.Contour(x=xs, y=ys, z=u(XX, YY), colorscale="RdBu", ncontours=24, colorbar=dict(title="u", thickness=12)))
@@ -380,7 +380,7 @@ def tab_separation():
     st.latex(r"u(x,y)=e^{\frac{By-G(y)}{C}}\,f\!\left(x+\frac{A}{C}y\right)")
     st.markdown("(代入すると $f^{\\prime}$ の項が打ち消し合う。直線 $Cx+Ay=$ 一定 の上で $u$ が常微分方程式をみたす, という**特性曲線の方法**による。)"
                 "この形の解はほかになく, 初期条件から解はただ1つに決まる。"
-                "$f=\\sum c_ie^{a_ix}$ を代入すると, 変数分離で作った解と一致する(1. の例では "
+                "$f=\\sum c_ie^{a_ix}$ を代入すると, 変数分離で作った解と一致する(この節の最初の例では "
                 "$e^{-y-\\frac12\\sin2y}\\left(8e^{12(x+y)}-9e^{7(x+y)}\\right)$ が上の答えと同じになることを確かめよう)。")
     st.markdown("一方, 2階の型では条件 $u(x,0)=f(x)$ だけでは解は1つに決まらない。"
                 "たとえば $u_{xy}=0$, $u(x,0)=0$ には $u=0$ のほかに $u=y$, $u=\\sin y$ なども解になる。"

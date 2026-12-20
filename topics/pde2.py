@@ -13,9 +13,14 @@ INIT = {
 }
 
 
+def _sci(x):
+    m, e = f"{x:.1e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
+
+
 def tab_fourier_pde():
-    st.info("区間が無限に長いときは、フーリエ級数の代わりにフーリエ変換を使う。"
-            "x についてフーリエ変換すると、偏微分方程式が ω ごとの常微分方程式になる。")
+    st.info("区間が無限に長いときは, フーリエ級数の代わりにフーリエ変換を使う。"
+            "$x$ についてフーリエ変換すると, 偏微分方程式が $\\omega$ ごとの常微分方程式になる。")
     eq = st.radio("方程式", ["熱伝導方程式 u_t = κ u_xx", "波動方程式 u_tt = c² u_xx"], horizontal=True, key="fp2_eq")
     c1, c2 = st.columns(2)
     name = c1.selectbox("初期条件 f(x)", list(INIT), key="fp2_f")
@@ -31,13 +36,13 @@ def tab_fourier_pde():
         st.latex(r"\hat u(\omega,t)=\hat f(\omega)\,e^{-\kappa\omega^2t}\ \Longrightarrow\ "
                  r"u(x,t)=\frac{1}{2\pi}\int\hat f(\omega)e^{-\kappa\omega^2t}e^{i\omega x}d\omega"
                  r"=\int_{-\infty}^{\infty}f(y)\,\frac{1}{\sqrt{4\pi\kappa t}}e^{-\frac{(x-y)^2}{4\kappa t}}dy")
-        st.caption("後ろの式は、初期温度と熱核(ガウス関数=デルタ関数のモデル関数)との合成積。")
+        st.caption("後ろの式は, 初期温度と熱核(ガウス関数=デルタ関数のモデル関数)との合成積。")
         times = np.linspace(0, 3, 61) ** 2 / 3
         uh = lambda t: fh * np.exp(-par * w ** 2 * t)  # noqa: E731
     else:
         st.latex(r"\hat u(\omega,t)=\hat f(\omega)\cos(c\omega t)\ \Longrightarrow\ "
                  r"u(x,t)=\frac12\left\{f(x-ct)+f(x+ct)\right\}\quad(\text{初速度 0})")
-        st.caption("cos(cωt) = (e^{icωt} + e^{−icωt})/2 と時間推移の性質から、右と左へ進む波に分かれる。")
+        st.caption("$\\cos c\\omega t=\\dfrac{e^{ic\\omega t}+e^{-ic\\omega t}}{2}$ と時間推移の性質から, 右と左へ進む波に分かれる。")
         times = np.linspace(0, 6 / par, 61)
         uh = lambda t: fh * np.cos(par * w * t)  # noqa: E731
 
@@ -59,17 +64,17 @@ def tab_fourier_pde():
     layout(fig, title="周波数ごとの振る舞い", xlab="ω", height=320)
     show(fig)
     if eq.startswith("熱"):
-        st.caption("高い周波数ほど e^{−κω²t} で速く消える:熱方程式はなめらかにする(ぼかす)働きをもつ。")
+        st.caption("高い周波数ほど $e^{-\\kappa\\omega^2t}$ で速く消える:熱方程式はなめらかにする(ぼかす)働きをもつ。")
         if name.startswith("ガウス"):
             t1 = times[-1]
             num = np.real(np.fft.ifft(uh(t1)))
             ex = np.exp(-x ** 2 / (1 + 4 * par * t1)) / np.sqrt(1 + 4 * par * t1)
-            st.write(f"確認:ガウス型の初期値の厳密解 $u=\\frac{{1}}{{\\sqrt{{1+4\\kappa t}}}}e^{{-x^2/(1+4\\kappa t)}}$ と、"
-                     f"t = {t1:.2f} での最大誤差 {np.max(np.abs(num - ex)):.1e}")
+            st.write(f"確認:ガウス型の初期値の厳密解 $u=\\frac{{1}}{{\\sqrt{{1+4\\kappa t}}}}e^{{-x^2/(1+4\\kappa t)}}$ と, "
+                     f"$t={t1:.2f}$ での最大誤差 ${_sci(np.max(np.abs(num - ex)))}$")
     else:
-        st.caption("すべての周波数で振幅 |f̂| が保たれる:波は形を変えずに伝わる。")
+        st.caption("すべての周波数で振幅 $|\\hat f|$ が保たれる:右へ進む波と左へ進む波は, どちらも形を変えずに伝わる。")
     with st.expander("練習問題"):
-        st.markdown("**問1** 熱方程式 $u_t=\\kappa u_{xx}$ を x についてフーリエ変換すると、$\\hat u$ の満たす方程式は?")
+        st.markdown("**問1** 熱方程式 $u_t=\\kappa u_{xx}$ を $x$ についてフーリエ変換すると, $\\hat u$ の満たす方程式は?")
         if st.toggle("解答・解説を表示", key="pr_pde2_71"):
             st.markdown("**答1**")
             st.latex(r"\frac{\partial\hat u}{\partial t}=\kappa(i\omega)^2\hat u=-\kappa\omega^2\hat u\ "

@@ -51,9 +51,9 @@ def tab_mech():
     th, m = fin_profile(x, k, h, d / 1000, L / 1000)
     mL = m * L / 1000
     mm = st.columns(3)
-    mm[0].metric("m [1/m]", f"{m:.2f}")
-    mm[1].metric("先端の温度差 θ(L)/θ₀", f"{th[-1]:.3f}")
-    mm[2].metric("フィン効率 η", f"{fin_eff(mL):.3f}")
+    mm[0].metric(r"$m\ [\mathrm{m^{-1}}]$", f"{m:.2f}")
+    mm[1].metric(r"先端の温度差 $\theta(L)/\theta_0$", f"{th[-1]:.3f}")
+    mm[2].metric(r"フィン効率 $\eta$", f"{fin_eff(mL):.3f}")
     fig = go.Figure(go.Scatter(x=1000 * x, y=th, mode="lines", line=dict(color=C3, width=3), name="θ(x)/θ₀"))
     layout(fig, title=f"{mat}, h = {h}, d = {d} mm のフィン", xlab="根元からの距離 x [mm]", ylab="θ/θ₀", height=300, yrange=(0, 1.05))
     show(fig)
@@ -125,7 +125,7 @@ def tab_elec():
                   duration=70, label_prefix="t = ")
     show(fig)
     st.caption("時刻はパルスが線路の長さを進む時間を 1 とした。入射波(青の点線)は右へ, 反射波(赤の破線)は左へ進み, "
-               "実際に測れる電圧は両者の和(黒の実線)である。開放端では同じ向き(Γ = +1), 短絡端では逆向き(Γ = −1)に反射し, "
+               "実際に測れる電圧は両者の和(黒の実線)である。開放端では同じ向き($\\Gamma=+1$), 短絡端では逆向き($\\Gamma=-1$)に反射し, "
                "整合していると反射しない。パルスが戻ってくるまでの時間から, ケーブルの断線や接触不良の位置が分かる(TDR)。")
     examples("p_elec", [
         (r"同軸ケーブルの単位長さあたりのインダクタンスが $L=250\ \mathrm{nH/m}$, 静電容量が $C=100\ \mathrm{pF/m}$ のとき, "
@@ -166,7 +166,7 @@ def tab_chem():
     st.subheader("動かして確かめる:気体・水溶液・ゲルの中の拡散を同時に比べる")
     st.latex(r"c(x,0)=\begin{cases}c_0&(x<0)\\0&(x>0)\end{cases}\ \Longrightarrow\ \frac{c(x,t)}{c_0}=\frac12\,\mathrm{erfc}\!\left(\frac{x}{2\sqrt{Dt}}\right)")
     st.caption("$\\mathrm{erfc}(z)=\\dfrac{2}{\\sqrt\\pi}\\displaystyle\\int_z^\\infty e^{-s^2}ds$(相補誤差関数)。")
-    st.markdown("濃度 $c_0$ の液と濃度 0 の液を $x=0$ で接触させる。**横軸は $-1$ mm 〜 $1$ mm に固定**して, 同じ小さな範囲を3つの物質の中で覗き込む。"
+    st.markdown("濃度 $c_0$ の液と濃度 $0$ の液を $x=0$ で接触させる。**横軸は $-1\\ \\mathrm{mm}$ 〜 $1\\ \\mathrm{mm}$ に固定**して, 同じ小さな範囲を3つの物質の中で覗き込む。"
                 "グラフ下の **▶ 再生** を押す(またはスライダーを動かす)と, 時間が 0.01 秒から 1000 秒まで進む。")
     x = np.linspace(-1e-3, 1e-3, 401)
     ts = np.logspace(-2, 3, 51)
@@ -180,11 +180,11 @@ def tab_chem():
     st.caption("気体ではあっという間に平らにならされるのに, ゲルの中は 1000 秒たっても段差(初めの形)がほとんど崩れない。")
     st.markdown("**1 mm 広がるのにかかる時間の目安 $x^2/D$**:")
     st.markdown(r"""
-| 場所 | 拡散係数 $D$ [m²/s] | $x^2/D$($x=1$ mm) | 日常の感覚 |
+| 場所 | 拡散係数 $D$ [m²/s] | $x^2/D$($x=1\\ \\mathrm{mm}$) | 日常の感覚 |
 |---|---|---|---|
 | 気体中 | $1\times10^{-5}$ | $0.1$ 秒 | まばたきする間に広がる(においがすぐ届く) |
 | 水溶液中 | $1\times10^{-9}$ | $1000$ 秒(約 17 分) | コーヒーにミルクを入れたら, かき混ぜないと待っていられない |
-| 高分子・ゲル中 | $1\times10^{-11}$ | $10^5$ 秒(約 28 時間) | 1 mm しみ込むのに丸1日以上かかる |
+| 高分子・ゲル中 | $1\times10^{-11}$ | $10^5$ 秒(約 $28$ 時間) | $1\ \mathrm{mm}$ しみ込むのに丸1日以上かかる |
 """)
     st.caption("液体や固体の中では物質が届くのが遅いので, 反応そのものより物質の拡散が全体の速さを決めることが多い(**拡散律速**)。"
                "時間は距離の2乗に比例するので, 1 cm(10 倍)なら時間は 100 倍になる。")
@@ -192,7 +192,7 @@ def tab_chem():
         (r"水中の拡散係数を $D=1\times10^{-9}\ \mathrm{m^2/s}$ とする。物質が $1\ \mathrm{mm}$ 広がるまでの時間の目安を, 拡散の距離 $\sqrt{Dt}$ から求めよ。"
          r"$1\ \mathrm{cm}$ ではどうか。",
          [r"$\sqrt{Dt}=10^{-3}$ より $t=\dfrac{(10^{-3})^2}{10^{-9}}=1000\ \mathrm{s}$(約 17 分)。",
-          r"$1\ \mathrm{cm}$ は距離が 10 倍なので時間は 100 倍の $10^5\ \mathrm{s}$(約 28 時間)。"]),
+          r"$1\ \mathrm{cm}$ は距離が $10$ 倍なので時間は $100$ 倍の $10^5\ \mathrm{s}$(約 $28$ 時間)。"]),
         (r"接触させた2つの液で, 時刻 $t$ に $x=2\sqrt{Dt}$ の位置の濃度 $c/c_0$ を求めよ($\mathrm{erfc}(1)\approx0.157$)。",
          [r"$\dfrac{c}{c_0}=\dfrac12\mathrm{erfc}(1)\approx0.079$。この位置は時間とともに $\sqrt t$ に比例して遠ざかる。"]),
         (r"$c(x,t)=\dfrac{1}{\sqrt{4\pi Dt}}e^{-x^2/(4Dt)}$ が拡散方程式 $c_t=Dc_{xx}$ をみたすことを確かめよ(原点に置いた物質の広がり)。",
@@ -243,7 +243,7 @@ def tab_city():
     st.caption("上下の両面から排水される厚さ $2H$ の粘土層(初期の過剰間隙水圧 $u_0$ は一様)。変数分離とフーリエ級数で解ける(⑤ 1. と同じ方法)。")
     c = st.columns([1, 2])
     Tv = c[0].select_slider("時間係数 T_v", [0.01, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7, 0.848, 1.0, 1.5], 0.2, key="pa_Tv")
-    c[0].metric("平均圧密度 U", f"{100 * float(consol_U(Tv)):.1f} %")
+    c[0].metric("平均圧密度 $U$", f"{100 * float(consol_U(Tv)):.1f} %")
     z = np.linspace(0, 2, 401)
     with c[1]:
         fig = go.Figure()
@@ -258,11 +258,11 @@ def tab_city():
     fig.add_trace(go.Scatter(x=[Tv], y=[100 * float(consol_U(Tv))], mode="markers", marker=dict(color=C3, size=11), name="選択"))
     layout(fig, title="時間係数と平均圧密度", xlab="T_v", ylab="U [%]", height=280, yrange=(0, 100))
     show(fig)
-    st.caption("圧密度 50 % は $T_v\\approx0.197$, 90 % は $T_v\\approx0.848$。$T_v=c_vt/H^2$ なので, 排水距離 $H$ が2倍になると同じ圧密度まで4倍の時間がかかる"
+    st.caption("圧密度 $50\\ \\%$ は $T_v\\approx0.197$, $90\\ \\%$ は $T_v\\approx0.848$。$T_v=c_vt/H^2$ なので, 排水距離 $H$ が2倍になると同じ圧密度まで4倍の時間がかかる"
                "(サンドドレーンなどで排水距離を短くして沈下を早める)。")
     examples("p_city", [
-        (r"厚さ $4\ \mathrm{m}$ の粘土層が上下の砂層にはさまれている(両面排水)。圧密係数 $c_v=0.02\ \mathrm{m^2/日}$ のとき, "
-         r"圧密度 90 %($T_v=0.848$)に達するまでの日数を求めよ。",
+        (r"厚さ $4\ \mathrm{m}$ の粘土層が上下の砂層にはさまれている(両面排水)。圧密係数 $c_v=0.02\ \mathrm{m^2}/\text{日}$ のとき, "
+         r"圧密度 $90\ \%$($T_v=0.848$)に達するまでの日数を求めよ。",
          [r"両面排水なので排水距離は $H=2\ \mathrm{m}$。$t=\dfrac{T_vH^2}{c_v}=\dfrac{0.848\times4}{0.02}\approx170$ 日。"]),
         (r"同じ粘土層の下が岩盤(水を通さない)で片面排水のとき, 90 % に達する日数はどうなるか。",
          [r"排水距離が $H=4\ \mathrm{m}$ に2倍になるので, 時間は4倍の約 $678$ 日になる。"]),
@@ -301,7 +301,7 @@ def adv_mech():
     m = st.columns(3)
     m[0].metric("平均流速", f"{V:.3g} m/s")
     m[1].metric("レイノルズ数", f"{Re:,.0f}", delta="層流" if Re < 2300 else "乱流:この式は使えない", delta_color="off")
-    m[2].metric("圧力損失 Δp(層流の式)", f"{dp / 1000:.3g} kPa")
+    m[2].metric(r"圧力損失 $\Delta p$(層流の式)", f"{dp / 1000:.3g} kPa")
     st.caption("乱流になると圧力損失は層流の式より大きくなり, 実験式(ダルシー・ワイスバッハの式と管摩擦係数)を使う。")
     examples("p_mech2", [
         (r"内径 $10\ \mathrm{mm}$ の管で油($\mu=0.1\ \mathrm{Pa\cdot s}$)を流す。同じ流量で内径を $5\ \mathrm{mm}$ にすると, 圧力損失は何倍になるか(層流とする)。",
@@ -329,7 +329,7 @@ def adv_elec():
     P = -V * I
     Voc = VT * np.log(IL / 1000 / Is + 1) if IL > 0 else 0.0
     k = int(np.argmax(P))
-    c[1].metric("開放電圧 V_oc", f"{Voc:.3f} V")
+    c[1].metric("開放電圧 $V_{oc}$", f"{Voc:.3f} V")
     c[1].metric("最大出力", f"{1000 * P[k]:.2f} mW(V = {V[k]:.3f} V)")
     fig = go.Figure(go.Scatter(x=V, y=-1000 * I, mode="lines", line=dict(color=C1, width=2.5), name="取り出せる電流 −I [mA]"))
     fig.add_trace(go.Scatter(x=V, y=1000 * P, mode="lines", line=dict(color=C3, width=2, dash="dash"), name="出力 P = V·(−I) [mW]"))
@@ -340,7 +340,7 @@ def adv_elec():
         (r"$I_s=10^{-12}\ \mathrm A$, $I_L=30\ \mathrm{mA}$ の太陽電池の開放電圧 $V_{oc}$ を求めよ($kT/q=0.026\ \mathrm V$, $\ln(3\times10^{10})\approx24.1$)。",
          [r"$I=0$ より $e^{qV_{oc}/kT}=\dfrac{I_L}{I_s}+1\approx3\times10^{10}$。", r"$V_{oc}\approx0.026\times24.1\approx0.63\ \mathrm V$。"]),
         (r"トンネル電流が $T\approx e^{-2\kappa a}$ に比例するとし, $\kappa=10\ \mathrm{nm^{-1}}$ のとき, 絶縁膜の厚さ $a$ を $0.1\ \mathrm{nm}$ 増やすと電流は何倍になるか($e^{-2}\approx0.135$)。",
-         [r"$e^{-2\kappa\times0.1}=e^{-2}\approx0.135$ 倍(約 $\frac17$)。わずか 0.1 nm で大きく変わるので, 膜の厚さの精密な制御が必要になる。"]),
+         [r"$e^{-2\kappa\times0.1}=e^{-2}\approx0.135$ 倍(約 $\frac17$)。わずか $0.1\ \mathrm{nm}$ で大きく変わるので, 膜の厚さの精密な制御が必要になる。"]),
     ])
     refs([("PVEducation:Ideality Factor and I0", "https://www.pveducation.org/es/fotovoltaica/idealty-factor-and-i0", "理想ダイオードの式と太陽電池(英語)"),
           ("LibreTexts Engineering:The Diode Equation",
@@ -370,7 +370,7 @@ def adv_chem():
     layout(fig, title="水素原子が出す光の波長(黄色の帯が目に見える光)", xlab="波長 λ [nm]", height=280, yrange=(0, 1.1))
     fig.update_yaxes(showticklabels=False)
     show(fig)
-    st.caption("バルマー系列(n₁ = 2)の最初の線 n = 3 → 2 は約 656 nm の赤い光。")
+    st.caption("バルマー系列($n_1=2$)の最初の線 $n=3\\to2$ は約 $656\\ \\mathrm{nm}$ の赤い光。")
     examples("p_chem2", [
         (r"水素原子で電子が $n=3$ から $n=2$ の準位へ移るとき, 出す光のエネルギーと波長を求めよ($E_n=-\frac{13.6}{n^2}\ \mathrm{eV}$, $hc=1240\ \mathrm{eV\cdot nm}$)。",
          [r"$\Delta E=13.6\left(\frac14-\frac19\right)=13.6\times\frac{5}{36}\approx1.89\ \mathrm{eV}$。", r"$\lambda=\dfrac{1240}{1.89}\approx656\ \mathrm{nm}$(赤い光)。"]),
@@ -397,8 +397,8 @@ def adv_city():
     f = 0.2 * U / D
     Ucr = fn * D / 0.2
     m = st.columns(2)
-    m[0].metric("渦の放出の振動数 f = 0.2 U/D", f"{f:.3g} Hz")
-    m[1].metric("共振する風速 U = f_n D / 0.2", f"{Ucr:.3g} m/s")
+    m[0].metric(r"渦の放出の振動数 $f=0.2\,U/D$", f"{f:.3g} Hz")
+    m[1].metric(r"共振する風速 $U=f_nD/0.2$", f"{Ucr:.3g} m/s")
     Us = np.linspace(0.5, 40, 300)
     fig = go.Figure(go.Scatter(x=Us, y=0.2 * Us / D, mode="lines", line=dict(color=C1, width=2.5), name="渦の放出の振動数"))
     fig.add_hline(y=fn, line=dict(color=C3, dash="dash"))

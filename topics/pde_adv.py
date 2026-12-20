@@ -68,9 +68,9 @@ def tab_euler():
     rho = 1000.0
     v2 = v1 * ratio
     dp = 0.5 * rho * (v2 ** 2 - v1 ** 2)
-    c[2].metric("細い部分の流速 v₂", f"{v2:.2f} m/s")
-    c[2].metric("圧力差 p₁ − p₂(水)", f"{dp / 1000:.2f} kPa")
-    c[2].metric("水柱の高さの差 Δp/(ρg)", f"{100 * dp / (rho * 9.8):.1f} cm")
+    c[2].metric("細い部分の流速 $v_2$", f"{v2:.2f} m/s")
+    c[2].metric("圧力差 $p_1-p_2$(水)", f"{dp / 1000:.2f} kPa")
+    c[2].metric(r"水柱の高さの差 $\Delta p/(\rho g)$", f"{100 * dp / (rho * 9.8):.1f} cm")
     xx = np.linspace(0, 10, 401)
     rad = 1 - (1 - 1 / np.sqrt(ratio)) * np.exp(-((xx - 5) / 1.2) ** 2)      # 管の半径(断面積 ∝ 半径²)
     vv = v1 / rad ** 2
@@ -115,12 +115,12 @@ def tab_euler():
 | 1904 | プラントル(L. Prandtl)が境界層の理論を発表し, 粘性の効果が表面近くの薄い層に集中することを示して, パラドックスを解決する道を開く |
 """)
     with st.expander("練習問題"):
-        st.markdown("**問1** 断面積 $A_1$ の管から $A_2=\\dfrac{A_1}{3}$ の管へ水が流れる。$v_1=1$ m/s のとき $v_2$ と圧力差 $p_1-p_2$ を求めよ($\\rho=1000$ kg/m³)。")
-        st.markdown("**問2** 水面から深さ $h=5$ m の穴から出る水の速さを求めよ($g=9.8$ m/s²)。")
+        st.markdown("**問1** 断面積 $A_1$ の管から $A_2=\\dfrac{A_1}{3}$ の管へ水が流れる。$v_1=1\\ \\mathrm{m/s}$ のとき $v_2$ と圧力差 $p_1-p_2$ を求めよ($\\rho=1000\\ \\mathrm{kg/m^3}$)。")
+        st.markdown("**問2** 水面から深さ $h=5\\ \\mathrm{m}$ の穴から出る水の速さを求めよ($g=9.8\\ \\mathrm{m/s^2}$)。")
         st.markdown("**問3** 1次元のオイラー方程式で, 定常なとき $\\rho uu_x=-p_x$ から $\\dfrac12\\rho u^2+p$ が一定であることを示せ。")
         if st.toggle("解答・解説を表示", key="pr_euler"):
-            st.markdown("**答1** $v_2=3$ m/s, $p_1-p_2=\\frac12\\times1000\\times(9-1)=4000$ Pa $=4$ kPa。")
-            st.markdown("**答2** $v=\\sqrt{2\\times9.8\\times5}=\\sqrt{98}\\approx9.9$ m/s。")
+            st.markdown("**答1** $v_2=3\\ \\mathrm{m/s}$, $p_1-p_2=\\frac12\\times1000\\times(9-1)=4000\\ \\mathrm{Pa}$ $=4\\ \\mathrm{kPa}$。")
+            st.markdown("**答2** $v=\\sqrt{2\\times9.8\\times5}=\\sqrt{98}\\approx9.9\\ \\mathrm{m/s}$。")
             st.markdown("**答3** $uu_x=\\left(\\frac12u^2\\right)_x$ より $\\left(\\frac12\\rho u^2+p\\right)_x=0$。")
     page_refs([("euler1757", "オイラー方程式の原論文(英訳は arXiv:0802.2383)。"), ("batchelor2000", "第6章:非粘性流体, ベルヌーイの定理, 円柱まわりの流れ。")])
     refs([("Translation of Leonhard Euler's: General Principles of the Motion of Fluids(arXiv:0802.2383)", "https://arxiv.org/abs/0802.2383", "オイラーの原論文の英訳"),
@@ -202,7 +202,7 @@ def tab_navier_stokes():
     fl = c[2].radio("流体", ["水(ν = 1.0×10⁻⁶ m²/s)", "空気(ν = 1.5×10⁻⁵ m²/s)", "油(ν = 1.0×10⁻⁴ m²/s)"], key="ns_fl")
     nu = {"水": 1e-6, "空気": 1.5e-5, "油": 1e-4}[fl.split("(")[0]]
     Re = V * D / 1000 / nu
-    st.metric("レイノルズ数 Re", f"{Re:,.0f}", delta="層流" if Re < 2300 else "乱流(または遷移域)", delta_color="off")
+    st.metric("レイノルズ数 $Re$", f"{Re:,.0f}", delta="層流" if Re < 2300 else "乱流(または遷移域)", delta_color="off")
 
     st.subheader("5. 歴史と未解決問題")
     st.markdown(r"""
@@ -218,7 +218,7 @@ def tab_navier_stokes():
     with st.expander("練習問題"):
         st.markdown("**問1** $\\mu u^{\\prime\\prime}=-P$, $u(0)=u(h)=0$ を解き, 最大流速と平均流速の比を求めよ。")
         st.markdown("**問2** ハーゲン・ポアズイユの法則で, 管の半径を2倍にすると, 同じ圧力勾配での流量は何倍になるか。")
-        st.markdown("**問3** 直径 $2$ cm の水道管を水が $1$ m/s で流れるときのレイノルズ数を求め, 層流か乱流か判定せよ。")
+        st.markdown("**問3** 直径 $2\\ \\mathrm{cm}$ の水道管を水が $1\\ \\mathrm{m/s}$ で流れるときのレイノルズ数を求め, 層流か乱流か判定せよ。")
         if st.toggle("解答・解説を表示", key="pr_ns"):
             st.markdown("**答1** $u=\\dfrac{P}{2\\mu}y(h-y)$。最大は $y=\\frac h2$ で $\\dfrac{Ph^2}{8\\mu}$, 平均は $\\dfrac1h\\int_0^hu\\,dy=\\dfrac{Ph^2}{12\\mu}$。比は $3:2$(平均は最大の $\\frac23$)。")
             st.markdown("**答2** $Q\\propto R^4$ なので $16$ 倍。")
@@ -280,8 +280,8 @@ def tab_schrodinger():
     c = st.columns([1, 2])
     n = c[0].slider("量子数 n", 1, 6, 1, key="qm_n")
     L = c[0].select_slider("箱の長さ L [nm]", [0.2, 0.5, 1.0, 2.0, 5.0], 1.0, key="qm_L")
-    c[0].metric(f"E_{n}", f"{box_E(n, L):.3g} eV")
-    c[0].metric("E₂ − E₁(光を出すエネルギー)", f"{box_E(2, L) - box_E(1, L):.3g} eV")
+    c[0].metric(f"$E_{n}$", f"{box_E(n, L):.3g} eV")
+    c[0].metric("$E_2-E_1$(光を出すエネルギー)", f"{box_E(2, L) - box_E(1, L):.3g} eV")
     xx = np.linspace(0, L, 401)
     ph = np.sqrt(2 / L) * np.sin(n * PI * xx / L)
     with c[1]:
@@ -394,8 +394,8 @@ def tab_drift_diffusion():
     Vb = c[2].slider("加える電圧 V [V](正が順方向)", -5.0, 0.6, 0.0, 0.1, key="dd_V")
     x, rho, E, phi, Vbi, W, xp, xn = pn_junction(NA * 1e6, ND * 1e6, Vb)
     m = st.columns(3)
-    m[0].metric("内蔵電位 V_bi = (kT/q) ln(N_A N_D/n_i²)", f"{Vbi:.3f} V")
-    m[1].metric("空乏層の幅 W", f"{W * 1e6:.3f} μm")
+    m[0].metric(r"内蔵電位 $V_{bi}=\frac{kT}{q}\ln\frac{N_AN_D}{n_i^2}$", f"{Vbi:.3f} V")
+    m[1].metric("空乏層の幅 $W$", f"{W * 1e6:.3f} μm")
     m[2].metric("最大の電場", f"{np.max(np.abs(E)) / 1e5:.1f} kV/cm")
     cols = st.columns(3)
     for col, (y, ttl, unit, color) in zip(cols, ((rho / QE / 1e6, "電荷密度 ρ/q", "cm⁻³", C2), (E / 1e5, "電場 E", "kV/cm", C1), (phi, "電位 φ", "V", C3))):
@@ -404,8 +404,8 @@ def tab_drift_diffusion():
             fig.add_vline(x=0, line=dict(color=GRAY, dash="dot"))
             layout(fig, title=ttl, xlab="x [μm](左が p, 右が n)", ylab=unit, height=260, legend=False)
             show(fig)
-    st.caption("逆方向の電圧(V < 0)をかけると空乏層が広がり電場が強くなる。濃度の低い側に空乏層が大きく広がる。"
-               "シリコン(ε = 11.7ε₀, n_i = 1.0×10¹⁰ cm⁻³, 300 K)で計算した。")
+    st.caption("逆方向の電圧($V<0$)をかけると空乏層が広がり電場が強くなる。濃度の低い側に空乏層が大きく広がる。"
+               "シリコン($\\varepsilon=11.7\\varepsilon_0$, $n_i=1.0\\times10^{10}\\ \\mathrm{cm^{-3}}$, $300\\ \\mathrm{K}$)で計算した。")
 
     st.subheader("3. ダイオードの電流:ショックレーの式")
     st.markdown("順方向の電圧 $V$ をかけると, 空乏層の障壁が下がって少数キャリアが注入され, 拡散長の範囲で拡散しながら再結合する。"
@@ -417,7 +417,7 @@ def tab_drift_diffusion():
     fig.add_trace(go.Scatter(x=Vv, y=1e3 * diode_I(Vv, T=300), mode="lines", line=dict(color=GRAY, dash="dot"), name="T = 300 K"))
     layout(fig, title="ダイオードの電流電圧特性(I_s = 10⁻¹² A)", xlab="電圧 V [V]", ylab="電流 I [mA]", height=320, yrange=(-1, 30))
     show(fig)
-    st.caption("電圧を $\\frac{kT}{q}\\ln10\\approx60$ mV 上げるごとに電流は約 10 倍。逆方向にはほとんど流れない(整流作用)。"
+    st.caption("電圧を $\\frac{kT}{q}\\ln10\\approx60\\ \\mathrm{mV}$ 上げるごとに電流は約 10 倍。逆方向にはほとんど流れない(整流作用)。"
                "ここでは $I_s$ を一定としたが, 実際には $I_s$ も温度とともに大きく増える。")
 
     st.subheader("4. 歴史")
@@ -432,11 +432,11 @@ def tab_drift_diffusion():
 | 1956 | ショックレー, バーディーン, ブラッテンがノーベル物理学賞を受賞 |
 """)
     with st.expander("練習問題"):
-        st.markdown("**問1** 電子の移動度 $\\mu_n=1400$ cm²/(V·s) のシリコンで, 300 K の拡散係数を求めよ($kT/q=0.025$ V とする)。")
-        st.markdown("**問2** $D=25$ cm²/s, 寿命 $\\tau=1$ μs のときの拡散長 $L=\\sqrt{D\\tau}$ を求めよ。")
-        st.markdown("**問3** ショックレーの式で, 電圧を $0.12$ V 上げると電流は約何倍になるか($kT/q\\ln10\\approx0.06$ V とする)。")
+        st.markdown("**問1** 電子の移動度 $\\mu_n=1400\\ \\mathrm{cm^2/(V\\cdot s)}$ のシリコンで, $300\\ \\mathrm{K}$ の拡散係数を求めよ($kT/q=0.025\\ \\mathrm{V}$ とする)。")
+        st.markdown("**問2** $D=25\\ \\mathrm{cm^2/s}$, 寿命 $\\tau=1\\ \\mu\\mathrm{s}$ のときの拡散長 $L=\\sqrt{D\\tau}$ を求めよ。")
+        st.markdown("**問3** ショックレーの式で, 電圧を $0.12\\ \\mathrm{V}$ 上げると電流は約何倍になるか($kT/q\\ln10\\approx0.06\\ \\mathrm{V}$ とする)。")
         if st.toggle("解答・解説を表示", key="pr_dd"):
-            st.markdown("**答1** $D=0.025\\times1400=35$ cm²/s。")
-            st.markdown("**答2** $L=\\sqrt{25\\times10^{-6}}=5\\times10^{-3}$ cm $=50$ μm。")
+            st.markdown("**答1** $D=0.025\\times1400=35\\ \\mathrm{cm^2/s}$。")
+            st.markdown("**答2** $L=\\sqrt{25\\times10^{-6}}=5\\times10^{-3}\\ \\mathrm{cm}=50\\ \\mu\\mathrm{m}$。")
             st.markdown("**答3** $0.12=2\\times0.06$ なので $10^2=100$ 倍。")
     page_refs([("shockley1949", ""), ("vanroosbroeck1950", ""), ("szeng2007", "第1〜2章:キャリアの輸送, pn 接合。")])

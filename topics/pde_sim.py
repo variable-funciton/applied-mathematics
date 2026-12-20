@@ -1,9 +1,9 @@
 """⑤ 偏微分方程式:時間発展シミュレーション(熱伝導・波動)
 
-境界条件と初期条件を選び、「シミュレーション開始」で時間とともに変化するようすを再生する。
-- 熱伝導方程式:クランク・ニコルソン法(無条件安定。はじめの数ステップは後退オイラー法で、とがった初期値の振動を抑える)
+境界条件と初期条件を選び, 「シミュレーション開始」で時間とともに変化するようすを再生する。
+- 熱伝導方程式:クランク・ニコルソン法(無条件安定。はじめの数ステップは後退オイラー法で, とがった初期値の振動を抑える)
 - 波動方程式  :中心差分(リープフロッグ法)。クーラン数 ν = cΔt/Δx = 0.9(CFL 条件 ν ≤ 1 を満たす)
-外力・周期的な境界がない場合は、フーリエ級数による厳密解と重ねて比べられる。
+外力・周期的な境界がない場合は, フーリエ級数による厳密解と重ねて比べられる。
 """
 import numpy as np
 import plotly.graph_objects as go
@@ -119,7 +119,7 @@ def heat_run(bc, ic, x0, k, A, uL, uR, kappa, T, period, N=101, steps=2400):
             Aimp[-1, -1] = 1.0
         return np.linalg.inv(Aimp), Bexp
 
-    Ainv_be, B_be = stepper(1.0, dt / 2)     # 立ち上がり(後退オイラー、半ステップ ×4)
+    Ainv_be, B_be = stepper(1.0, dt / 2)     # 立ち上がり(後退オイラー, 半ステップ ×4)
     Ainv_cn, B_cn = stepper(0.5, dt)
     save = set(np.linspace(0, steps, NF).round().astype(int).tolist())
     snaps, t = [u.copy()], 0.0
@@ -163,7 +163,7 @@ def heat_exact(bc, ic, x0, k, A, uL, uR, kappa, T, N=101, K=200):
 
 
 def _strip_and_line(x, u, label, yr, extra=(), colorscale="RdBu_r", zr=None, line_name="数値解"):
-    """上:グラフ、下:色の帯(温度なら棒・地盤の色、波なら変位の色)"""
+    """上:グラフ, 下:色の帯(温度なら棒・地盤の色, 波なら変位の色)"""
     zr = zr or yr
     fig = go.Figure()
     for tr in extra:
@@ -196,7 +196,7 @@ def xt_diagram(x, ts, snaps, title, colorscale="RdBu_r", zmid=None):
 
 def _heat():
     st.markdown(
-        "棒(または地盤)の温度 $u(x,t)$ の変化。熱は温度の高いところから低いところへ広がり、"
+        "棒(または地盤)の温度 $u(x,t)$ の変化。熱は温度の高いところから低いところへ広がり, "
         "時間がたつと**定常状態**(境界条件だけで決まる温度分布)に近づく。")
     st.latex(r"\frac{\partial u}{\partial t}=\kappa\frac{\partial^2u}{\partial x^2}\quad(0<x<1)")
     c1, c2 = st.columns(2)
@@ -206,7 +206,7 @@ def _heat():
     period = 1.0
     if bc == "PER":
         ic = "静止(はじめは 0)"
-        c2.caption("地表面 $x=0$ の温度を $u(0,t)=A\\sin(2\\pi t/P)$ で変え、深い所 $x=1$ は断熱とする。"
+        c2.caption("地表面 $x=0$ の温度を $u(0,t)=A\\sin(2\\pi t/P)$ で変え, 深い所 $x=1$ は断熱とする。"
                    "はじめは全体が 0(平均の温度)。")
         A = c2.slider("地表面の温度の振れ幅 A", 0.5, 2.0, 1.0, 0.1, key="hs_A")
         period = c2.slider("周期 P(1日・1年などに相当)", 0.1, 2.0, 0.5, 0.1, key="hs_P")
@@ -252,15 +252,15 @@ def _heat():
     player("heatsim", labels, draw)
     if exact is not None:
         err = float(np.max(np.abs(snaps - exact)[1:]))
-        st.caption(f"数値解と厳密解の差の最大値(t > 0): {err:.2e}  "
-                   "(格子 101 点、クランク・ニコルソン法。とがった初期値ほど、はじめの差が大きい)")
-    with st.expander("時空間図(横:位置 x、縦:時刻 t、色:温度)", expanded=False):
+        st.caption(f"数値解と厳密解の差の最大値($t>0$):${_sci(err)}$"
+                   "(格子 $101$ 点, クランク・ニコルソン法。とがった初期値ほど, はじめの差が大きい)")
+    with st.expander("時空間図(横:位置 x, 縦:時刻 t, 色:温度)", expanded=False):
         st.plotly_chart(xt_diagram(x, ts, snaps, "温度の時空間図"), width="stretch", key="hs_xt")
     with st.expander("土木・建築での見かた"):
         st.markdown(
-            "- **断熱**の境界は「熱が出入りしない面」。外壁の断熱材や、地盤の深い所のモデルになる。\n"
-            "- **地表面の温度が周期的に変わる**場合、地中の温度の振れ幅は深さとともに $e^{-x\\sqrt{\\omega/2\\kappa}}$ で小さくなり、"
-            "ピークの時刻も遅れる($\\omega=2\\pi/P$)。周期が長い(年変化)ほど深くまで伝わる。凍結深度や、地中に埋める管の深さを考える基礎になる。\n"
+            "- **断熱**の境界は「熱が出入りしない面」。外壁の断熱材や, 地盤の深い所のモデルになる。\n"
+            "- **地表面の温度が周期的に変わる**場合, 地中の温度の振れ幅は深さとともに $e^{-x\\sqrt{\\omega/2\\kappa}}$ で小さくなり, "
+            "ピークの時刻も遅れる($\\omega=2\\pi/P$)。周期が長い(年変化)ほど深くまで伝わる。凍結深度や, 地中に埋める管の深さを考える基礎になる。\n"
             "- 地盤中の水分の移動(圧密・浸透)も同じ形の拡散方程式で表される(テルツァギの圧密方程式)。")
 
 
@@ -349,8 +349,8 @@ def wave_exact(bc, ic, x0, k, A, vel, c, T, N=401, K=400):
 
 def _wave():
     st.markdown(
-        "弦(または地盤・建物)の変位 $u(x,t)$ の変化。山は左右に分かれて速さ $c$ で進み、"
-        "**固定端**では山が谷になって(位相が反転して)、**自由端**では山のまま反射する。")
+        "弦(または地盤・建物)の変位 $u(x,t)$ の変化。山は左右に分かれて速さ $c$ で進み, "
+        "**固定端**では山が谷になって(位相が反転して), **自由端**では山のまま反射する。")
     st.latex(r"\frac{\partial^2 u}{\partial t^2}=c^2\frac{\partial^2u}{\partial x^2}-\gamma\frac{\partial u}{\partial t}\quad(0<x<1)")
     c1, c2 = st.columns(2)
     bcname = c1.selectbox("境界条件", list(WAVE_BC), key="ws_bc")
@@ -370,7 +370,7 @@ def _wave():
         ic = c2.selectbox("初期変位 u(x, 0)", WAVE_IC[:-1] + ["静止(変位なし)"], key="ws_ic")
         vel = c2.checkbox("初速度を与える(x₀ の付近をたたく)", value=False, key="ws_vel")
         if ic.startswith("静止") and not vel:
-            st.warning("変位も初速度も 0 だと何も動かない。初期変位を選ぶか、初速度を与えよう。")
+            st.warning("変位も初速度も $0$ だと何も動かない。初期変位を選ぶか, 初速度を与えよう。")
         A = c2.slider("大きさ", 0.5, 2.0, 1.0, 0.1, key="ws_A")
         x0, k = 0.3, 1
         if ic.startswith("正弦波"):
@@ -399,23 +399,28 @@ def _wave():
 
     player("wavesim", labels, draw)
     if exact is not None:
-        st.caption(f"数値解と厳密解の差の最大値: {float(np.max(np.abs(snaps - exact))):.2e}"
-                   "(格子 401 点、クーラン数 0.9。とがった形ほど、波の形が少しずつくずれる=数値分散)")
-    with st.expander("時空間図(横:位置 x、縦:時刻 t、色:変位)", expanded=True):
-        st.caption("山の進む道すじが斜めの線になる。傾きが波の速さ、端で折り返すのが反射。")
+        st.caption(f"数値解と厳密解の差の最大値:${_sci(float(np.max(np.abs(snaps - exact))))}$"
+                   "(格子 $401$ 点, クーラン数 $0.9$。とがった形ほど, 波の形が少しずつくずれる=数値分散)")
+    with st.expander("時空間図(横:位置 x, 縦:時刻 t, 色:変位)", expanded=True):
+        st.caption("山の進む道すじが斜めの線になる。傾きが波の速さ, 端で折り返すのが反射。")
         st.plotly_chart(xt_diagram(x, ts, snaps, "変位の時空間図", colorscale="PuOr", zmid=0),
                         width="stretch", key="ws_xt")
     with st.expander("土木・建築での見かた"):
         st.markdown(
-            "- **左端固定・右端自由**は、硬い基盤の上にのった表層地盤(上面が地表で自由)や、根元を固定した建物の"
-            "せん断振動のモデル。1次固有周期は $T_1=4H/V_s$($H$:層の厚さ、$V_s$:せん断波の速さ)で、ここでは $H=1$, $V_s=c$。\n"
-            "- **地震の揺れの入力**では、基盤の揺れの振動数が固有振動数に近いと**共振**して地表の揺れが大きくなる。"
+            "- **左端固定・右端自由**は, 硬い基盤の上にのった表層地盤(上面が地表で自由)や, 根元を固定した建物の"
+            "せん断振動のモデル。1次固有周期は $T_1=4H/V_s$($H$:層の厚さ, $V_s$:せん断波の速さ)で, ここでは $H=1$, $V_s=c$。\n"
+            "- **地震の揺れの入力**では, 基盤の揺れの振動数が固有振動数に近いと**共振**して地表の揺れが大きくなる。"
             "減衰 $\\gamma$ を大きくすると共振のピークが抑えられる(制振・免震の考え方)。\n"
-            "- **両端固定**は弦や吊り橋のケーブル。固有振動数は $f_k=kc/2$ で、三角形の初期変位は多くのモードの重ね合わせになる。")
+            "- **両端固定**は弦や吊り橋のケーブル。固有振動数は $f_k=kc/2$ で, 三角形の初期変位は多くのモードの重ね合わせになる。")
+
+
+def _sci(x):
+    m, e = f"{x:.2e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
 
 
 def tab_sim():
-    st.info("境界条件と初期条件を選んで「▶ シミュレーション開始」を押すと、時間とともに変わるようすを再生する。"
+    st.info("境界条件と初期条件を選んで「▶ シミュレーション開始」を押すと, 時間とともに変わるようすを再生する。"
             "再生のあとは「時刻」のスライダーで好きな瞬間を確かめられる。下の色の帯は棒(地盤・弦)そのものの色分け。")
     kind = st.radio("方程式", ["熱伝導方程式(熱の拡散)", "波動方程式(振動と反射)"], horizontal=True, key="sim_kind")
     if kind.startswith("熱"):

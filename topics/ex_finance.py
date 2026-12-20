@@ -201,15 +201,20 @@ def g_logx(rng):
 # ------------------------------------------------------------
 # 誘導
 # ------------------------------------------------------------
+def _rb(R):
+    """R·B の TeX(R = 1 なら B)"""
+    return "B" if R == 1 else f"{dec(R)}B"
+
+
 def guided_binom(rng):
     m = binom(rng)
     return ExamItem("二項モデルによる複製",
                     bstate(m).replace("。", ". ") + r", 株 $\Delta$ 株と預金 $B$ 円を組み合わせて, 上がっても下がっても権利と同じ価値になるようにする. 次の問いに答えよ.",
                     [Part(r"$\Delta$ と $B$ を求めよ.", rf"\Delta={tex_fr(m['delta'])},\ B={tex_fr(m['B'])}",
                           [rf"$C_u={tex_fr(m['Cu'])}$, $C_d={tex_fr(m['Cd'])}$。",
-                           rf"$\Delta\cdot{tex_fr(m['u'] * m['S0'])}+{dec(m['R'])}B={tex_fr(m['Cu'])}$, $\Delta\cdot{tex_fr(m['d'] * m['S0'])}+{dec(m['R'])}B={tex_fr(m['Cd'])}$ を解く。"]),
+                           rf"${tex_fr(m['u'] * m['S0'])}\Delta+{_rb(m['R'])}={tex_fr(m['Cu'])}$, ${tex_fr(m['d'] * m['S0'])}\Delta+{_rb(m['R'])}={tex_fr(m['Cd'])}$ を解く。"]),
                      Part(r"権利の今の値段 $\Delta S_0+B$ を求めよ.", rf"{tex_fr(m['C'])}\ \text{{円}}",
-                          [rf"$\Delta S_0+B={tex_fr(m['delta'] * m['S0'])}+({tex_fr(m['B'])})={tex_fr(m['C'])}$ 円。",
+                          [rf"$\Delta S_0+B={tex_fr(m['delta'] * m['S0'])}{'+' if m['B'] >= 0 else ''}{tex_fr(m['B'])}={tex_fr(m['C'])}$ 円。",
                            rf"($q={tex_fr(m['q'])}$ として $\dfrac{{qC_u+(1-q)C_d}}{{R}}$ でも同じ値になる。)"])], meta=m)
 
 

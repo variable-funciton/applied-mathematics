@@ -260,27 +260,31 @@ def guided_venturi(rng):
 
 def guided_poise(rng):
     h = rng.choice([1, 2, 3])
+    hP = "P" if h == 1 else f"{h}P"
     return ExamItem("平行平板の間のポアズイユ流れ",
                     rf"間隔 $h={h}$ の静止した平行な2枚の板の間の定常な流れの速度 $u(y)$ は $\mu\dfrac{{d^2u}}{{dy^2}}=-P$($P>0$ は定数), $u(0)=u({h})=0$ をみたす. 次の問いに答えよ.",
                     [Part(r"$u(y)$ を求めよ.", rf"u(y)=\frac{{P}}{{2\mu}}y({h}-y)",
-                          [r"2回積分して $u=-\dfrac{P}{2\mu}y^2+c_1y+c_2$。", rf"$u(0)=0$ より $c_2=0$, $u({h})=0$ より $c_1=\dfrac{{{h}P}}{{2\mu}}$。"]),
+                          [r"2回積分して $u=-\dfrac{P}{2\mu}y^2+c_1y+c_2$。", rf"$u(0)=0$ より $c_2=0$, $u({h})=0$ より $c_1=\dfrac{{{hP}}}{{2\mu}}$。"]),
                      Part(r"最大流速と, 断面の平均流速 $\dfrac{1}{h}\displaystyle\int_0^hu\,dy$ を求めよ.",
                           rf"\text{{最大}}\ \frac{{{h * h}P}}{{8\mu}},\ \text{{平均}}\ \frac{{{h * h}P}}{{12\mu}}" if h > 1 else r"\text{最大}\ \frac{P}{8\mu},\ \text{平均}\ \frac{P}{12\mu}",
                           [rf"最大は $y=\frac{{{h}}}{{2}}$ で $\dfrac{{P}}{{2\mu}}\cdot\dfrac{{{h * h}}}{{4}}$。",
-                           rf"平均は $\dfrac{{1}}{{{h}}}\displaystyle\int_0^{{{h}}}\frac{{P}}{{2\mu}}y({h}-y)\,dy=\frac{{P}}{{2\mu}}\cdot\frac{{{h * h}}}{{6}}$(最大の $\frac23$)。"])], meta=dict(h=h))
+                           (r"平均は $\displaystyle\int_0^{1}" if h == 1 else rf"平均は $\dfrac{{1}}{{{h}}}\displaystyle\int_0^{{{h}}}") + rf"\frac{{P}}{{2\mu}}y({h}-y)\,dy=\frac{{P}}{{2\mu}}\cdot\frac{{{h * h}}}{{6}}$(最大の $\frac23$)。"])], meta=dict(h=h))
 
 
 def guided_box(rng):
     L = rng.choice([1, 2, 4])
+    sx = r"n\pi x" if L == 1 else rf"\frac{{n\pi x}}{{{L}}}"     # L = 1 なら分母を書かない
+    kn = r"n\pi" if L == 1 else rf"\dfrac{{n\pi}}{{{L}}}"
+    Lk = "k" if L == 1 else f"{L}k"
     return ExamItem("箱の中の粒子",
                     rf"長さ $L={L}$ の箱の中の粒子の波動関数 $\varphi(x)$ は $-\dfrac{{\hbar^2}}{{2m}}\varphi^{{\prime\prime}}=E\varphi$, $\varphi(0)=\varphi({L})=0$ をみたす. 次の問いに答えよ.",
                     [Part(r"$0$ でない解 $\varphi$ と, そのときのエネルギー $E$ を求めよ($k=\dfrac{\sqrt{2mE}}{\hbar}$ とおく).",
-                          rf"\varphi=A\sin\frac{{n\pi x}}{{{L}}},\ E_n=\frac{{n^2\pi^2\hbar^2}}{{{2 * L * L}m}}\ (n=1,2,\dots)",
+                          rf"\varphi=A\sin {sx},\ E_n=\frac{{n^2\pi^2\hbar^2}}{{{2 * L * L}m}}\ (n=1,2,\dots)",
                           [r"$\varphi^{\prime\prime}=-k^2\varphi$ より $\varphi=A\sin kx+B\cos kx$, $\varphi(0)=0$ から $B=0$。",
-                           rf"$\varphi({L})=A\sin {L}k=0$ より $k=\dfrac{{n\pi}}{{{L}}}$, $E=\dfrac{{\hbar^2k^2}}{{2m}}=\dfrac{{n^2\pi^2\hbar^2}}{{{2 * L * L}m}}$。"]),
+                           rf"$\varphi({L})=A\sin {Lk}=0$ より $k={kn}$, $E=\dfrac{{\hbar^2k^2}}{{2m}}=\dfrac{{n^2\pi^2\hbar^2}}{{{2 * L * L}m}}$。"]),
                      Part(rf"$\displaystyle\int_0^{{{L}}}|\varphi|^2dx=1$ となる正の定数 $A$ を求めよ.",
                           r"A=\sqrt{2}" if L == 1 else ("A=1" if L == 2 else r"A=\frac{1}{\sqrt{2}}"),
-                          [rf"$\int_0^{{{L}}}\sin^2\frac{{n\pi x}}{{{L}}}dx=\frac{{{L}}}{{2}}$ より $A^2\cdot\frac{{{L}}}{{2}}=1$。"])], meta=dict(L=L))
+                          [rf"$\int_0^{{{L}}}\sin^2 {sx}\,dx=\frac{{{L}}}{{2}}$ より $A^2\cdot\frac{{{L}}}{{2}}=1$。"])], meta=dict(L=L))
 
 
 def guided_semi(rng):

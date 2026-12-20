@@ -91,7 +91,7 @@ def tab_newton_potential():
     a = c[0].slider("球の半径 a", 0.5, 2.0, 1.0, 0.1, key="np_a")
     r = np.linspace(0.01, 4, 800)
     u, g, m = radial_potential(kind, a, r)
-    c[0].metric("全質量 / 4π", f"{m:.3f}")
+    c[0].metric(r"全質量 $/\,4\pi$", f"{m:.3f}")
     with c[1]:
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=r, y=u, mode="lines", line=dict(color=C1, width=3), name="ポテンシャル u(r)"))
@@ -125,8 +125,8 @@ def tab_newton_potential():
     st.markdown("つまり**マルチプライヤー $|\\xi|^{-2}$** の作用素である(③ 発展 9.)。$|\\xi|^{-\\alpha}$ に対応する**リースポテンシャル**")
     st.latex(r"I_\alpha f(x)=c_{n,\alpha}\int_{\mathbb R^n}\frac{f(y)}{|x-y|^{n-\alpha}}\,dy,\qquad c_{n,\alpha}=\frac{\Gamma\left(\frac{n-\alpha}{2}\right)}{\pi^{n/2}2^\alpha\Gamma\left(\frac\alpha2\right)}")
     st.markdown("で $n=3$, $\\alpha=2$ とすると $c_{3,2}=\\dfrac{\\Gamma(\\frac12)}{\\pi^{3/2}\\cdot4\\cdot\\Gamma(1)}=\\dfrac{1}{4\\pi}$ となり, $I_2=N$(ニュートンポテンシャル)である。"
-                "ハーディ・リトルウッド・ソボレフの不等式は, $n$ 次元では $\\dfrac1q=\\dfrac1p-\\dfrac\\alpha n$ のとき $\\|I_\\alpha f\\|_q\\le C\\|f\\|_p$ となり, "
-                "ニュートンポテンシャルでは $\\dfrac1q=\\dfrac1p-\\dfrac23$ である。")
+                "ハーディ・リトルウッド・ソボレフの不等式は, $n$ 次元では $1<p<\\dfrac n\\alpha$, $\\dfrac1q=\\dfrac1p-\\dfrac\\alpha n$ のとき $\\|I_\\alpha f\\|_q\\le C\\|f\\|_p$ となり, "
+                "ニュートンポテンシャルでは $1<p<\\dfrac32$, $\\dfrac1q=\\dfrac1p-\\dfrac23$ である。")
     st.caption("さらに, $f\\in L^p$($1<p<\\infty$)なら $Nf$ の2階の偏導関数も $L^p$ に入る(カルデロン・ジグムントの理論)。"
                "「ポアソン方程式の解は $f$ より2階分なめらか」という事実を精密に述べたもので, 特異積分作用素の理論の出発点になった。")
 

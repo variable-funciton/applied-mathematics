@@ -52,8 +52,8 @@ def tab_wave_heat_intro():
     Tn = c[0].slider("張力 T [N]", 10.0, 200.0, 80.0, 10.0, key="pi_T")
     rho = c[0].select_slider("線密度 ρ [g/m]", [0.5, 1.0, 2.0, 5.0, 10.0], 2.0, key="pi_rho")
     cs = np.sqrt(Tn / (rho * 1e-3))
-    c[0].metric("波の速さ c = √(T/ρ)", f"{cs:.0f} m/s")
-    c[0].metric("長さ 0.65 m の弦の基本振動数 c/(2L)", f"{cs / 1.3:.0f} Hz")
+    c[0].metric(r"波の速さ $c=\sqrt{T/\rho}$", f"{cs:.0f} m/s")
+    c[0].metric(r"長さ $0.65\ \mathrm{m}$ の弦の基本振動数 $\dfrac{c}{2L}$", f"{cs / 1.3:.0f} Hz")
     f = SHAPES[shp]
     x = np.linspace(0, 1, 401)
     xs = np.linspace(0.05, 0.95, 19)
@@ -124,18 +124,18 @@ def tab_wave_heat_intro():
 | 1747 | ダランベール(J. d'Alembert)が弦の振動の**偏微分方程式**を導き, 解を $f(at+x)-f(at-x)$ の形で表す |
 | その後 | オイラー(L. Euler)は, 初期の弦の形は任意の曲線でよいはずだと主張。ダニエル・ベルヌーイ(D. Bernoulli)は解を**三角関数の和**で表し, それが一般の解だと主張して論争になる(弦の振動論争) |
 | 1807 | フーリエ(J. Fourier)が熱の伝わり方の論文をパリの学士院で発表。熱方程式を導き, 三角級数で解く。ラグランジュとラプラスは関数の三角級数展開に異論を唱えた |
-| 1811 | 熱の伝導が学士院の懸賞問題となり, フーリエが受賞 |
+| 1811〜1812 | 熱の伝導が学士院の懸賞問題(1811 年)となり, フーリエが応募して受賞(1812 年) |
 | 1822 | 『熱の解析的理論(Théorie analytique de la chaleur)』出版。フーリエ級数が広まり, 関数とは何か・積分とは何かという研究(リーマン, ルベーグ)につながる |
 """)
     st.markdown("弦の振動論争の「どんな関数が三角関数の和で表せるか」という問いは, フーリエの仕事を経て, "
                 "この応用数学の ③ フーリエ解析の中心テーマになった。物質の拡散でも同じ方程式が成り立つことは, のちにフィック(A. Fick)が示した。")
 
     with st.expander("練習問題"):
-        st.markdown("**問1** 張力 $T=100$ N, 線密度 $\\rho=1$ g/m の弦を伝わる波の速さを求めよ。長さ $0.5$ m の弦の基本振動数 $\\dfrac{c}{2L}$ はいくらか。")
+        st.markdown("**問1** 張力 $T=100\\ \\mathrm{N}$, 線密度 $\\rho=1\\ \\mathrm{g/m}$ の弦を伝わる波の速さを求めよ。長さ $0.5\\ \\mathrm{m}$ の弦の基本振動数 $\\dfrac{c}{2L}$ はいくらか。")
         st.markdown("**問2** 熱方程式 $u_t=\\kappa u_{xx}$ に $u=e^{-\\kappa\\pi^2t}\\sin\\pi x$ が解であることを確かめよ。")
         st.markdown("**問3** 定常状態($u_t=0$)の棒の温度分布は1次関数になることを示せ。$u(0)=100$, $u(1)=20$ のとき $u(x)$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_piwh"):
-            st.markdown("**答1** $c=\\sqrt{100/0.001}=\\sqrt{10^5}\\approx316$ m/s。基本振動数は $316/(2\\times0.5)\\approx316$ Hz。")
+            st.markdown("**答1** $c=\\sqrt{100/0.001}=\\sqrt{10^5}\\approx316\\ \\mathrm{m/s}$。基本振動数は $316/(2\\times0.5)\\approx316\\ \\mathrm{Hz}$。")
             st.markdown("**答2** $u_t=-\\kappa\\pi^2e^{-\\kappa\\pi^2t}\\sin\\pi x$, $u_{xx}=-\\pi^2e^{-\\kappa\\pi^2t}\\sin\\pi x$ より $u_t=\\kappa u_{xx}$。")
             st.markdown("**答3** $u_{xx}=0$ を2回積分して $u=px+q$。$u(x)=100-80x$。")
 

@@ -118,7 +118,7 @@ def tab_black_scholes():
         fig.add_hline(y=1000, line=dict(color=GRAY, dash="dash"))
         layout(fig, title="1年後の株価の分布", xlab="本数", ylab="株価 [円]", height=320, legend=False)
         show(fig)
-    st.caption("σ を大きくすると広がりが大きくなる。分布は右に長く伸びる(株価は 0 より下がらず, 割合で増える)。")
+    st.caption("$\\sigma$ を大きくすると広がりが大きくなる。分布は右に長く伸びる(株価は $0$ より下がらず, 割合で増える)。")
 
     st.subheader("3. 鍵のアイデア:ゆらぎを打ち消す(二項モデル)")
     st.markdown("最も簡単な場合として, 1期間後に株価が $u$ 倍に上がるか $d$ 倍に下がるかの2通りしかないとする。"
@@ -138,11 +138,11 @@ def tab_black_scholes():
     else:
         delta, B, q, price = binom_one(S0, up, dn, R, K, "call" if kind.startswith("コール") else "put")
         m = st.columns(4)
-        m[0].metric("株の数 Δ", f"{delta:.4g}")
-        m[1].metric("預金 B [円]", f"{B:.1f}")
-        m[2].metric("q", f"{q:.4g}")
-        m[3].metric(f"権利の値段(K = {K})", f"{price:.2f} 円")
-        st.caption(f"確かめ:上がると Δ·{up * S0:g} + {R}B = {delta * up * S0 + R * B:.2f}, 下がると Δ·{dn * S0:g} + {R}B = {delta * dn * S0 + R * B:.2f}"
+        m[0].metric(r"株の数 $\Delta$", f"{delta:.4g}")
+        m[1].metric("預金 $B$ [円]", f"{B:.1f}")
+        m[2].metric("$q$", f"{q:.4g}")
+        m[3].metric(f"権利の値段($K={K}$)", f"{price:.2f} 円")
+        st.caption(f"確かめ:上がると ${up * S0:g}\\Delta+{R:g}B={delta * up * S0 + R * B:.2f}$, 下がると ${dn * S0:g}\\Delta+{R:g}B={delta * dn * S0 + R * B:.2f}$"
                    "(それぞれ満期の権利の価値に一致)。")
     st.markdown("**驚くべき点**:株が実際に上がる**確率**はどこにも出てこない。値段は「株が上がると思うかどうか」に関係なく, "
                 "ゆらぎを打ち消す組合せだけから決まる。$q$ は確率のように振る舞う数で, **リスク中立確率**と呼ばれる。")
@@ -173,7 +173,7 @@ def tab_black_scholes():
                   title=f"満期までの残り時間 τ とコールの値段(K = {K}, ▶ 再生で τ を増やす)", xlab="今の株価 S [円]", ylab="値段 [円]",
                   yrange=(0, 1000), height=400, duration=90, label_prefix="τ = ")
     show(fig)
-    st.caption("τ = 0(満期)の折れ線が, 残り時間が長いほどなめらかに持ち上がる。これは熱方程式で温度の折れ目がならされるのと同じ現象である。")
+    st.caption("$\\tau=0$(満期)の折れ線が, 残り時間が長いほどなめらかに持ち上がる。これは熱方程式で温度の折れ目がならされるのと同じ現象である。")
 
     st.markdown("**3つの方法で値段を比べる**(今の株価 $S_0=1000$ 円, 満期 1 年):")
     N = st.select_slider("二項モデルの期間の数 N", [1, 2, 5, 10, 50, 200, 1000], 50, key="fi_N")
@@ -184,10 +184,10 @@ def tab_black_scholes():
     mc = float(np.exp(-r) * np.mean(np.maximum(ST - K, 0)))
     m = st.columns(3)
     m[0].metric("ブラック・ショールズの式", f"{bs:.2f} 円")
-    m[1].metric(f"二項モデル(N = {N})", f"{bt:.2f} 円", delta=f"{bt - bs:+.2f}", delta_color="off")
-    m[2].metric("シミュレーション(20 万本の平均)", f"{mc:.2f} 円", delta=f"{mc - bs:+.2f}", delta_color="off")
-    st.caption("シミュレーションでは, 株価の伸びを μ ではなく金利 r にして満期の価値を平均し, 金利の分だけ割り引く(リスク中立確率での期待値)。"
-               "N を増やすと二項モデルの値はブラック・ショールズの式に近づく。")
+    m[1].metric(f"二項モデル($N={N}$)", f"{bt:.2f} 円", delta=f"{bt - bs:+.2f}", delta_color="off")
+    m[2].metric("シミュレーション($20$ 万本の平均)", f"{mc:.2f} 円", delta=f"{mc - bs:+.2f}", delta_color="off")
+    st.caption("シミュレーションでは, 株価の伸びを $\\mu$ ではなく金利 $r$ にして満期の価値を平均し, 金利の分だけ割り引く(リスク中立確率での期待値)。"
+               "$N$ を増やすと二項モデルの値はブラック・ショールズの式に近づく。")
 
     st.subheader("6. モデルの仮定と限界")
     st.markdown("- ボラティリティ $\\sigma$ と金利 $r$ が一定, 取引の手数料や税がない, いつでも好きな量を売買できる, 株価の変化が正規分布にしたがう, などを仮定している。\n"
