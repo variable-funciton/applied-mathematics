@@ -1,7 +1,7 @@
 """② ラプラス変換 第2章:ばね・ダンパーの振動(アニメーション)
 
-微分方程式  y'' + 2ζω₀ y' + ω₀² y = r(t)  の解を、質点の動きとグラフで同時に再生する。
-表示は「ばね・ダンパー」か「1層の建物(床=質量、柱=ばね)」を選べる。
+微分方程式  y'' + 2ζω₀ y' + ω₀² y = r(t)  の解を, 質点の動きとグラフで同時に再生する。
+表示は「ばね・ダンパー」か「1層の建物(床=質量, 柱=ばね)」を選べる。
 """
 import numpy as np
 import plotly.graph_objects as go
@@ -47,14 +47,14 @@ def _line(xs, ys, color="#333", width=2.5, name=None, dash=None, fill=None, fill
 
 
 def spring_traces(d, f):
-    """ばね・ダンパー:d は表示用に縮めた変位、f は外力の向き(-1〜1)"""
+    """ばね・ダンパー:d は表示用に縮めた変位, f は外力の向き(-1〜1)"""
     X = 3.5 + d                                 # 質点の中心
     tr = [_line([0, 0], [-1.3, 1.3], width=6)]  # 壁
     for yy in np.linspace(-1.2, 1.2, 9):
         tr.append(_line([0, -0.25], [yy, yy - 0.2], width=1.2))
     zx, zy = _zigzag(0, X - 0.6, 0.5)
     tr.append(_line(zx, zy, color=C1, width=2.5))
-    # ダンパー(シリンダーは壁に固定、ピストンは質点といっしょに動く)
+    # ダンパー(シリンダーは壁に固定, ピストンは質点といっしょに動く)
     tr.append(_line([0, 0.5], [-0.5, -0.5]))
     tr.append(_line([2.0, 0.5, 0.5, 2.0], [-0.25, -0.25, -0.75, -0.75], color=C4, width=2.5))
     xp = X - 2.25
@@ -73,7 +73,7 @@ def spring_traces(d, f):
 
 
 def building_traces(d, f):
-    """1層の建物:床スラブ = 質量、柱 = ばね。柱は両端固定のはりの変形 3ξ²−2ξ³ で描く"""
+    """1層の建物:床スラブ = 質量, 柱 = ばね。柱は両端固定のはりの変形 3ξ²−2ξ³ で描く"""
     H = 2.5
     z = np.linspace(0, H, 30)
     xi = z / H
@@ -125,7 +125,7 @@ def frame_fig(view, tt, y, rr, i_full, scale, fscale, title):
 
 
 def tab_spring():
-    st.info("ラプラス変換で解いた $y(t)$ を、質点の動きとして再生する。"
+    st.info("ラプラス変換で解いた $y(t)$ を, 質点の動きとして再生する。"
             "減衰比 $\\zeta$ と外力を変えて「▶ シミュレーション開始」を押そう。")
     st.latex(r"y''+2\zeta\omega_0\,y'+\omega_0^2\,y=r(t),\qquad y(0)=y_0,\ y'(0)=v_0")
     view = st.radio("表示", ["ばね・ダンパー", "1層の建物(床 = 質量, 柱 = ばね)"], horizontal=True, key="ls_view")
@@ -143,14 +143,17 @@ def tab_spring():
     b, c = 2 * zeta * w0, w0 ** 2
     Rs = {"なし": "0", "ステップ": rf"\frac{{{K:g}}}{{s}}", "正弦波": rf"\frac{{{K * w:g}}}{{s^2+{w * w:g}}}",
           "インパルス": f"{K:g}"}[inp]
-    st.latex(rf"Y(s)=\frac{{{Rs}+{y0:g}s+{b * y0 + v0:.3g}}}{{s^2+{b:.3g}s+{c:.3g}}}".replace("+-", "-"))
+    from topics.laplace import _poly
+    num = _poly([y0, b * y0 + v0])
+    numall = num if Rs == "0" else (Rs if num == "0" else Rs + ("" if num.startswith("-") else "+") + num)
+    st.latex(rf"Y(s)=\frac{{{numall}}}{{{_poly([1, b, c])}}}")
     poles = np.roots([1, b, c]).astype(complex)
     disc = zeta ** 2 - 1
     kind = ("単振動(減衰なし)" if zeta == 0 else "臨界減衰" if abs(disc) < 1e-12
             else "減衰振動" if disc < 0 else "過減衰")
-    msg = f"極(分母の根):{fmt_c(poles[0], 3)}, {fmt_c(poles[1], 3)} → **{kind}**"
+    msg = f"極(分母の根):$s={fmt_c(poles[0], 3)},\\ {fmt_c(poles[1], 3)}$ → **{kind}**"
     if inp == "正弦波" and zeta < 0.3 and abs(w - w0) < 0.3:
-        msg += "  外力の角振動数が ω₀ に近いので**共振**する。"
+        msg += "  外力の角振動数が $\\omega_0$ に近いので**共振**する。"
     st.markdown(msg)
 
     tt, y, rr = solve(w0, zeta, y0, v0, inp, K, w, T)
@@ -166,8 +169,8 @@ def tab_spring():
     st.caption("左の図の変位は見やすいように縮尺している(最大の変位が一定の幅になる)。赤い矢印は外力。")
     with st.expander("土木・建築での見かた"):
         st.markdown(
-            "- 建物を「床の質量 $m$ と柱の水平剛性 $k$」の1質点系とみなすと、$my''+cy'+ky=F(t)$ となり、"
+            "- 建物を「床の質量 $m$ と柱の水平剛性 $k$」の1質点系とみなすと, $my''+cy'+ky=F(t)$ となり, "
             "両辺を $m$ で割るとこの式になる($\\omega_0=\\sqrt{k/m}$, 固有周期 $T_0=2\\pi/\\omega_0$)。\n"
-            "- 建物の減衰比は $\\zeta=0.02$〜$0.05$ 程度と小さく、外力の周期が固有周期に近いと**共振**して大きく揺れる。"
+            "- 建物の減衰比は $\\zeta=0.02$〜$0.05$ 程度と小さく, 外力の周期が固有周期に近いと**共振**して大きく揺れる。"
             "制振ダンパーは $\\zeta$ を大きくして揺れを抑える工夫。\n"
             "- 伝達関数 $G(s)=\\dfrac{1}{s^2+2\\zeta\\omega_0s+\\omega_0^2}$ の極が左半平面にあれば揺れは収まる(安定)。")

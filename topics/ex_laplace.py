@@ -1,9 +1,9 @@
 """数学IV ラプラス変換:演習の問題生成
 
-第1章 定義と性質:公式、第1・第2移動法則、t f(t)、逆変換(部分分数・平方完成)
-第2章 応用      :微分方程式、合成積、伝達関数とインパルス応答
+第1章 定義と性質:公式, 第1・第2移動法則, t f(t), 逆変換(部分分数・平方完成)
+第2章 応用      :微分方程式, 合成積, 伝達関数とインパルス応答
 
-各選択肢の value には「t の関数」または「s の関数」(numpy で計算できる)を入れておき、
+各選択肢の value には「t の関数」または「s の関数」(numpy で計算できる)を入れておき, 
 自動テストで数値積分・数値解と照合する。
 """
 import math
@@ -101,7 +101,7 @@ def _top_split(inner):
 
 def paren(d, inner):
     """inv(d)(inner)。d = ±1 ならかっこを外す。
-    d < 0 で inner が X-Y の形なら、-(X-Y)/|d| ではなく (Y-X)/|d| と書く"""
+    d < 0 で inner が X-Y の形なら, -(X-Y)/|d| ではなく (Y-X)/|d| と書く"""
     pos = _top_split(inner)
     if d < 0 and len(pos) == 1 and inner[pos[0]] == "-" and not inner.startswith("-"):
         d, inner = -d, inner[pos[0] + 1:] + "-" + inner[:pos[0]]
@@ -189,7 +189,7 @@ def g_table(rng):
         hints=[r"ラプラス変換は線形:$\mathcal L[af+bg]=a\mathcal L[f]+b\mathcal L[g]$。項ごとに公式を使う。",
                r"$\mathcal L[1]=\frac1s,\ \mathcal L[t^n]=\frac{n!}{s^{n+1}},\ \mathcal L[e^{at}]=\frac{1}{s-a},\ "
                r"\mathcal L[\sin\omega t]=\frac{\omega}{s^2+\omega^2},\ \mathcal L[\cos\omega t]=\frac{s}{s^2+\omega^2}$"],
-        solution=[r"線形性より、項ごとに公式を使う。", rf"$$F(s)={frac_sum(terms_s)}$$"],
+        solution=[r"線形性より, 項ごとに公式を使う。", rf"$$F(s)={frac_sum(terms_s)}$$"],
         meta=dict(f=lambda t: sum(f(t) for f in fns)))
 
 
@@ -250,7 +250,7 @@ def g_shift1(rng):
         rf"$f(t)={ft}$ のラプラス変換を求めよ。",
         choices,
         hints=[r"第1移動法則:$\mathcal L[e^{at}g(t)]=G(s-a)$($G=\mathcal L[g]$)。",
-               r"まず $e^{at}$ を除いた部分を変換し、$s$ を $s-a$ に置きかえる。"],
+               r"まず $e^{at}$ を除いた部分を変換し, $s$ を $s-a$ に置きかえる。"],
         solution=[rf"$${base}$$", rf"第1移動法則より $s$ を ${sh(a)}$ に置きかえて", rf"$$\mathcal L[f(t)]={ok}$$"],
         meta=dict(f=f, sig=a))
 
@@ -278,12 +278,13 @@ def g_shift2(rng):
         g, G, gt = (lambda u, a=a: np.exp(a * u)), (lambda s, a=a: 1 / (s - a)), expt(a)
         Gt = rf"\frac{{1}}{{{sh(a)}}}"
         ft = rf"e^{{{tex_fr(a)}(t-{tau})}}\,U(t-{tau})".replace("e^{1(", "e^{(").replace("e^{-1(", "e^{-(")
-    ok = rf"e^{{-{tau}s}}{Gt}"
+    ts = "" if tau == 1 else f"{tau}"     # e^{-s}(e^{-1s} とは書かない)
+    ok = rf"e^{{-{ts}s}}{Gt}"
     choices = [Choice(ok, True, value=lambda s: np.exp(-tau * s) * G(s)),
-               Choice(rf"e^{{{tau}s}}{Gt}", why="$t$ 軸方向に $\\tau$ 遅らせると $e^{-\\tau s}$ がかかる。指数の符号を確かめよう。",
+               Choice(rf"e^{{{ts}s}}{Gt}", why="$t$ 軸方向に $\\tau$ 遅らせると $e^{-\\tau s}$ がかかる。指数の符号を確かめよう。",
                       value=lambda s: np.exp(tau * s) * G(s)),
                Choice(Gt, why="$U(t-\\tau)$ によって $\\tau$ だけ遅れた効果 $e^{-\\tau s}$ を入れ忘れていないか。", value=G),
-               Choice(rf"e^{{-{tau}s}}" + (r"\frac{1}{s^2}" if kind != "t" else r"\frac{1}{s}"),
+               Choice(rf"e^{{-{ts}s}}" + (r"\frac{1}{s^2}" if kind != "t" else r"\frac{1}{s}"),
                       why="遅らせる前の関数 $g(t)$ の変換 $G(s)$ を確かめよう。",
                       value=(lambda s: np.exp(-tau * s) / s ** 2) if kind != "t" else (lambda s: np.exp(-tau * s) / s))]
     return Problem(
@@ -292,7 +293,7 @@ def g_shift2(rng):
         choices,
         hints=[r"第2移動法則:$\mathcal L[g(t-\tau)U(t-\tau)]=e^{-\tau s}G(s)$。",
                r"$f(t)$ は $g(t)$ を $t$ 軸方向に $\tau$ だけ遅らせたもの。まず $g$ を見つける。"],
-        solution=[rf"$f(t)=g(t-{tau})U(t-{tau})$, $g(t)={gt}$ で $G(s)={Gt}$", rf"$$\mathcal L[f(t)]=e^{{-{tau}s}}G(s)={ok}$$"],
+        solution=[rf"$f(t)=g(t-{tau})U(t-{tau})$, $g(t)={gt}$ で $G(s)={Gt}$", rf"$$\mathcal L[f(t)]=e^{{-{ts}s}}G(s)={ok}$$"],
         meta=dict(f=lambda t: np.where(t >= tau, g(np.maximum(t - tau, 0)), 0.0), sig=2))
 
 
@@ -333,7 +334,7 @@ def g_tfun(rng):
         rf"$f(t)={ft}$ のラプラス変換を求めよ。",
         choices,
         hints=[r"$\mathcal L[t\,g(t)]=-\dfrac{d}{ds}G(s)$($G=\mathcal L[g]$)。",
-               r"$t$ を除いた部分 $g(t)$ を変換してから、$s$ で微分して $-1$ 倍する。"],
+               r"$t$ を除いた部分 $g(t)$ を変換してから, $s$ で微分して $-1$ 倍する。"],
         solution=[rf"$G(s)={Ft}$", rf"$G'(s)={dF}$", rf"$$\mathcal L[f(t)]=-G'(s)={ok}$$"],
         meta=dict(f=f, sig=3))
 
@@ -423,7 +424,7 @@ def g_inv_sq(rng):
         rf"$F(s)=\dfrac{{{num}}}{{{den}}}$ の逆ラプラス変換を求めよ。",
         choices,
         hints=[r"分母を平方完成して $(s-a)^2+\omega^2$ の形にする。",
-               r"分子を $k(s-a)+m\omega$ の形に直し、$\mathcal L^{-1}\left[\frac{s-a}{(s-a)^2+\omega^2}\right]=e^{at}\cos\omega t$, "
+               r"分子を $k(s-a)+m\omega$ の形に直し, $\mathcal L^{-1}\left[\frac{s-a}{(s-a)^2+\omega^2}\right]=e^{at}\cos\omega t$, "
                r"$\mathcal L^{-1}\left[\frac{\omega}{(s-a)^2+\omega^2}\right]=e^{at}\sin\omega t$ を使う。"],
         solution=[rf"$${den}=({sh(a)})^2+{w * w}$$",
                   rf"$${num}={signed_sum([(k, '(' + sh(a) + ')'), (m * w, '')])}$$",
@@ -447,8 +448,8 @@ def ode_parts(rng):
 
 
 def ode_solution(r1, r2, A, B, y0, v0, p, q, char, numY):
-    return [rf"両辺をラプラス変換すると $s^2Y-sy(0)-y'(0)" + (rf"{'+' if p > 0 else '-'}{abs(p)}(sY-y(0))" if p else "")
-            + (rf"{'+' if q > 0 else '-'}{abs(q)}Y" if q else "") + "=0$",
+    return [rf"両辺をラプラス変換すると $s^2Y-sy(0)-y'(0)" + (rf"{'+' if p > 0 else '-'}{abs(p) if abs(p) != 1 else ''}(sY-y(0))" if p else "")
+            + (rf"{'+' if q > 0 else '-'}{abs(q) if abs(q) != 1 else ''}Y" if q else "") + "=0$",
             rf"$$({char})\,Y(s)={numY}\quad\Longrightarrow\quad Y(s)=\frac{{{numY}}}{{({sh(r1)})({sh(r2)})}}$$",
             rf"$$Y(s)={frac_sum([(A, '', sh(r1)), (B, '', sh(r2))])}$$",
             rf"$$y(t)={signed_sum([(A, expt(r1)), (B, expt(r2))])}$$"]
@@ -472,7 +473,7 @@ def g_ode(rng):
         "ラプラス変換による微分方程式の解法", "標準",
         rf"微分方程式 ${eq},\ y(0)={y0},\ y'(0)={v0}$ を, ラプラス変換を用いて解け。",
         choices,
-        hints=[r"$\mathcal L[y']=sY-y(0),\ \mathcal L[y'']=s^2Y-sy(0)-y'(0)$ で、微分方程式を $Y(s)$ の方程式にする。",
+        hints=[r"$\mathcal L[y']=sY-y(0),\ \mathcal L[y'']=s^2Y-sy(0)-y'(0)$ で, 微分方程式を $Y(s)$ の方程式にする。",
                r"$Y(s)$ を部分分数に分けて逆変換する。最後に $y(0),\ y'(0)$ で検算しよう。"],
         solution=ode_solution(r1, r2, A, B, y0, v0, p, q, char, numY),
         meta=dict(pq=(p, q), y0=y0, v0=v0))
@@ -546,7 +547,7 @@ def g_conv(rng):
         "合成積", "基本",
         rf"$f(t)={ft},\ g(t)={gt}$ の合成積 $(f*g)(t)=\displaystyle\int_0^tf(\tau)g(t-\tau)\,d\tau$ を求めよ。",
         choices,
-        hints=[r"定義どおり積分してもよいし、$\mathcal L[f*g]=F(s)G(s)$ を使って逆変換してもよい。"],
+        hints=[r"定義どおり積分してもよいし, $\mathcal L[f*g]=F(s)G(s)$ を使って逆変換してもよい。"],
         solution=[rf"$$\mathcal L[f*g]=F(s)G(s)={FG}$$", rf"逆変換して $(f*g)(t)={ok}$"],
         meta=dict(kind=kind, f=FUN[kind](a, b)[0], g=FUN[kind](a, b)[1]))
 
@@ -583,7 +584,7 @@ def g_transfer(rng):
         rf"システム ${eq}$(初期値はすべて $0$)の伝達関数を $G(s)$ とするとき, インパルス応答 $g(t)=\mathcal L^{{-1}}[G(s)]$ を求めよ。",
         choices,
         hints=[r"初期値 $0$ でラプラス変換すると $({s^2+ps+q})Y=R$ なので $G(s)=\dfrac{Y}{R}=\dfrac{1}{s^2+ps+q}$。",
-               r"$r(t)=\delta(t)$ なら $R(s)=1$ なので、出力は $\mathcal L^{-1}[G(s)]$(インパルス応答)。"],
+               r"$r(t)=\delta(t)$ なら $R(s)=1$ なので, 出力は $\mathcal L^{-1}[G(s)]$(インパルス応答)。"],
         solution=[rf"$$G(s)=\frac{{1}}{{{char}}}=\frac{{1}}{{({sh(r1)})({sh(r2)})}}={paren(d, pf12)}$$",
                   rf"$$g(t)={ok}$$"],
         meta=dict(pq=(p, q)))

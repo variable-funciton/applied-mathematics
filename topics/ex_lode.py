@@ -58,7 +58,7 @@ def g_first(rng):
               r"$y_p=Ae^{kt}$ を代入すると $(k+a)A=c$。" if kind == "exp" else r"$y_p=A$ を代入すると $aA=c$。")]
     return Problem("1階線形微分方程式", "基本",
                    rf"微分方程式 ${eq1(a)}={ftex}$, $y(0)={y0}$ を解け。",
-                   distinct(ok, cands), hints=[r"一般解は $y=Ce^{-at}+y_p$($y_p$ は特殊解)。",
+                   distinct(ok, cands), hints=[r"$y^{\prime}+ay=f(t)$ の一般解は $y=Ce^{-at}+y_p$($y_p$ は特殊解)。",
                                                r"右辺が定数なら $y_p=A$, $ce^{kt}$ なら $y_p=Ae^{kt}$ とおいて代入する。"],
                    solution=[rf"斉次方程式の解は $C{ex(-a)}$。特殊解は $y_p={ssum([(K, yp)])}$。",
                              rf"$y(0)=C{'+' if K > 0 else ''}{K}={y0}$ より $C={y0 - K}$。$y={ok}$。"],
@@ -108,8 +108,34 @@ def g_char(rng):
                    rf"微分方程式 ${eq2(a, b)}=0$ の一般解を求めよ($C_1,C_2$ は任意定数)。",
                    distinct(ok, cands), hints=[r"$y=e^{\lambda t}$ を代入して特性方程式 $\lambda^2+a\lambda+b=0$ を作る。",
                                                "異なる実数解・重解・虚数解で一般解の形が変わる。"],
-                   solution=[rf"特性方程式 ${ssum([(1, r'\lambda^2'), (a, r'\lambda'), (b, '')])}=0$ を解く。", rf"一般解は $y={ok}$。"],
+                   solution=[rf"特性方程式 ${ssum([(1, r'\lambda^2'), (a, r'\lambda'), (b, '')])}=0$ を解くと " + root_text(kind, r) + "。",
+                             rf"一般解は $y={ok}$。"],
                    meta=dict(kind=kind, a=a, b=b, r=r))
+
+
+def trig_eqs(a, b, kind, c, w):
+    """y_p = A cos ωt + B sin ωt を代入したときの連立方程式"""
+    from topics.laplace_ode import ssum as _ss
+    re, im = b - w * w, a * w
+    rc = c if kind == "cos" else 0
+    rs = c if kind == "sin" else 0
+    e1 = _ss([(re, "A"), (im, "B")]) or "0"
+    e2 = _ss([(-im, "A"), (re, "B")]) or "0"
+    ww = "" if w == 1 else w
+    return (rf"$y_p^{{\prime\prime}}=-{w * w if w != 1 else ''}y_p$ なので, 代入して $\cos {ww}t$, $\sin {ww}t$ の係数を比べると "
+            rf"${e1}={rc}$, ${e2}={rs}$。")
+
+
+def root_text(kind, r):
+    """特性根の書き方"""
+    if kind == "real":
+        r1, r2 = sorted(r)
+        return rf"$\lambda={r1},\ {r2}$(異なる2つの実数解)"
+    if kind == "double":
+        return rf"$\lambda={r[0]}$(重解)"
+    p, q = r
+    pt = "" if p == 0 else f"{p}"
+    return rf"$\lambda={pt}\pm {'' if q == 1 else q}i$(虚数解)"
 
 
 # ------------------------------------------------------------
@@ -141,7 +167,13 @@ def g_wron(rng):
     return Problem("ロンスキアン", "基本",
                    rf"微分方程式 ${eq2(a, b)}=0$ の基本解 $y_1={y1 or '1'}$, $y_2={y2}$ のロンスキアン $W=y_1y_2^{{\prime}}-y_1^{{\prime}}y_2$ を求めよ。",
                    distinct(ok, cands), hints=[r"$W=\begin{vmatrix}y_1&y_2\\y_1^{\prime}&y_2^{\prime}\end{vmatrix}=y_1y_2^{\prime}-y_1^{\prime}y_2$。"],
-                   solution=[rf"$W={ok}$($\neq0$ なので $y_1,y_2$ は基本解になっている)。"], meta=dict(kind=kind, a=a, b=b, r=r))
+                   solution=[{"real": r"$y_1^{\prime}=r_1e^{r_1t}$, $y_2^{\prime}=r_2e^{r_2t}$ より $W=(r_2-r_1)e^{(r_1+r_2)t}$"
+                                      rf"($r_1={min(r)},\ r_2={max(r)}$)。" if kind == "real" else "",
+                              "double": r"$y_2=te^{\lambda t}$ なので $y_2^{\prime}=(1+\lambda t)e^{\lambda t}$。"
+                                        r"$W=e^{\lambda t}(1+\lambda t)e^{\lambda t}-\lambda e^{\lambda t}\cdot te^{\lambda t}=e^{2\lambda t}$。",
+                              "complex": r"$y_1=e^{pt}\cos qt$, $y_2=e^{pt}\sin qt$ を微分して代入すると, "
+                                         r"$\cos^2qt+\sin^2qt=1$ より $W=qe^{2pt}$。"}.get(kind, ""),
+                             rf"$W={ok}$($\neq0$ なので $y_1,y_2$ は基本解になっている)。"], meta=dict(kind=kind, a=a, b=b, r=r))
 
 
 # ------------------------------------------------------------
@@ -183,8 +215,9 @@ def g_undet(rng):
                    rf"微分方程式 ${eq2(a, b)}={ftex}$ の特殊解 $y_p$ を1つ求めよ。",
                    distinct(ok, cands), hints=[r"右辺が $ce^{kt}$ なら $y_p=Ae^{kt}$($k$ が特性根なら $Ate^{kt}$)。",
                                                r"右辺が $c\cos\omega t$ や $c\sin\omega t$ なら $y_p=A\cos\omega t+B\sin\omega t$ とおいて係数を比べる。"],
-                   solution=[particular(a, b, "exp" if kind.startswith("exp") else kind, c, k if kind.startswith("exp") else 1, 1 if kind.startswith("exp") else w)[3],
-                             rf"$y_p={ok}$。"],
+                   solution=[particular(a, b, "exp" if kind.startswith("exp") else kind, c, k if kind.startswith("exp") else 1, 1 if kind.startswith("exp") else w)[3]]
+                            + ([] if kind.startswith("exp") else [trig_eqs(a, b, kind, c, w)])
+                            + [rf"$y_p={ok}$。"],
                    meta=dict(kind=kind, a=a, b=b, c=c, k=k if kind.startswith("exp") else None, w=w if not kind.startswith("exp") else None))
 
 
@@ -250,7 +283,8 @@ def guided_varp(rng):
                      Part(r"定数変化法の公式 $y_p=-y_1\displaystyle\int\frac{y_2f}{W}dt+y_2\int\frac{y_1f}{W}dt$ を用いて, 特殊解 $y_p$ を求めよ(積分定数は $0$ とする).",
                           rf"y_p={ex(k)}",
                           [rf"$\dfrac{{y_2f}}{{W}}={ssum([(F(c, W), ex(k - r1))])}$, $\dfrac{{y_1f}}{{W}}={ssum([(F(c, W), ex(k - r2))])}$。",
-                           rf"$y_p=-{ex(r1)}\cdot {ssum([(F(c, W * (k - r1)), ex(k - r1))])}+{ex(r2)}\cdot\left({ssum([(F(c, W * (k - r2)), ex(k - r2))])}\right)"
+                           rf"$\displaystyle\int\frac{{y_2f}}{{W}}dt={ssum([(F(c, W * (k - r1)), ex(k - r1))])}$, $\displaystyle\int\frac{{y_1f}}{{W}}dt={ssum([(F(c, W * (k - r2)), ex(k - r2))])}$ より",
+                           rf"$y_p=-{ex(r1)}\cdot\left({ssum([(F(c, W * (k - r1)), ex(k - r1))])}\right)+{ex(r2)}\cdot\left({ssum([(F(c, W * (k - r2)), ex(k - r2))])}\right)"
                            rf"={ssum([(F(c, W) * (F(1, k - r2) - F(1, k - r1)), ex(k))])}$。"])],
                     meta=dict(a=a, b=b, k=k, c=c, r=(r1, r2)))
 

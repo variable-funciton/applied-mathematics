@@ -5,6 +5,38 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, fmt_c, layout, show, trapz
 
+def _k(w):
+    """係数(1 は書かない)"""
+    return "" if w == 1 else f"{w:g}"
+
+
+def _shift(a, var="s"):
+    """s − a を符号を整えて書く(s−2, s+1, s)"""
+    return var if a == 0 else (f"{var}-{a:g}" if a > 0 else f"{var}+{-a:g}")
+
+
+def _exp(a):
+    """e^{at}(a = 0 なら 1, a = ±1 なら e^{t}, e^{-t})"""
+    if a == 0:
+        return "1"
+    return rf"e^{{{'' if a == 1 else '-' if a == -1 else f'{a:g}'}t}}"
+
+
+def _poly(coefs, var="s"):
+    """係数のリスト(高次から)を多項式の TeX に(0 の項を省き, 1 の係数を書かない)"""
+    out = ""
+    n = len(coefs) - 1
+    for i, c in enumerate(coefs):
+        if abs(c) < 1e-12:
+            continue
+        k = n - i
+        mag = abs(c)
+        cs = "" if (abs(mag - 1) < 1e-12 and k > 0) else f"{mag:.3g}"
+        term = cs + (var if k == 1 else f"{var}^{k}" if k > 1 else "")
+        out += ("-" if c < 0 else ("+" if out else "")) + term
+    return out or "0"
+
+
 FUNCS = {
     "1(単位ステップ)": dict(f=lambda t, a, w: np.ones_like(t), F=lambda s, a, w: 1 / s,
                          s0=lambda a, w: 0.0, tex=lambda a, w: r"1", Ftex=lambda a, w: r"\frac{1}{s}"),
@@ -13,18 +45,18 @@ FUNCS = {
     "t²": dict(f=lambda t, a, w: t ** 2, F=lambda s, a, w: 2 / s ** 3, s0=lambda a, w: 0.0,
                tex=lambda a, w: r"t^2", Ftex=lambda a, w: r"\frac{2}{s^3}"),
     "e^{at}": dict(f=lambda t, a, w: np.exp(a * t), F=lambda s, a, w: 1 / (s - a),
-                   s0=lambda a, w: a, tex=lambda a, w: rf"e^{{{a:g}t}}",
-                   Ftex=lambda a, w: rf"\frac{{1}}{{s-({a:g})}}"),
+                   s0=lambda a, w: a, tex=lambda a, w: _exp(a),
+                   Ftex=lambda a, w: rf"\frac{{1}}{{{_shift(a)}}}"),
     "sin ωt": dict(f=lambda t, a, w: np.sin(w * t), F=lambda s, a, w: w / (s ** 2 + w ** 2),
-                   s0=lambda a, w: 0.0, tex=lambda a, w: rf"\sin {w:g}t",
+                   s0=lambda a, w: 0.0, tex=lambda a, w: rf"\sin {_k(w)}t",
                    Ftex=lambda a, w: rf"\frac{{{w:g}}}{{s^2+{w * w:g}}}"),
     "cos ωt": dict(f=lambda t, a, w: np.cos(w * t), F=lambda s, a, w: s / (s ** 2 + w ** 2),
-                   s0=lambda a, w: 0.0, tex=lambda a, w: rf"\cos {w:g}t",
+                   s0=lambda a, w: 0.0, tex=lambda a, w: rf"\cos {_k(w)}t",
                    Ftex=lambda a, w: rf"\frac{{s}}{{s^2+{w * w:g}}}"),
     "e^{at} sin ωt": dict(f=lambda t, a, w: np.exp(a * t) * np.sin(w * t),
                           F=lambda s, a, w: w / ((s - a) ** 2 + w ** 2), s0=lambda a, w: a,
-                          tex=lambda a, w: rf"e^{{{a:g}t}}\sin {w:g}t",
-                          Ftex=lambda a, w: rf"\frac{{{w:g}}}{{(s-({a:g}))^2+{w * w:g}}}"),
+                          tex=lambda a, w: (_exp(a) if a else "") + rf"\sin {_k(w)}t",
+                          Ftex=lambda a, w: rf"\frac{{{w:g}}}{{({_shift(a)})^2+{w * w:g}}}"),
 }
 
 
@@ -32,8 +64,11 @@ FUNCS = {
 
 # ---------- 定義 ----------
 def tab_definition():
-    st.info("ラプラス変換は広義積分。$f(t)e^{-st}$ のグラフと t 軸で囲まれた(符号付き)面積が $F(s)$。")
+    st.info("ラプラス変換は広義積分。$f(t)e^{-st}$ のグラフと $t$ 軸で囲まれた(符号付き)面積が $F(s)$。")
     st.latex(r"F(s)=\mathcal L[f(t)]=\int_0^{\infty}f(t)\,e^{-st}\,dt=\lim_{T\to\infty}\int_0^{T}f(t)\,e^{-st}\,dt")
+    st.caption("$t\\ge0$ の値だけを使う($t<0$ での $f$ の値は関係しない)。"
+               "$f$ が区分的に連続で, ある定数 $M,\\ \\alpha$ について $|f(t)|\\le Me^{\\alpha t}$($t\\ge0$)をみたす(**指数位数**)なら, "
+               "$s>\\alpha$ で積分は収束する。$e^{t^2}$ のように指数位数でない関数は, どの $s$ でもラプラス変換をもたない。")
     name = st.selectbox("関数 f(t)", list(FUNCS), index=4, key="ld_f")
     D = FUNCS[name]
     c1, c2, c3 = st.columns(3)
@@ -58,13 +93,13 @@ def tab_definition():
     m1, m2 = st.columns(2)
     if conv:
         exact = float(D["F"](s, a, w))
-        m1.metric("数値積分 ∫₀^∞ f e^{−st} dt", f"{cum[-1]:.6f}")
+        m1.metric(r"数値積分 $\int_0^\infty f(t)e^{-st}\,dt$", f"{cum[-1]:.6f}")
         m2.metric("公式 F(s)", f"{exact:.6f}")
     else:
-        m1.metric(f"∫₀^{Tv:g} f e^{{−st}} dt", f"{cum[view][-1]:.4g}")
+        m1.metric(f"$\\int_0^{{{Tv:g}}} f(t)e^{{-st}}\\,dt$", f"{cum[view][-1]:.4g}")
         m2.metric("公式 F(s)", "収束しない")
-        st.error(f"s = {s:g} ≤ {s0:g} なので、e^(−st) の減衰が f(t) の増加に負けて積分が収束しません。"
-                 "右の「積分値 I(T)」のグラフが一定値に近づかないことを確認しよう。")
+        st.error(f"$s={s:g}\\le {s0:g}$ なので, $e^{{-st}}$ の減衰が $f(t)$ の増加に負けて積分が収束しません。"
+                 "右の「積分値 $I(T)$」のグラフが一定値に近づかないことを確認しよう。")
 
     cA, cB = st.columns(2)
     with cA:
@@ -179,16 +214,17 @@ def tab_inverse():
 | $\sin\omega t$ | $\dfrac{\omega}{s^2+\omega^2}$ | | $\cos\omega t$ | $\dfrac{s}{s^2+\omega^2}$ |
 | $e^{at}\sin\omega t$ | $\dfrac{\omega}{(s-a)^2+\omega^2}$ | | $e^{at}\cos\omega t$ | $\dfrac{s-a}{(s-a)^2+\omega^2}$ |
 | $f'(t)$ | $sF(s)-f(0)$ | | $f''(t)$ | $s^2F(s)-sf(0)-f'(0)$ |
-| $e^{at}f(t)$ | $F(s-a)$(第1移動定理) | | $f(t-\tau)U(t-\tau)$ | $e^{-\tau s}F(s)$(第2移動定理) |
+| $e^{at}f(t)$ | $F(s-a)$(第1移動法則) | | $f(t-\tau)U(t-\tau)$ | $e^{-\tau s}F(s)$(第2移動法則) |
 | $\displaystyle\int_0^t f(u)\,du$ | $\dfrac{F(s)}{s}$ | | $(f*g)(t)$ | $F(s)G(s)$ |
 """
     )
     st.divider()
     st.subheader("逆変換:部分分数分解(ヘヴィサイドの展開定理)")
-    st.write("分母 $D(s)$ の根 $p_k$ がすべて異なるとき、")
+    st.write("$F(s)=\\dfrac{N(s)}{D(s)}$ で, 分子の次数が分母の次数より小さく, 分母 $D(s)$ の根 $p_k$ がすべて異なるとき, ")
     st.latex(r"F(s)=\frac{N(s)}{D(s)}=\sum_k\frac{c_k}{s-p_k},\quad c_k=\frac{N(p_k)}{D'(p_k)}"
              r"\quad\Longrightarrow\quad f(t)=\sum_k c_k\,e^{p_k t}")
-    st.caption("$c_k$ は $F(s)$ の $s=p_k$ における**留数**です(④複素関数とつながる)。")
+    st.caption("$c_k$ は $F(s)$ の $s=p_k$ における**留数**です(④複素関数とつながる)。"
+               "なお, 連続な関数どうしなら, ラプラス変換が同じであればもとの関数も同じ(逆変換は1つに決まる。レルヒの定理)。")
     st.caption("隠蔽法・重解・$s^2+\\omega^2$ を含む場合の求め方は, 次の「4+. 部分分数分解(ヘヴィサイドの方法)」で詳しく扱う。")
 
     examples = {
@@ -201,8 +237,8 @@ def tab_inverse():
     ex = st.selectbox("例", list(examples), key="li_ex")
     c1, c2 = st.columns(2)
     dn, dd = examples[ex] or ("1, 2", "1, 4, 13, 0")
-    Ntxt = c1.text_input("分子 N(s) の係数(次数の高い順、カンマ区切り)", dn, key=f"li_N_{ex}")
-    Dtxt = c2.text_input("分母 D(s) の係数(次数の高い順、カンマ区切り)", dd, key=f"li_D_{ex}")
+    Ntxt = c1.text_input("分子 N(s) の係数(次数の高い順, カンマ区切り)", dn, key=f"li_N_{ex}")
+    Dtxt = c2.text_input("分母 D(s) の係数(次数の高い順, カンマ区切り)", dd, key=f"li_D_{ex}")
     try:
         N, D = _parse(Ntxt), _parse(Dtxt)
         assert len(D) >= 2 and len(N) >= 1
@@ -266,8 +302,8 @@ def tab_inverse():
     t2 = np.linspace(0, T, 200001)
     f2 = np.real(sum(ci * np.exp(pi * t2) for pi, ci in zip(p, c)))
     num = trapz(f2 * np.exp(-s_chk * t2), t2)
-    st.write(f"検算:s = {s_chk:.2f} で、求めた f(t) を数値積分でラプラス変換すると **{num:.6f}**、"
-             f"もとの F(s) は **{np.polyval(N, s_chk) / np.polyval(D, s_chk):.6f}**。")
+    st.write(f"検算:$s={s_chk:.2f}$ で, 求めた $f(t)$ を数値積分でラプラス変換すると $\\mathbf{{{num:.6f}}}$, "
+             f"もとの $F(s)$ は $\\mathbf{{{np.polyval(N, s_chk) / np.polyval(D, s_chk):.6f}}}$。")
 
     with st.expander("練習問題"):
         st.markdown("**問3** $\\mathcal L^{-1}\\left[\\dfrac{s+3}{s^2+3s+2}\\right]$ を求めよ。")
@@ -277,7 +313,7 @@ def tab_inverse():
             st.latex(r"\frac{s+3}{(s+1)(s+2)}=\frac{2}{s+1}-\frac{1}{s+2}\ \Longrightarrow\ "
                      r"f(t)=2e^{-t}-e^{-2t}")
             st.markdown("**答4**")
-            st.latex(r"\frac{s+1}{(s+1)^2+2^2}\ \Longrightarrow\ f(t)=e^{-t}\cos 2t\quad(\text{第1移動定理})")
+            st.latex(r"\frac{s+1}{(s+1)^2+2^2}\ \Longrightarrow\ f(t)=e^{-t}\cos 2t\quad(\text{第1移動法則})")
 
 
 # ---------- 微分方程式 ----------
@@ -295,7 +331,7 @@ def rk4(fun, y0, t):
 
 
 def tab_ode():
-    st.info("ばね・ダンパ系や RLC 回路の方程式。ラプラス変換すると**微分が s のかけ算に**変わり、"
+    st.info("ばね・ダンパ系や RLC 回路の方程式。ラプラス変換すると**微分が $s$ のかけ算に**変わり, "
             "代数方程式として解ける。解の振る舞いは**極(分母の根)の位置**で決まる。")
     st.latex(r"y''+2\zeta\omega_0\,y'+\omega_0^2\,y=r(t),\qquad y(0)=y_0,\ y'(0)=v_0")
 
@@ -321,8 +357,11 @@ def tab_ode():
 
     b, c = 2 * zeta * w0, w0 ** 2
     st.markdown("**ラプラス変換すると**($Y(s)=\\mathcal L[y]$)")
-    st.latex(rf"(s^2+{b:.3g}s+{c:.3g})\,Y(s)={Rs}+(s+{b:.3g})\cdot({y0:g})+({v0:g})")
-    st.latex(rf"Y(s)=\frac{{{Rs}+{y0:g}s+{b * y0 + v0:.3g}}}{{s^2+{b:.3g}s+{c:.3g}}}")
+    den = _poly([1, b, c])
+    st.latex(rf"({den})\,Y(s)={Rs}+({_poly([1, b])})\cdot({y0:g})+({v0:g})")
+    num = _poly([y0, b * y0 + v0])
+    numall = num if Rs == "0" else (Rs if num == "0" else Rs + ("" if num.startswith("-") else "+") + num)
+    st.latex(rf"Y(s)=\frac{{{numall}}}{{{den}}}")
 
     disc = zeta ** 2 - 1
     poles = np.roots([1, b, c]).astype(complex)
@@ -335,7 +374,7 @@ def tab_ode():
         kind, form = "減衰振動", rf"e^{{-{zeta * w0:.3g}t}}(A\cos {wd:.3g}t+B\sin {wd:.3g}t)"
     else:
         kind, form = "過減衰", rf"Ae^{{{poles[0].real:.3g}t}}+Be^{{{poles[1].real:.3g}t}}"
-    st.write(f"特性方程式 $s^2+{b:.3g}s+{c:.3g}=0$ の根:**{fmt_c(poles[0], 3)}**, **{fmt_c(poles[1], 3)}** "
+    st.write(f"特性方程式 $s^2+{b:.3g}s+{c:.3g}=0$ の根:$s={fmt_c(poles[0], 3)},\\ {fmt_c(poles[1], 3)}$ "
              f"→ **{kind}**")
     st.latex(r"y_{\text{自由振動}}(t)=" + form)
 
@@ -371,8 +410,8 @@ def tab_ode():
         layout(fig, title="s 平面", xlab="Re s", ylab="Im s", height=400, equal=True,
                xrange=(-lim, lim), yrange=(-lim, lim))
         show(fig)
-        st.caption("極が左半平面(Re s < 0)にあれば減衰、虚軸上なら持続振動。"
-                   "虚部が振動の角振動数、実部が減衰の速さ。")
+        st.caption("極がすべて左半平面($\\mathrm{Re}\\,s<0$)にあれば減衰, 虚軸上の単純な極なら持続振動, "
+                   "右半平面に1つでもあれば発散する。虚部が振動の角振動数, 実部が減衰(増大)の速さ。")
 
     if "正弦" in inp:
         st.subheader("共振:外力の角振動数 ω と振幅")
@@ -389,19 +428,19 @@ def tab_ode():
         layout(fig, xlab="ω", ylab="振幅", height=320, yrange=(0, min(max(amp.max(), 1) * 1.1, 50)))
         show(fig)
         if zeta == 0 and abs(w - w0) < 1e-9:
-            st.error("ζ = 0 かつ ω = ω₀:外力の極が系の極と重なり、Y(s) に重根が生じます。"
-                     "解に $t\\sin\\omega_0 t$ の項が現れ、振幅が時間に比例して増え続けます(共振)。")
+            st.error("$\\zeta=0$ かつ $\\omega=\\omega_0$:外力の極が系の極と重なり, $Y(s)$ に重根が生じます。"
+                     "解に $t\\sin\\omega_0 t$ の項が現れ, 振幅が時間に比例して増え続けます(共振)。")
 
     with st.expander("練習問題"):
         st.markdown("**問5** $y''+3y'+2y=0,\\ y(0)=1,\\ y'(0)=0$ をラプラス変換で解け。")
-        st.markdown("**問6** $y''+4y=\\sin 2t,\\ y(0)=y'(0)=0$ の解に $t\\cos 2t$ が現れる理由を、"
-                    "Y(s) の形から説明せよ。")
+        st.markdown("**問6** $y''+4y=\\sin 2t,\\ y(0)=y'(0)=0$ の解に $t\\cos 2t$ が現れる理由を, "
+                    "$Y(s)$ の形から説明せよ。")
         if st.toggle("解答・解説を表示", key="pr_laplace_388"):
             st.markdown("**答5**")
             st.latex(r"(s^2+3s+2)Y=s+3\ \Rightarrow\ Y=\frac{s+3}{(s+1)(s+2)}=\frac{2}{s+1}-\frac{1}{s+2}")
             st.latex(r"y(t)=2e^{-t}-e^{-2t}")
-            st.write("(ω₀ = √2 ≈ 1.4、ζ = 3/(2√2) ≈ 1.06 なので、上のスライダーを ω₀ = 1.4、ζ = 1.05、"
-                     "y₀ = 1、v₀ = 0 にすると、ほぼ同じ形の過減衰のグラフになる)")
+            st.write("($\\omega_0=\\sqrt2\\approx1.41$, $\\zeta=\\dfrac{3}{2\\sqrt2}\\approx1.06$ なので, 上のスライダーを "
+                     "$\\omega_0=1.4$, $\\zeta=1.05$, $y_0=1$, $v_0=0$ にすると, ほぼ同じ形の過減衰のグラフになる)")
             st.markdown("**答6**")
             st.latex(r"Y(s)=\frac{2}{(s^2+4)^2}\quad(\pm 2i\ \text{が2位の極})")
             st.write("2位の極からは $t e^{\\pm 2it}$ の項が出てくるため。")

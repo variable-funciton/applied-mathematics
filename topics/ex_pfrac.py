@@ -7,6 +7,11 @@ from fractions import Fraction
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render
 from topics.partial_fraction import e_t, fr, frac_term, from_roots, lin, pmul, ptex, pval, ssum
 
+
+def par(r):
+    """(s−r) を因数として書く(r = 0 なら s)"""
+    return lin(r) if r == 0 else f"({lin(r)})"
+
 F = Fraction
 
 
@@ -109,19 +114,19 @@ def g_double(rng):
               r"$\frac{1}{s-\alpha}$ の係数は $\frac{d}{ds}\left[(s-\alpha)^2F(s)\right]_{s=\alpha}$(微分してから代入)。"),
              (ssum([(A, ex(-al)), (B, "t" + ex(-al)), (C, ex(-be))]), "指数の符号に注意。")]
     return Problem("重解を含む部分分数分解", "標準",
-                   rf"$F(s)=\dfrac{{{ptex(N)}}}{{({lin(al)})^2({lin(be)})}}$ の逆ラプラス変換を求めよ。",
+                   rf"$F(s)=\dfrac{{{ptex(N)}}}{{{par(al)}^2{par(be)}}}$ の逆ラプラス変換を求めよ。",
                    distinct(ok, cands), hints=[r"$F(s)=\frac{A}{s-\alpha}+\frac{B}{(s-\alpha)^2}+\frac{C}{s-\beta}$ とおく。",
                                                r"$B=\left[(s-\alpha)^2F\right]_{s=\alpha}$, $A=\left[\frac{d}{ds}\{(s-\alpha)^2F\}\right]_{s=\alpha}$, $C=\left[(s-\beta)F\right]_{s=\beta}$。"],
                    solution=dbl_sol(al, be, A, B, C, N), meta=dict(al=al, be=be, A=A, B=B, C=C))
 
 
 def dbl_pf(al, be, A, B, C):
-    return (frac_term(A, lin(al), True) + frac_term(B, f"({lin(al)})^2", A == 0) + frac_term(C, lin(be), A == 0 and B == 0)) or "0"
+    return (frac_term(A, lin(al), True) + frac_term(B, f"{par(al)}^2", A == 0) + frac_term(C, lin(be), A == 0 and B == 0)) or "0"
 
 
 def dbl_sol(al, be, A, B, C, N):
     return [rf"$B=\left.\dfrac{{{ptex(N)}}}{{{lin(be)}}}\right|_{{s={al}}}={B}$, $A=\left.\dfrac{{d}}{{ds}}\dfrac{{{ptex(N)}}}{{{lin(be)}}}\right|_{{s={al}}}={A}$, "
-            rf"$C=\left.\dfrac{{{ptex(N)}}}{{({lin(al)})^2}}\right|_{{s={be}}}={C}$。",
+            rf"$C=\left.\dfrac{{{ptex(N)}}}{{{par(al)}^2}}\right|_{{s={be}}}={C}$。",
             rf"$F(s)={dbl_pf(al, be, A, B, C)}$ より $f(t)={ssum([(A, ex(al)), (B, 't' + ex(al)), (C, ex(be))])}$。"]
 
 
@@ -143,11 +148,11 @@ def g_complex(rng):
              (ssum([(A, ex(-a)), (B, cos), (C, sin)]) if a else ssum([(-A, ""), (B, cos), (C, sin)]), "指数の符号に注意。" if a else r"隠蔽法:$A=\left[\frac{N(s)}{s^2+\omega^2}\right]_{s=0}$。"),
              (ssum([(A, ex(a)), (-B, cos), (C, sin)]) if B else ssum([(A, ex(a)), (1, cos), (C, sin)]), r"残りの分子 $N(s)-A(s^2+\omega^2)$ を $s-a$ で割って $Bs+C\omega$ を求める。")]
     return Problem("2次式 s² + ω² を含む部分分数分解", "標準",
-                   rf"$F(s)=\dfrac{{{ptex(N)}}}{{({lin(a)})(s^2+{w * w})}}$ の逆ラプラス変換を求めよ。",
+                   rf"$F(s)=\dfrac{{{ptex(N)}}}{{{par(a)}(s^2+{w * w})}}$ の逆ラプラス変換を求めよ。",
                    distinct(ok, cands), hints=[r"$F(s)=\frac{A}{s-a}+\frac{Bs+C\omega}{s^2+\omega^2}$ とおき, $A$ は隠蔽法で求める。",
                                                r"$N(s)-A(s^2+\omega^2)=(s-a)(Bs+C\omega)$ から $B,C$ を求める。"],
                    solution=[rf"$A=\left.\dfrac{{{ptex(N)}}}{{s^2+{w * w}}}\right|_{{s={a}}}={A}$。",
-                             rf"${ptex(N)}-({ptex([A, 0, A * w * w])})=({lin(a)})({ptex([B, C * w])})$ より $B={B}$, $C={C}$。", rf"$f(t)={ok}$。"],
+                             rf"${ptex(N)}-({ptex([A, 0, A * w * w])})={par(a)}({ptex([B, C * w])})$ より $B={B}$, $C={C}$。", rf"$f(t)={ok}$。"],
                    meta=dict(a=a, w=w, A=A, B=B, C=C))
 
 
@@ -169,7 +174,7 @@ def guided_double(rng):
     al, be, A, B, C, N = dbl_parts(rng)
     sol = dbl_sol(al, be, A, B, C, N)
     return ExamItem("重解を含む部分分数分解",
-                    rf"$F(s)=\dfrac{{{ptex(N)}}}{{({lin(al)})^2({lin(be)})}}=\dfrac{{A}}{{{lin(al)}}}+\dfrac{{B}}{{({lin(al)})^2}}+\dfrac{{C}}{{{lin(be)}}}$ について, 次の問いに答えよ.",
+                    rf"$F(s)=\dfrac{{{ptex(N)}}}{{{par(al)}^2{par(be)}}}=\dfrac{{A}}{{{lin(al)}}}+\dfrac{{B}}{{{par(al)}^2}}+\dfrac{{C}}{{{lin(be)}}}$ について, 次の問いに答えよ.",
                     [Part(r"$A$, $B$, $C$ を求めよ.", rf"A={A},\ B={B},\ C={C}", sol[:1]),
                      Part(r"逆ラプラス変換 $f(t)=\mathcal L^{-1}[F(s)]$ を求めよ.", ssum([(A, ex(al)), (B, "t" + ex(al)), (C, ex(be))]),
                           [r"$\mathcal L^{-1}\left[\dfrac{1}{(s-\alpha)^2}\right]=te^{\alpha t}$ より", sol[1]])],
