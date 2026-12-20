@@ -42,7 +42,7 @@ def pair_minus_int(f, dphi, x):
 
 
 def model_functions():
-    st.markdown("**モデル関数**:面積 1 のまま幅を細くしていく関数の列 $\\delta_\\varepsilon$ は, 次の性質をもつ:")
+    st.markdown("**モデル関数**:面積 $1$ のまま幅を細くしていく関数の列 $\\delta_\\varepsilon$ は, 次の性質をもつ:")
     st.latex(r"\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,dt=1,\qquad "
              r"\lim_{\varepsilon\to0}\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,g(t)\,dt=g(0),\qquad "
              r"\mathcal F[\delta_\varepsilon](\omega)\to1")
@@ -56,9 +56,9 @@ def model_functions():
     t = np.linspace(-60, 60, 600001)
     dv = D["d"](t, eps)
     m1, m2, m3 = st.columns(3)
-    m1.metric("面積 ∫δ_ε dt", f"{float(trapz(dv, t)):.5f}")
-    m2.metric("∫δ_ε g dt", f"{float(trapz(dv * g(t), t)):.5f}")
-    m3.metric("g(0)", f"{g0:.5f}")
+    m1.metric(r"面積 $\int\delta_\varepsilon\,dt$", f"{float(trapz(dv, t)):.5f}")
+    m2.metric(r"$\int\delta_\varepsilon g\,dt$", f"{float(trapz(dv * g(t), t)):.5f}")
+    m3.metric("$g(0)$", f"{g0:.5f}")
     cA, cB = st.columns(2)
     with cA:
         tp = np.linspace(-3, 3, 3001)
@@ -74,12 +74,12 @@ def model_functions():
         fig.add_hline(y=1, line=dict(color=GRAY, dash="dash"), annotation_text="F[δ] = 1")
         layout(fig, title="フーリエ変換(ε → 0 ですべての ω で 1 に)", xlab="ω", height=360, yrange=(-0.3, 1.2))
         show(fig)
-    st.caption("ε を小さくすると, δ_ε は高く細くなり, ∫δ_ε g dt は g(0) に近づく。ガウス型は ⑤ 偏微分方程式の熱核, "
-               "ローレンツ型は上半平面のポアソン核と同じ形。どのモデル関数を使っても, 試験関数との積分の極限は同じ g(0) になる。")
+    st.caption("$\\varepsilon$ を小さくすると, $\\delta_\\varepsilon$ は高く細くなり, $\\int\\delta_\\varepsilon g\\,dt$ は $g(0)$ に近づく($g$ は $t=0$ で連続で, 遠くで有界とする)。ガウス型は ⑤ 偏微分方程式の熱核, "
+               "ローレンツ型は上半平面のポアソン核と同じ形。どのモデル関数を使っても, 試験関数との積分の極限は同じ $g(0)$ になる。")
 
 
 def tab_distribution():
-    st.info("デルタ関数 $\\delta(x)$ は「$x=0$ にだけ集中した, 面積 1 のパルス」として, 工学や物理で当たり前のように使われる。"
+    st.info("デルタ関数 $\\delta(x)$ は「$x=0$ にだけ集中した, 面積 $1$ のパルス」として, 工学や物理で当たり前のように使われる。"
             "しかし, そのような「関数」は実は存在しない。この矛盾を解消し, デルタ関数やヘヴィサイド関数の微分を正しく扱えるようにしたのが, "
             "シュワルツ(L. Schwartz)の**超関数(distribution)の理論**である。")
 
@@ -89,7 +89,7 @@ def tab_distribution():
     st.markdown("  で表した。その「微分」は, 一瞬だけ無限に大きい衝撃(インパルス)と考えられ, 便利に使われた。\n"
                 "- **ディラックの量子力学**(1920年代後半):位置が1点に定まった状態などを表すために, 次の性質をもつ $\\delta$ を「関数」として自由に使った:")
     st.latex(r"\delta(x)=0\ (x\neq0),\qquad\int_{-\infty}^{\infty}\delta(x)\,dx=1,\qquad\int_{-\infty}^{\infty}\delta(x)f(x)\,dx=f(0)")
-    st.markdown("- **矛盾**:1点を除いて 0 の関数は, (リーマン積分でもルベーグ積分でも)積分が 0 になる。1点での値をどれだけ大きくしても積分は 1 にならない。"
+    st.markdown("- **矛盾**:1点を除いて $0$ の関数は, (リーマン積分でもルベーグ積分でも)積分が $0$ になる。1点での値をどれだけ大きくしても積分は $1$ にならない。"
                 "つまり, こんな**ふつうの関数は存在しない**。また $H(x)$ は $x=0$ で微分できないので, 「$H'=\\delta$」もふつうの微分の意味では成り立たない。\n\n"
                 "それでも, これらを使った計算は正しい答えを出していた。では「何として」正しいのか, というのが超関数の理論の出発点である。")
 
@@ -98,7 +98,7 @@ def tab_distribution():
     st.markdown("どのモデル関数でも同じ結果になるのは, 結果が**関数の値そのものではなく, 他の関数 $g$ との積分**で決まっているからである。これが次の考え方につながる。")
 
     st.subheader("3. 超関数の考え方:「点の値」から「試験関数に当てた値」へ")
-    st.markdown("なめらかで, ある有界な区間の外では 0 になる関数 $\\varphi$ を**試験関数**という(ここでの図では, 遠くで速く 0 になる関数で代用する)。"
+    st.markdown("なめらかで, ある有界な区間の外では $0$ になる関数 $\\varphi$ を**試験関数**という(ここでの図では, 遠くで速く $0$ になる関数で代用する)。"
                 "関数 $f$ を「各点での値」ではなく, 試験関数に当てたときの値")
     st.latex(r"\langle f,\varphi\rangle=\int_{-\infty}^{\infty}f(x)\varphi(x)\,dx")
     st.markdown("の集まりで捉え直す(発展 7. の内積と同じ形)。試験関数 $\\varphi$ に数 $\\langle T,\\varphi\\rangle$ を線形に対応させる規則 $T$ を**超関数**という。")
@@ -109,7 +109,7 @@ def tab_distribution():
     st.caption("厳密には, 試験関数の列の収束を決めておき, 超関数はその収束について連続であることも要求する(数学科の授業で扱う内容)。")
 
     st.subheader("4. 超関数の微分:ヘヴィサイド関数の微分はデルタ関数")
-    st.markdown("なめらかな $f$ では, 部分積分(試験関数は遠くで 0)により $\\langle f^{\\prime},\\varphi\\rangle=\\int f^{\\prime}\\varphi\\,dx=-\\int f\\varphi^{\\prime}\\,dx$。"
+    st.markdown("なめらかな $f$ では, 部分積分(試験関数は遠くで $0$)により $\\langle f^{\\prime},\\varphi\\rangle=\\int f^{\\prime}\\varphi\\,dx=-\\int f\\varphi^{\\prime}\\,dx$。"
                 "そこで, どんな超関数 $T$ にも")
     st.latex(r"\langle T^{\prime},\varphi\rangle=-\langle T,\varphi^{\prime}\rangle")
     st.markdown("で微分を**定義**する。右辺は $\\varphi^{\\prime}$ しか使わないので, $T$ がどんなに不連続でも, **超関数は何回でも微分できる**。ヘヴィサイド関数では")
@@ -121,9 +121,9 @@ def tab_distribution():
     phi, dphi = PHIS[pn]
     x = np.linspace(-12, 12, 240001)
     lhs = pair_minus_int(lambda s: (s > 0).astype(float), dphi, x)
-    c[0].metric("−∫ H φ′ dx", f"{lhs:.6f}")
-    c[0].metric("φ(0)", f"{float(phi(np.array(0.0))):.6f}")
-    c[0].metric("∫ H_ε′ φ dx(なめらかにした H の微分)", f"{float(trapz(d_heaviside_eps(x, eps) * phi(x), x)):.6f}")
+    c[0].metric(r"$-\int H\varphi^{\prime}\,dx$", f"{lhs:.6f}")
+    c[0].metric(r"$\varphi(0)$", f"{float(phi(np.array(0.0))):.6f}")
+    c[0].metric(r"$\int H_\varepsilon^{\prime}\varphi\,dx$(なめらかにした $H$ の微分)", f"{float(trapz(d_heaviside_eps(x, eps) * phi(x), x)):.6f}")
     with c[1]:
         xp = np.linspace(-3, 3, 1201)
         fig = go.Figure()
@@ -133,7 +133,7 @@ def tab_distribution():
         fig.add_trace(go.Scatter(x=xp, y=phi(xp), mode="lines", line=dict(color=C2, width=1.5, dash="dot"), name="φ(x)"))
         layout(fig, title="段差をなめらかにして微分すると, 面積 1 の細いパルスになる", xlab="x", height=360, yrange=(-0.3, min(1 / (2 * eps) + 0.3, 13)))
         show(fig)
-    st.caption("$H_\\varepsilon^{\\prime}$ は面積 1 のモデル関数(2. と同じ)で, ε → 0 で ∫ H_ε′ φ dx は φ(0) に近づく。"
+    st.caption("$H_\\varepsilon^{\\prime}$ は面積 $1$ のモデル関数(2. と同じ)で, $\\varepsilon\\to0$ で $\\int H_\\varepsilon^{\\prime}\\varphi\\,dx$ は $\\varphi(0)$ に近づく。"
                "超関数の微分は, こうした極限と一致するように作られている。")
 
     st.markdown("**とびのある関数の微分**:$f=g+J\\,H(x-a)$($g$ はなめらか, $x=a$ で高さ $J$ のとび)の超関数としての微分は")
@@ -162,7 +162,8 @@ def tab_distribution():
     st.markdown("**よく使う公式**")
     st.latex(r"|x|^{\prime}=\mathrm{sgn}\,x,\quad |x|^{\prime\prime}=2\delta,\quad (xH)^{\prime\prime}=\delta,\quad f(x)\delta(x-a)=f(a)\delta(x-a),\quad "
              r"\delta(kx)=\frac{1}{|k|}\delta(x),\quad\langle\delta^{\prime},\varphi\rangle=-\varphi^{\prime}(0)")
-    st.caption("$\\delta^{\\prime}$ は「とても近い正と負のパルスの組」(双極子)を表す。$\\delta(kx)$ は $\\int\\delta(kx)\\varphi(x)dx$ で $y=kx$ と置換して確かめられる。")
+    st.caption("$f(x)\\delta(x-a)=f(a)\\delta(x-a)$ の $f$ はなめらかな関数とする(超関数にはなめらかな関数を掛ける)。$k\\ne0$ とする。"
+               "$\\delta^{\\prime}$ は「とても近い正と負のパルスの組」(双極子)を表す。$\\delta(kx)$ は $\\int\\delta(kx)\\varphi(x)dx$ で $y=kx$ と置換して確かめられる。")
 
     st.subheader("5. これまでのページとのつながり")
     st.markdown(r"""
@@ -200,7 +201,7 @@ def tab_distribution():
         st.markdown("**問4** $|x|$ を超関数として2回微分すると $2\\delta$ になることを示せ。")
         if st.toggle("解答・解説を表示", key="pr_dist"):
             st.markdown("**答1** $2^2+1=5$, $e^{-3s}$。")
-            st.markdown("**答2** $\\langle H^{\\prime},\\varphi\\rangle=-\\int_0^\\infty\\varphi^{\\prime}dx=-(0-\\varphi(0))=\\varphi(0)$($\\varphi$ は遠くで 0)。")
+            st.markdown("**答2** $\\langle H^{\\prime},\\varphi\\rangle=-\\int_0^\\infty\\varphi^{\\prime}dx=-(0-\\varphi(0))=\\varphi(0)$($\\varphi$ は遠くで $0$)。")
             st.markdown("**答3** $f=x+3H(x-1)$ より $f^{\\prime}=1+3\\delta(x-1)$。")
             st.markdown("**答4** $|x|^{\\prime}=\\mathrm{sgn}\\,x=2H(x)-1$ なので $|x|^{\\prime\\prime}=2H^{\\prime}=2\\delta$。"
                         "(定義から:$\\langle|x|^{\\prime\\prime},\\varphi\\rangle=\\int|x|\\varphi^{\\prime\\prime}dx$ を $x<0$ と $x>0$ に分けて2回部分積分すると $2\\varphi(0)$。)")
