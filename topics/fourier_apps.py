@@ -113,9 +113,18 @@ MECH_EX = [
 # ============================================================
 # 電気電子:ひずみ波交流, フィルタ, サンプリング
 # ============================================================
+def fundamental(amp, tol=1e-9):
+    """基本波の番号:交流成分のうち番号がいちばん小さい, 0 でない成分(ふつうは 1)"""
+    nz = [k for k in range(1, len(amp)) if amp[k] > tol * max(1.0, float(np.max(amp[1:])))]
+    return nz[0] if nz else None
+
+
 def thd(amp):
-    """全高調波ひずみ率 √(Σ_{n≥2} A_n²) / A_1"""
-    return float(np.sqrt(np.sum(amp[2:] ** 2)) / amp[1]) if amp[1] > 1e-12 else float("nan")
+    """全高調波ひずみ率 √(Σ 高調波²) / 基本波。基本波は fundamental() の成分(全波整流では n = 2)"""
+    k1 = fundamental(amp)
+    if k1 is None:
+        return None
+    return float(np.sqrt(np.sum(amp[k1 + 1:] ** 2)) / amp[k1])
 
 
 def tab_elec():
@@ -156,8 +165,13 @@ def tab_elec():
     m = st.columns(4)
     m[0].metric("入力の実効値", f"{rms_in:.4f}")
     m[1].metric("出力の実効値", f"{math.sqrt(amp_out[0] ** 2 + np.sum(amp_out[1:] ** 2) / 2):.4f}")
-    m[2].metric("入力のひずみ率 THD", f"{100 * thd(amp_in):.1f} %")
-    m[3].metric("出力のひずみ率 THD", f"{100 * thd(amp_out):.1f} %")
+    for col, lab, amp in [(m[2], "入力のひずみ率 THD", amp_in), (m[3], "出力のひずみ率 THD", amp_out)]:
+        v = thd(amp)
+        col.metric(lab, "定義できない" if v is None else f"{100 * v:.1f} %")
+    k1 = fundamental(amp_in)
+    if k1 and k1 > 1:
+        st.caption(f"この波形は周期が $\\frac{{2\\pi}}{{{k1}}}$ なので, 角周波数 $\\omega$ の成分は $0$ で, "
+                   f"基本波は ${k1}\\omega$ の成分($n={k1}$)になる。ひずみ率はこの成分を基準にして計算している。")
     st.caption("実効値は, 入力は $\\sqrt{\\frac{1}{2\\pi}\\int v^2dt}$(数値積分), 出力は各成分から $\\sqrt{A_0^2+\\sum A_n^2/2}$ で計算(パーセバルの等式)。"
                "ωc を小さくすると高調波が削られて正弦波に近づき(ひずみ率が下がる), 直流分は通る。")
     examples("f_elec", ELEC_EX)

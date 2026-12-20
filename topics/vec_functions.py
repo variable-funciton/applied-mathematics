@@ -4,9 +4,28 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, arrow3d, layout, layout3d, show, trapz, vec_tex
+from topics.ex_core import tex_frac_root, tex_root
 
 PI = np.pi
 
+
+
+def _root_approx(N):
+    """√N を簡単にした形と近似値(例:\\sqrt{5}\\approx2.236)"""
+    t = tex_root(N)
+    if N == 0 or float(np.sqrt(N)).is_integer():
+        return t
+    return rf"\sqrt{{{N}}}" + ("" if t == rf"\sqrt{{{N}}}" else f"={t}") + rf"\approx{np.sqrt(N):.4f}"
+
+
+def _angle_tex(deg):
+    """なす角:30° の倍数・45° の倍数なら弧度法の厳密な値も書く"""
+    special = {0: "0", 30: r"\frac{\pi}{6}", 45: r"\frac{\pi}{4}", 60: r"\frac{\pi}{3}", 90: r"\frac{\pi}{2}",
+               120: r"\frac{2\pi}{3}", 135: r"\frac{3\pi}{4}", 150: r"\frac{5\pi}{6}", 180: r"\pi"}
+    r = round(deg)
+    if abs(deg - r) < 1e-7 and r in special:
+        return rf"={special[r]}\ (={r}^\circ)"
+    return rf"\approx{deg:.2f}^\circ\ (\approx{np.radians(deg):.4f}\ \mathrm{{rad}})"
 
 def _row(v):
     """1行3列の表示 (a1, a2, a3)"""
@@ -66,18 +85,26 @@ def tab_products():
         st.markdown("**内積**")
         st.latex(rf"\vec a\cdot\vec b=({a[0]:g})({b[0]:g})+({a[1]:g})({b[1]:g})+({a[2]:g})({b[2]:g})")
         st.latex(rf"={dot:g}")
+        Na, Nb = int(round(a @ a)), int(round(b @ b))   # 成分は整数なので |a|² も整数
+        st.latex(rf"|\vec a|={_root_approx(Na)},\quad |\vec b|={_root_approx(Nb)}")
         if np.isfinite(cos):
-            st.latex(rf"|\vec a|={na:.4g},\quad |\vec b|={nb:.4g}")
-            st.latex(rf"\cos\theta=\frac{{\vec a\cdot\vec b}}{{|\vec a||\vec b|}}=\frac{{{dot:g}}}"
-                     rf"{{{na:.4g}\times{nb:.4g}}}={cos:.4f}")
-            st.latex(rf"\theta={np.degrees(np.arccos(np.clip(cos, -1, 1))):.2f}^\circ")
+            st.latex(rf"\cos\theta=\frac{{\vec a\cdot\vec b}}{{|\vec a||\vec b|}}=\frac{{{dot:g}}}{{{tex_root(Na)}\cdot{tex_root(Nb)}}}"
+                     rf"={tex_frac_root(int(round(dot)), Na * Nb, Na * Nb)}\approx{cos:.4f}")
+            deg = float(np.degrees(np.arccos(np.clip(cos, -1, 1))))
+            st.latex(rf"\theta{_angle_tex(deg)}")
+        else:
+            st.caption("$\\vec a$ または $\\vec b$ が零ベクトルなので, なす角 $\\theta$ は定まらない"
+                       "($\\cos\\theta$ の式の分母が $0$ になる)。内積は $0$ である。")
         st.markdown("**外積**")
         st.latex(r"\vec a\times\vec b=\begin{vmatrix}\vec i&\vec j&\vec k\\"
                  rf"{a[0]:g}&{a[1]:g}&{a[2]:g}\\{b[0]:g}&{b[1]:g}&{b[2]:g}\end{{vmatrix}}")
         st.latex(rf"=\left(({a[1]:g})({b[2]:g})-({a[2]:g})({b[1]:g}),\ ({a[2]:g})({b[0]:g})-({a[0]:g})({b[2]:g}),"
                  rf"\ ({a[0]:g})({b[1]:g})-({a[1]:g})({b[0]:g})\right)")
         st.latex(rf"={_row(cr)}")
-        st.latex(rf"|\vec a\times\vec b|={np.linalg.norm(cr):.4f}\ (\text{{平行四辺形の面積}})")
+        Nc = int(round(cr @ cr))
+        st.latex(rf"|\vec a\times\vec b|={_root_approx(Nc)}\ (\text{{平行四辺形の面積}})")
+        if Nc == 0:
+            st.caption("$\\vec a\\times\\vec b=\\vec 0$:$\\vec a$ と $\\vec b$ が平行(または一方が零ベクトル)で, 平行四辺形はつぶれて面積 $0$ になる。")
         st.caption(f"確認:(a×b)·a = {cr @ a:g}、(a×b)·b = {cr @ b:g}(a×b は a にも b にも垂直)")
         if use_c:
             vol = float(cr @ cv)
