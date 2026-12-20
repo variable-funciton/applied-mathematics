@@ -35,13 +35,13 @@ BASE = {
 
 
 def tab_shift():
-    st.info("t 側で「縮める・指数をかける・ずらす」と、s 側でそれぞれ決まった変化が起こる。")
+    st.info("$t$ 側で「縮める・指数をかける・ずらす」と, $s$ 側でそれぞれ決まった変化が起こる。")
     st.markdown("$\\mathcal L[f(t)]=F(s)$ とする。")
-    st.markdown("**相似法則**(t 軸方向に $\\frac1a$ 倍に縮める)")
+    st.markdown("**相似法則**($t$ 軸方向に $\\frac1a$ 倍に縮める)")
     st.latex(r"\mathcal L[f(at)]=\frac1a\,F\!\left(\frac sa\right)\qquad(a>0)")
-    st.markdown("**第1移動法則**(指数関数 $e^{\\alpha t}$ をかけると、**s 軸方向**に α だけずれる)")
+    st.markdown("**第1移動法則**(指数関数 $e^{\\alpha t}$ をかけると, **$s$ 軸方向**に $\\alpha$ だけずれる)")
     st.latex(r"\mathcal L[e^{\alpha t}f(t)]=F(s-\alpha)")
-    st.markdown("**第2移動法則**(**t 軸方向**に τ だけ遅らせると、$e^{-\\tau s}$ がかかる)")
+    st.markdown("**第2移動法則**(**$t$ 軸方向**に $\\tau$ だけ遅らせると, $e^{-\\tau s}$ がかかる)")
     st.latex(r"\mathcal L[f(t-\tau)\,U(t-\tau)]=e^{-\tau s}F(s)\qquad(\tau\ge0,\ U\text{ は単位ステップ関数})")
     st.divider()
     c1, c2 = st.columns(2)
@@ -62,7 +62,9 @@ def tab_shift():
         g = lambda t: np.exp(al * t) * f(t)  # noqa: E731
         G = lambda s: F(s - al)  # noqa: E731
         sg = s0 + al
-        st.latex(rf"\mathcal L[e^{{{al:g}t}}{B['tex']}]=F(s-({al:g}))")
+        ex = "" if al == 0 else rf"e^{{{'' if al == 1 else '-' if al == -1 else f'{al:g}'}t}}"
+        sh = "s" if al == 0 else (f"s-{al:g}" if al > 0 else f"s+{-al:g}")
+        st.latex(rf"\mathcal L[{ex}{B['tex']}]=F({sh})")
     else:
         tau = st.slider("τ", 0.0, 4.0, 1.5, 0.1, key="ls_tau")
         g = lambda t: np.where(t >= tau, f(np.maximum(t - tau, 0)), 0.0)  # noqa: E731
@@ -102,7 +104,8 @@ def tab_shift():
             st.markdown("**答2**")
             st.latex(r"(t-2)\,U(t-2)")
             st.markdown("**答3**")
-            st.latex(r"\frac1\omega\cdot\frac{1}{(s/\omega)^2+1}=\frac{\omega}{s^2+\omega^2}")
+            st.latex(r"\mathcal L[\sin t]=\frac{1}{s^2+1}\ \text{で}\ a=\omega>0\ \text{とすると}\quad"
+                     r"\frac1\omega\cdot\frac{1}{(s/\omega)^2+1}=\frac{\omega}{s^2+\omega^2}")
 
 
 # ============================================================
@@ -121,18 +124,20 @@ FD = {
 
 
 def tab_diff_int():
-    st.info("t で微分すると s 倍(初期値の補正つき)、t で積分すると 1/s 倍。"
-            "これで微分方程式が s の代数方程式に変わる。")
+    st.info("$t$ で微分すると $s$ 倍(初期値の補正つき), $t$ で積分すると $\\dfrac{1}{s}$ 倍。"
+            "これで微分方程式が $s$ の代数方程式に変わる。")
     st.markdown("$\\mathcal L[f(t)]=F(s)$ とする。")
-    st.markdown("**微分法則**(t で微分すると、s 倍して初期値を引く)")
+    st.markdown("**微分法則**($t$ で微分すると, $s$ 倍して初期値を引く)")
     st.latex(r"\mathcal L[f'(t)]=sF(s)-f(0)")
     st.latex(r"\mathcal L[f''(t)]=s^2F(s)-sf(0)-f'(0)")
-    st.markdown("**積分法則**(0 から t まで積分すると、s で割る)")
+    st.caption("$f$ が連続で指数位数, $f'$ が区分的に連続のとき($f''$ の式では $f'$ も連続で指数位数のとき), $s$ が十分大きければ成り立つ。"
+               "$f$ が $t=0$ で跳んでいるときは, $f(0)$ は右側からの極限 $f(+0)$ とする。")
+    st.markdown("**積分法則**($0$ から $t$ まで積分すると, $s$ で割る)")
     st.latex(r"\mathcal L\!\left[\int_0^tf(u)\,du\right]=\frac{F(s)}{s}")
-    st.markdown("**像関数の微分法則**(t をかけると、F を s で微分して −1 倍)")
+    st.markdown("**像関数の微分法則**($t$ をかけると, $F$ を $s$ で微分して $-1$ 倍)")
     st.latex(r"\mathcal L[t\,f(t)]=-F'(s)")
     st.divider()
-    st.markdown("**4つの法則を、数値積分(定義どおりの計算)と比べて確かめる**")
+    st.markdown("**4つの法則を, 数値積分(定義どおりの計算)と比べて確かめる**")
     c1, c2 = st.columns(2)
     name = c1.selectbox("f(t)", list(FD), key="ldi_f")
     s = c2.slider("s", 0.5, 4.0, 1.5, 0.1, key="ldi_s")
@@ -167,6 +172,8 @@ def tab_diff_int():
 
     with st.expander("微分法則の導き方(部分積分)"):
         st.latex(r"\int_0^\infty f'(t)e^{-st}dt=\Big[f(t)e^{-st}\Big]_0^\infty+s\int_0^\infty f(t)e^{-st}dt=-f(0)+sF(s)")
+        st.caption("$f$ が指数位数($|f(t)|\\le Me^{\\alpha t}$)なら, $s>\\alpha$ で $f(T)e^{-sT}\\to0$($T\\to\\infty$)となるので, "
+                   "上の端の値は $0-f(0)=-f(0)$ になる。")
     with st.expander("練習問題"):
         st.markdown("**問4** $\\mathcal L[t\\sin t]$ を求めよ。")
         st.markdown("**問5** $\\mathcal L^{-1}\\left[\\dfrac{1}{s(s^2+1)}\\right]$ を積分法則で求めよ。")
@@ -191,9 +198,23 @@ CF = {
 }
 
 
+@st.cache_data
+def conv_laplace(fn, gn, s, T=40.0, n=2 ** 17):
+    """(f*g)(t) を FFT で 0 ≤ t ≤ T まで計算し, その数値ラプラス変換を返す(検算用)。
+    区間の端での打ち切り誤差は e^{-sT} 程度で, 表示の桁より十分小さい"""
+    f, _, _ = CF[fn]
+    g, _, _ = CF[gn]
+    t = np.linspace(0, T, n)
+    dt = t[1] - t[0]
+    m = 2 * n
+    conv = np.fft.irfft(np.fft.rfft(f(t), m) * np.fft.rfft(g(t), m), m)[:n] * dt
+    conv -= 0.5 * dt * (f(t) * g(0 * t) + f(0 * t) * g(t))     # 台形公式の端の補正
+    return float(trapz(conv * np.exp(-s * t), t))
+
+
 def tab_convolution():
-    st.info("合成積は「g を左右反転して t だけずらし、f とかけて面積をとる」操作。"
-            "ラプラス変換すると、ただのかけ算になる。")
+    st.info("合成積は「$g$ を左右反転して $t$ だけずらし, $f$ とかけて面積をとる」操作。"
+            "ラプラス変換すると, ただのかけ算になる。")
     st.latex(r"(f*g)(t)=\int_0^t f(\tau)\,g(t-\tau)\,d\tau,\qquad \mathcal L[f*g]=F(s)\,G(s)")
     c1, c2, c3 = st.columns(3)
     fn = c1.selectbox("f", list(CF), index=5, key="lc_f")
@@ -230,12 +251,12 @@ def tab_convolution():
         layout(fig, title="合成積 (f*g)(t)", xlab="t", height=380)
         show(fig)
     sc = 1.5
-    Lc = trapz(np.interp(np.linspace(0, 8, 1601), tt, conv) * np.exp(-sc * tt), tt)
-    tail = "(t ≤ 8 で打ち切り)"
-    st.write(f"確認:s = {sc} で L[f*g] ≈ {Lc:.4f}{tail}、F(s)G(s) = {F(sc) * G(sc):.4f}")
+    Lc = conv_laplace(fn, gn, sc)
+    st.write(f"確認:$s={sc}$ で, 合成積を数値計算してからラプラス変換すると ${Lc:.4f}$, "
+             f"$F(s)G(s)={F(sc) * G(sc):.4f}$(一致する)。")
 
     with st.expander("練習問題"):
-        st.markdown("**問6** $1*e^{-t}$ を定義から計算し、$\\mathcal L$ の積の形とも比べよ。")
+        st.markdown("**問6** $1*e^{-t}$ を定義から計算し, $\\mathcal L$ の積の形とも比べよ。")
         st.markdown("**問7** $\\mathcal L^{-1}\\left[\\dfrac{1}{(s^2+1)^2}\\right]$ を合成積で表せ。")
         if st.toggle("解答・解説を表示", key="pr_laplace2_230"):
             st.markdown("**答6**")
@@ -261,8 +282,8 @@ def impulse_response(kind, T, w0, z, t):
 
 
 def tab_transfer():
-    st.info("入力 r(t) と出力 y(t) の関係を $Y(s)=G(s)R(s)$ で表すとき、G(s) を**伝達関数**という。"
-            "デルタ関数(瞬間的な衝撃)を入れたときの出力 g(t) = $\\mathcal L^{-1}[G]$ が**インパルス応答**で、"
+    st.info("入力 $r(t)$ と出力 $y(t)$ の関係を $Y(s)=G(s)R(s)$ で表すとき, $G(s)$ を**伝達関数**という。"
+            "デルタ関数(瞬間的な衝撃)を入れたときの出力 $g(t)=\\mathcal L^{-1}[G]$ が**インパルス応答**で, "
             "任意の入力に対する出力は $y=g*r$ で求まる。")
     st.latex(r"\mathcal L[\delta(t)]=1,\qquad Y(s)=G(s)\cdot1\ \Rightarrow\ y(t)=g(t),\qquad y=g*r")
     c1, c2 = st.columns(2)
@@ -278,7 +299,7 @@ def tab_transfer():
     elif inp.startswith("正弦"):
         om = d[3].slider("ω", 0.2, 5.0, 1.0, 0.1, key="lt_om")
     if kind == "1次遅れ系":
-        st.latex(rf"G(s)=\frac{{1}}{{Ts+1}}=\frac{{1}}{{{T:g}s+1}},\qquad g(t)=\frac1Te^{{-t/T}}")
+        st.latex(rf"G(s)=\frac{{1}}{{Ts+1}}=\frac{{1}}{{{'' if T == 1 else f'{T:g}'}s+1}},\qquad g(t)=\frac1Te^{{-t/T}}")
     else:
         st.latex(rf"G(s)=\frac{{\omega_0^2}}{{s^2+2\zeta\omega_0s+\omega_0^2}}=\frac{{{w0 * w0:.3g}}}"
                  rf"{{s^2+{2 * z * w0:.3g}s+{w0 * w0:.3g}}}")
@@ -301,7 +322,7 @@ def tab_transfer():
     layout(fig, xlab="t", height=400)
     show(fig)
     if inp.startswith("幅"):
-        st.write(f"ε = {eps:g}:ε を小さくすると、出力(赤)がインパルス応答(青の破線)に近づく。")
+        st.write(f"$\\varepsilon={eps:g}$:$\\varepsilon$ を小さくすると, 出力(赤)がインパルス応答(青の破線)に近づく。")
         ss = np.linspace(0.01, 10, 300)
         f2 = go.Figure(go.Scatter(x=ss, y=(1 - np.exp(-eps * ss)) / (eps * ss), mode="lines",
                                   line=dict(color=C1), name="L[パルス]"))
@@ -314,7 +335,10 @@ def tab_transfer():
     with st.expander("デルタ関数の性質"):
         st.latex(r"\delta(t)=0\ (t\ne0),\quad \int_{-\infty}^{\infty}\delta(t)\,dt=1,\quad "
                  r"\int f(t)\delta(t-a)\,dt=f(a),\quad \mathcal L[\delta(t-a)]=e^{-as}")
-        st.caption("いろいろな近似(モデル関数)は「⑥ その他」で比べられる。")
+        st.caption("ただし, このような性質をもつふつうの関数は存在しない($t\\ne0$ で $0$ の関数は, 積分すると $0$)。"
+                   "$\\delta$ は「幅 $\\varepsilon$, 高さ $\\frac1\\varepsilon$ のパルスの $\\varepsilon\\to0$ の極限」として, "
+                   "積分の中でだけ意味をもつ**超関数**である。$\\mathcal L[\\delta]=1$ は, 上の矩形パルスの変換 $\\frac{1-e^{-\\varepsilon s}}{\\varepsilon s}\\to1$ と同じ。"
+                   "いろいろな近似(モデル関数)は「⑥ その他」で比べられる。")
     with st.expander("練習問題"):
         st.markdown("**問8** $y'+2y=r(t),\\ y(0)=0$ の伝達関数とインパルス応答を求めよ。")
         st.markdown("**問9** 問8で $r(t)=U(t)$ のときの出力を合成積で求めよ。")
@@ -336,14 +360,33 @@ OPR = {
 }
 
 
+def _dlin(a):
+    """D − a を符号を整えて(D−2, D+1, D)"""
+    return "D" if a == 0 else (f"D-{a}" if a > 0 else f"D+{-a}")
+
+
+def _dpar(a):
+    return "D" if a == 0 else f"({_dlin(a)})"
+
+
+def _dpoly(p, q):
+    """D² + pD + q"""
+    out = "D^2"
+    if p:
+        out += ("+" if p > 0 else "-") + ("" if abs(p) == 1 else str(abs(p))) + "D"
+    if q:
+        out += f"{q:+d}"
+    return out
+
+
 def inv_op(al, r, t):
     """1/(D − α) r = e^{αt} ∫_0^t e^{−ατ} r(τ) dτ"""
     return np.exp(al * t) * cumint(np.exp(-al * t) * r, t)
 
 
 def tab_operator():
-    st.info("微分を $D=\\dfrac{d}{dt}$ と書き、D を文字のように扱って方程式を解く(ヘヴィサイドの演算子法)。"
-            "初期値 0 のとき、D は s、1/D は $\\int_0^t$ に対応し、ラプラス変換で正当化される。")
+    st.info("微分を $D=\\dfrac{d}{dt}$ と書き, $D$ を文字のように扱って方程式を解く(ヘヴィサイドの演算子法)。"
+            "初期値 $0$ のとき, $D$ は $s$, $\\dfrac{1}{D}$ は $\\int_0^t$ に対応し, ラプラス変換で正当化される。")
     st.markdown(r"""
 | 演算子法 | ラプラス変換 | 意味 |
 |---|---|---|
@@ -357,22 +400,23 @@ def tab_operator():
     rn = c[2].selectbox("右辺 r(t)", list(OPR), key="lo_r")
     r, rtex = OPR[rn]
     p, q = -(al + be), al * be
-    st.latex(rf"(D-({al}))(D-({be}))\,y=\left(D^2{p:+d}D{q:+d}\right)y={rtex},\qquad y(0)=y'(0)=0".replace("+0D", "")
-             .replace("+0\\right", "\\right"))
+    dA, dB = _dlin(al), _dlin(be)
+    st.latex(rf"{_dpar(al)}{_dpar(be)}\,y=\left({_dpoly(p, q)}\right)y={rtex},\qquad y(0)=y'(0)=0")
 
     t = np.linspace(0, 3, 30001)
     rv = r(t)
     seq = inv_op(al, inv_op(be, rv, t), t)
-    st.markdown("**方法1:1/(D − α) を順に作用させる**")
-    st.latex(rf"y=\frac{{1}}{{D-({al})}}\left[\frac{{1}}{{D-({be})}}{rtex}\right]")
+    st.markdown("**方法1:$\\dfrac{1}{D-\\alpha}$ を順に作用させる**")
+    st.latex(rf"y=\frac{{1}}{{{dA}}}\left[\frac{{1}}{{{dB}}}{rtex}\right]")
     if al != be:
         pf = (inv_op(al, rv, t) - inv_op(be, rv, t)) / (al - be)
         st.markdown("**方法2:部分分数に分ける**")
-        st.latex(rf"\frac{{1}}{{(D-({al}))(D-({be}))}}=\frac{{1}}{{{al - be}}}\left(\frac{{1}}{{D-({al})}}"
-                 rf"-\frac{{1}}{{D-({be})}}\right)")
+        k = al - be
+        coef = "" if k == 1 else ("-" if k == -1 else rf"\frac{{1}}{{{k}}}" if k > 0 else rf"-\frac{{1}}{{{-k}}}")
+        st.latex(rf"\frac{{1}}{{{_dpar(al)}{_dpar(be)}}}={coef}\left(\frac{{1}}{{{dA}}}-\frac{{1}}{{{dB}}}\right)")
     else:
         pf = None
-        st.caption("α = β(重根)のときは部分分数に分けられないが、方法1はそのまま使える。")
+        st.caption("$\\alpha=\\beta$(重根)のときは $\\dfrac{1}{(D-\\alpha)^2}$ を2つの分数の差に分けられないが, 方法1はそのまま使える。")
 
     # 比較用:RK4
     def rhs(tt, Y):
@@ -395,8 +439,8 @@ def tab_operator():
                              name="数値解(ルンゲ・クッタ)"))
     layout(fig, xlab="t", ylab="y", height=380)
     show(fig)
-    st.caption(f"t = 3 での値:方法1 = {seq[-1]:.6f}" + (f"、方法2 = {pf[-1]:.6f}" if pf is not None else "")
-               + f"、数値解 = {Y[-1, 0]:.6f}")
+    st.caption(f"$t=3$ での値:方法1 $={seq[-1]:.6f}$" + (f", 方法2 $={pf[-1]:.6f}$" if pf is not None else "")
+               + f", 数値解 $={Y[-1, 0]:.6f}$")
 
     with st.expander("練習問題"):
         st.markdown("**問10** $(D^2+3D+2)y=1,\\ y(0)=y'(0)=0$ を演算子法で解け。")
@@ -404,4 +448,4 @@ def tab_operator():
             st.markdown("**答10**")
             st.latex(r"\frac{1}{(D+1)(D+2)}1=\left(\frac{1}{D+1}-\frac{1}{D+2}\right)1=(1-e^{-t})-\frac12(1-e^{-2t})")
             st.latex(r"y=\frac12-e^{-t}+\frac12e^{-2t}")
-            st.write("(上で α = −1、β = −2、r = 1 にして確かめよう)")
+            st.write("(上で $\\alpha=-1,\\ \\beta=-2,\\ r=1$ にして確かめよう)")

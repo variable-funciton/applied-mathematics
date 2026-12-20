@@ -101,6 +101,14 @@ def ssum(terms):
     return out or "0"
 
 
+def _sci(x):
+    """1.2e-16 → 1.2\\times10^{-16}"""
+    if x == 0:
+        return "0"
+    m, e = f"{x:.1e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
+
+
 def frac_term(c, den, first):
     c = F(c)
     if c == 0:
@@ -109,7 +117,8 @@ def frac_term(c, den, first):
     m = abs(c)
     if m.denominator == 1:
         return sgn + rf"\frac{{{m.numerator}}}{{{den}}}"
-    return sgn + rf"\frac{{{m.numerator}}}{{{m.denominator}({den})}}"
+    d2 = den if (den.startswith("(") or len(den) == 1) else f"({den})"   # 3(s-1)^2, 3s のように余分な括弧をつけない
+    return sgn + rf"\frac{{{m.numerator}}}{{{m.denominator}{d2}}}"
 
 
 def e_t(r, pre=""):
@@ -176,10 +185,11 @@ def tab_partial_fraction():
     st.markdown("係数を比べて $A+B=1$, $2A-B=5$ を解くと $A=2$, $B=-1$。分母の因数が増えると連立方程式が大きくなる。")
 
     st.subheader("2. 隠蔽法(cover-up method)")
-    st.markdown("$A$ だけ欲しいときは, 両辺に $(s-1)$ を掛けて $s=1$ を代入すればよい(他の項は $(s-1)$ が掛かって 0 になる):")
+    st.markdown("$A$ だけ欲しいときは, 両辺に $(s-1)$ を掛けて $s=1$ を代入すればよい(他の項は $(s-1)$ が掛かって $0$ になる):")
     st.latex(r"A=\left[(s-1)\cdot\frac{s+5}{(s-1)(s+2)}\right]_{s=1}=\left.\frac{s+5}{s+2}\right|_{s=1}=\frac{6}{3}=2,\qquad "
              r"B=\left.\frac{s+5}{s-1}\right|_{s=-2}=\frac{3}{-3}=-1")
-    st.markdown("「$(s-1)$ を指で隠して, 残りに $s=1$ を代入する」ので**隠蔽法**という。一般に, 分母の根 $p_1,\\dots,p_n$ がすべて異なるとき")
+    st.markdown("「$(s-1)$ を指で隠して, 残りに $s=1$ を代入する」ので**隠蔽法**という。一般に, **分子の次数が分母の次数より小さく**, 分母の根 $p_1,\\dots,p_n$ がすべて異なるとき"
+                "(分子の次数が大きいか等しいときは, 先に割り算をして多項式の部分を取り出す)")
     st.latex(r"\frac{N(s)}{D(s)}=\sum_{k=1}^n\frac{c_k}{s-p_k},\qquad c_k=\Bigl[(s-p_k)F(s)\Bigr]_{s=p_k}=\frac{N(p_k)}{D^{\prime}(p_k)}")
     st.markdown("($D(s)=(s-p_k)Q(s)$ と書くと $D^{\\prime}(p_k)=Q(p_k)$ なので, 2つの式は同じ。)逆ラプラス変換すると**ヘヴィサイドの展開定理**")
     st.latex(r"\mathcal L^{-1}\left[\frac{N(s)}{D(s)}\right]=\sum_{k=1}^n\frac{N(p_k)}{D^{\prime}(p_k)}\,e^{p_kt}")
@@ -208,8 +218,9 @@ def tab_partial_fraction():
             ss = np.array([0.37, 5.1, -7.3])
             lhs = np.array([float(pval(Ncoef, s)) / float(pval(D, s)) for s in ss])
             rhs = np.array([sum(float(ck) / (s - p) for ck, p in zip(cs, rts)) for s in ss])
-            st.caption(f"検算:いくつかの s で両辺の差 = {np.max(np.abs(lhs - rhs)):.1e}。D′(p_k) を使った値 N(p_k)/D′(p_k) = "
-                       + ", ".join(f"{float(pval(Ncoef, F(p)) / pval(pder(D), F(p))):g}" for p in rts))
+            st.caption(f"検算:いくつかの $s$ で両辺の差は最大 ${_sci(np.max(np.abs(lhs - rhs)))}$(数値誤差の範囲)。"
+                       r"$D^{\prime}(p_k)$ を使った値 $\dfrac{N(p_k)}{D^{\prime}(p_k)}$ は "
+                       + ", ".join(f"${fr(pval(Ncoef, F(p)) / pval(pder(D), F(p)))}$" for p in rts) + "(上の $c_k$ と一致)。")
 
     st.subheader("3. 重解があるとき")
     st.markdown("分母に $(s-\\alpha)^2$ があると, $\\dfrac{A}{s-\\alpha}+\\dfrac{B}{(s-\\alpha)^2}$ の2項が必要になる。$(s-\\alpha)^2$ を掛けると")
@@ -246,16 +257,20 @@ def tab_partial_fraction():
         st.warning("分子が 0 です。")
     else:
         A, B, Cc = complex_coeffs(Nc, a, w)
-        st.latex(rf"F(s)=\frac{{{ptex(Nc)}}}{{({lin(a)})(s^2+{w * w})}}")
+        la = lin(a) if a == 0 else f"({lin(a)})"
+        st.latex(rf"F(s)=\frac{{{ptex(Nc)}}}{{{la}(s^2+{w * w})}}")
         rest = [x - y for x, y in zip(Nc, [A, 0, A * w * w])]
         st.markdown(f"(1) 隠蔽法:$A=\\left.\\dfrac{{{ptex(Nc)}}}{{s^2+{w * w}}}\\right|_{{s={a}}}={fr(A)}$。\n\n"
-                    f"(2) 残り:$\\dfrac{{N(s)-A(s^2+{w * w})}}{{({lin(a)})(s^2+{w * w})}}=\\dfrac{{{ptex(rest)}}}{{({lin(a)})(s^2+{w * w})}}$ の分子を "
+                    f"(2) 残り:$\\dfrac{{N(s)-A(s^2+{w * w})}}{{{la}(s^2+{w * w})}}=\\dfrac{{{ptex(rest)}}}{{{la}(s^2+{w * w})}}$ の分子を "
                     f"${lin(a)}$ で割ると ${ptex([B, Cc * w])}$, つまり $B={fr(B)}$, $C\\omega={fr(Cc * w)}$。")
         st.latex(rf"f(t)={ssum([(A, e_t(a) or ''), (B, rf'\cos {w if w > 1 else ''}t'), (Cc, rf'\sin {w if w > 1 else ''}t')])}")
         iw = 1j * w
         ck = complex(sum(float(x) * iw ** (len(Nc) - 1 - i) for i, x in enumerate(Nc))) / ((iw - a) * 2 * iw)
-        st.caption(f"複素数のまま隠蔽法を使うと, 1/(s − {w}i) の係数は c = N({w}i)/(({w}i − ({a}))·2·{w}i) ≈ {ck.real:.4g} {'+' if ck.imag >= 0 else '−'} {abs(ck.imag):.4g}i。"
-                   f"共役な根の項と合わせて 2Re(c e^{{i{w}t}}) = {2 * ck.real:.4g} cos {w}t {'+' if -2 * ck.imag >= 0 else '−'} {abs(2 * ck.imag):.4g} sin {w}t となり, 上の B, C と一致する。")
+        wi = f"{w if w > 1 else ''}i"
+        st.caption(f"複素数のまま隠蔽法を使うと, $\\dfrac{{1}}{{s-{wi}}}$ の係数は "
+                   f"$c=\\dfrac{{N({wi})}}{{({lin(a, wi) if a else wi})\\cdot(2\\cdot {wi})}}\\approx{ck.real:.4g}{'+' if ck.imag >= 0 else '-'}{abs(ck.imag):.4g}i$。"
+                   f"共役な根の項と合わせて $2\\,\\mathrm{{Re}}\\left(c\\,e^{{{wi}t}}\\right)={2 * ck.real:.4g}\\cos {w if w > 1 else ''}t"
+                   f"{'+' if -2 * ck.imag >= 0 else '-'}{abs(2 * ck.imag):.4g}\\sin {w if w > 1 else ''}t$ となり, 上の $B,\\ C$ と一致する。")
         t = np.linspace(0, 6, 601)
         ft = float(A) * np.exp(a * t) + float(B) * np.cos(w * t) + float(Cc) * np.sin(w * t)
         fig = go.Figure(go.Scatter(x=t, y=ft, mode="lines", line=dict(color=C1, width=2.5), name="f(t)"))
@@ -267,7 +282,7 @@ def tab_partial_fraction():
         st.markdown("**問2** $\\dfrac{1}{(s-1)^2(s+1)}$ を部分分数に分けよ。")
         st.markdown("**問3** $\\dfrac{4}{s(s^2+4)}$ の逆ラプラス変換を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_pfrac"):
-            st.markdown("**答1** $c_1=\\left.\\frac{2s+1}{(s+1)(s-2)}\\right|_{s=1}=\\frac{3}{-2}$, $c_2=\\left.\\frac{2s+1}{(s-1)(s-2)}\\right|_{s=-1}=\\frac{-1}{6}$, "
+            st.markdown("**答1** $c_1=\\left.\\frac{2s+1}{(s+1)(s-2)}\\right|_{s=1}=\\frac{3}{-2}=-\\frac32$, $c_2=\\left.\\frac{2s+1}{(s-1)(s-2)}\\right|_{s=-1}=\\frac{-1}{6}=-\\frac16$, "
                         "$c_3=\\left.\\frac{2s+1}{(s-1)(s+1)}\\right|_{s=2}=\\frac{5}{3}$。"
                         "$f(t)=-\\frac32e^{t}-\\frac16e^{-t}+\\frac53e^{2t}$。")
             st.markdown("**答2** $B=\\left.\\frac{1}{s+1}\\right|_{s=1}=\\frac12$, $A=\\left.\\frac{d}{ds}\\frac{1}{s+1}\\right|_{s=1}=-\\frac14$, "
