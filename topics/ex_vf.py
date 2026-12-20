@@ -227,7 +227,11 @@ def g_dotcross(rng):
     return Problem("内積・外積の微分", "標準", st, choices,
                    hints=[r"$(\vec a\cdot\vec b)'=\vec a\,'\cdot\vec b+\vec a\cdot\vec b\,'$, $(\vec a\times\vec b)'=\vec a\,'\times\vec b+\vec a\times\vec b\,'$。",
                           "先に内積・外積を計算してから微分してもよい。"],
-                   solution=[rf"計算すると ${ok}$。"], meta=dict(kind=kind, a=a, b=b), exam_answer=ok)
+                   solution=([rf"先に内積を計算すると $\vec a\cdot\vec {'a' if kind == 'aa' else 'b'}={ptex(S)}$。"] if kind != "cross"
+                             else [rf"先に外積を計算すると $\vec a\times\vec b={vec([ptex(c) for c in C])}$。"])
+                            + [rf"これを $t$ で微分して ${ok}$。",
+                               r"(公式 $(\vec a\cdot\vec b)'=\vec a\,'\cdot\vec b+\vec a\cdot\vec b\,'$ などを使っても同じ結果になる。)"],
+                   meta=dict(kind=kind, a=a, b=b), exam_answer=ok)
 
 
 # ============================================================
@@ -284,6 +288,12 @@ def g_surfarea(rng):
         S = rf"{2 * a * c * h}\pi"
         wc = vec([rf"-{AC}\cos u", rf"-{AC}\sin u", "0"])
         wS = [rf"{a * c * h}\pi", str(2 * a * c * h), rf"{2 * a * a * c * c * h}\pi" if a * c > 1 else rf"{4 * h}\pi"]
+        wW = [r"$u$ の範囲は $0\le u\le 2\pi$。$\int_0^{2\pi}du=2\pi$ を確かめよう。",
+              r"$\int_0^{2\pi}du=2\pi$ の $\pi$ を忘れていないか。",
+              r"大きさは $\sqrt{(ac\cos u)^2+(ac\sin u)^2}=ac$(2乗のままにしない)。" if a * c > 1
+              else r"$\left|\dfrac{\partial\vec r}{\partial u}\times\dfrac{\partial\vec r}{\partial v}\right|$ の計算を確かめよう。"]
+        norm = str(a * c)
+        Sint = rf"\int_0^{{{h}}}\!\!\int_0^{{2\pi}}{norm}\,du\,dv"
         meta = dict(kind=kind, a=a, c=c, h=h)
     elif kind == "cylv2":
         v1, v2 = sorted(rng.sample(range(0, 4), 2))
@@ -293,6 +303,10 @@ def g_surfarea(rng):
         S = rf"{2 * (v2 * v2 - v1 * v1)}\pi"
         wc = vec([r"-2v\cos u", r"-2v\sin u", "0"])
         wS = [rf"{v2 * v2 - v1 * v1}\pi", rf"{2 * (v2 - v1)}\pi", rf"{4 * (v2 * v2 - v1 * v1)}\pi"]
+        wW = [r"$u$ の範囲は $0\le u\le 2\pi$。$\int_0^{2\pi}du=2\pi$ を確かめよう。",
+              r"大きさ $2v$ は $v$ を含むので, $v$ で積分する($\int 2v\,dv=v^2$)。",
+              r"$\int 2v\,dv=v^2$($2v^2$ ではない)。"]
+        norm, Sint = "2v", rf"\int_{{{v1}}}^{{{v2}}}\!\!\int_0^{{2\pi}}2v\,du\,dv"
         meta = dict(kind=kind, v1=v1, v2=v2)
     else:
         p, q = nz(rng, -3, 3), nz(rng, -3, 3)
@@ -306,6 +320,10 @@ def g_surfarea(rng):
         S = tex_frac_root(A * B, 1, n2)
         wc = vec([str(p), str(q), "1"])
         wS = [str(A * B * n2), tex_root(n2), tex_frac_root(A * B, 1, p * p + q * q) if p * p + q * q > 0 else "1"]
+        wW = [r"大きさは $\sqrt{c_1^2+c_2^2+c_3^2}$。ルートを忘れていないか。",
+              rf"大きさ ${tex_root(n2)}$ は一定なので, $D$ の面積 ${A * B}$ をかける。",
+              r"$(-p,\ -q,\ 1)$ の大きさは $\sqrt{p^2+q^2+1}$。第3成分の $1$ を忘れていないか。"]
+        norm, Sint = tex_root(n2), rf"{tex_root(n2)}\times(D\ \text{{の面積}}\ {A * B})"
         meta = dict(kind=kind, p=p, q=q, r0=r0, A=A, B=B)
     X = r"\dfrac{\partial\vec r}{\partial u}\times\dfrac{\partial\vec r}{\partial v}"
 
@@ -313,12 +331,13 @@ def g_surfarea(rng):
         return rf"{X}={cr},\quad S={s}"
     ok = ans(cross, S)
     choices = distinct(ok, [(ans(wc, S), r"$\dfrac{\partial\vec r}{\partial u}\times\dfrac{\partial\vec r}{\partial v}$ の順序と各成分の符号を確かめよう。")] +
-                       [(ans(cross, w), r"$S=\displaystyle\iint_D\left|\dfrac{\partial\vec r}{\partial u}\times\dfrac{\partial\vec r}{\partial v}\right|du\,dv$ を計算し直そう。") for w in wS])
+                       [(ans(cross, w), why) for w, why in zip(wS, wW)])
     st = rf"ベクトル関数 $\vec r(u,v)={r}\ \ (D:\ {D})$ で表される曲面について, ${X}$ と曲面の面積 $S$ を求めよ。"
     return Problem("曲面の法線ベクトルと曲面積", "標準", st, choices,
                    hints=[r"$\dfrac{\partial\vec r}{\partial u}$, $\dfrac{\partial\vec r}{\partial v}$ を求めて外積を計算する。",
                           r"$S=\displaystyle\iint_D\left|\dfrac{\partial\vec r}{\partial u}\times\dfrac{\partial\vec r}{\partial v}\right|du\,dv$。"],
-                   solution=[rf"${X}={cross}$。", rf"その大きさを $D$ で積分して $S={S}$。"], meta=meta, exam_answer=ok)
+                   solution=[rf"${X}={cross}$。",
+                             rf"大きさは $\left|{X}\right|={norm}$ なので, $S={Sint}={S}$。"], meta=meta, exam_answer=ok)
 
 
 REGISTRY = [

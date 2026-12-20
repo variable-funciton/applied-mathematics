@@ -125,11 +125,11 @@ def g_scalar_line(rng):
         comps = [lin_tex([(d[i], "t")], A[i]) for i in range(3)]
         curve = r"\vec r(t)=\left(" + r",\ ".join(comps) + r"\right)\ (0\le t\le 1)"
         fs = lin_tex([(co[i], V[i]) for i in range(3)], k0)
+        ft = [F(sum(co[i] * A[i] for i in range(3)) + k0), F(sum(co[i] * d[i] for i in range(3)))]
         choices = [Choice(tex_fr(L), True, value=float(L)),
                    Choice(tex_fr(fM), why=f"$ds=|\\vec r\\,'(t)|\\,dt$。$|\\vec r\\,'|={n}$ をかけ忘れていないか。"),
                    Choice(tex_fr(n * n * fM), why="$|\\vec r\\,'|=\\sqrt{x'^2+y'^2+z'^2}$。ルートを忘れていないか。"),
-                   Choice(tex_fr(2 * L), why="$\\int_0^1 t\\,dt=\\frac12$。積分の計算を確かめよう。")]
-        ft = [F(sum(co[i] * A[i] for i in range(3)) + k0), F(sum(co[i] * d[i] for i in range(3)))]
+                   Choice(tex_fr(n * (ft[0] + ft[1])), why="$\\int_0^1 t\\,dt=\\frac12$。$t$ の項の積分で $\\frac12$ を忘れていないか。")]
         sol = [rf"$\vec r\,'(t)={vtex(d)}$ より $|\vec r\,'(t)|=\sqrt{{{n * n}}}={n}$",
                rf"曲線上では $f={tpoly_tex(ft)}$",
                rf"$$\int_C f\,ds=\int_0^1\left({tpoly_tex(ft)}\right)\cdot{n}\,dt={tex_fr(L)}$$"]
@@ -425,6 +425,8 @@ def g_potential(rng):
                Choice(ph(flip), why="検算:$\\nabla\\varphi$ を計算して $\\vec F$ に一致するか確かめよう。")]
     Ftex = r"\vec F=\left(" + r",\ ".join(ptex(c) for c in Fl) + r"\right)"
     ix = _integrate(Fl[0], 0)
+    gyz = simplify([(c, e) for c, e in phi if e[0] == 0])
+    gy, gz = simplify(pd(gyz, 1)), simplify(pd(gyz, 2))
     return Problem(
         "保存場のポテンシャル", "標準",
         rf"${Ftex}$ は保存場である. $\vec F=\nabla\varphi$, $\varphi(0,0,0)=0$ を満たすポテンシャル $\varphi$ を求めよ。",
@@ -432,7 +434,8 @@ def g_potential(rng):
         hints=[r"$\dfrac{\partial\varphi}{\partial x}=F_1$ を $x$ で積分すると $\varphi=\displaystyle\int F_1\,dx+g(y,z)$。",
                r"これを $y$ で偏微分して $F_2$ と比べ、$g(y,z)$ を決める。最後に $z$ についても同様に。"],
         solution=[rf"$\varphi_x=F_1$ より $\varphi={ptex(simplify(ix))}+g(y,z)$",
-                  r"$\varphi_y=F_2,\ \varphi_z=F_3$ と比べて、足りない項を $g(y,z)$ で補う。",
+                  rf"$\varphi_y=F_2$ と比べると $g_y={ptex(gy) if gy else '0'}$, $\varphi_z=F_3$ と比べると $g_z={ptex(gz) if gz else '0'}$。"
+                  rf"よって $g(y,z)={ptex(gyz) if gyz else '0'}+(\text{{定数}})$",
                   rf"$\varphi(0,0,0)=0$ より定数は $0$. よって ${ph(phi)}$",
                   r"検算:$\nabla\varphi=\vec F$ が成り立つ。"],
         meta=dict(phi=phi, F=Fl),
@@ -879,15 +882,16 @@ def g_stokes(rng):
                Choice(combo_tex((F(0), F((b1 + a1) * R * R), F(0))),
                       why="回転の $z$ 成分は $\\frac{\\partial F_2}{\\partial x}-\\frac{\\partial F_1}{\\partial y}$(引き算)。"),
                Choice(combo_tex((F(0), F(2 * (b1 - a1) * R * R), F(0))),
-                      why="半球面の面積 $2\\pi R^2$ をかけていないか。$(\\nabla\\times\\vec F)\\cdot\\vec n$ は半球面上で一定ではない。"
-                          "縁 $C$ が同じ円板で計算する。")]
+                      why=("半球面の面積 $2\\pi R^2$ をかけていないか。$(\\nabla\\times\\vec F)\\cdot\\vec n$ は半球面上で一定ではない。"
+                           "縁 $C$ が同じ円板で計算する。") if "半球面" in stext else
+                          "円板の面積は $\\pi R^2$($2\\pi R^2$ は半球面の面積)。")]
     return Problem(
         "ストークスの定理", "標準",
         rf"{stext} と, {ctext} を考える. ${Ftex}$ について, ストークスの定理を用いて "
         r"$\displaystyle\iint_S(\nabla\times\vec F)\cdot\vec n\,dS$ を求めよ。",
         choices,
         hints=[r"ストークスの定理:$\displaystyle\iint_S(\nabla\times\vec F)\cdot\vec n\,dS=\int_C\vec F\cdot d\vec r$。",
-               r"縁 $C$ が同じなら、曲面を取りかえても値は同じ。$xy$ 平面上の円板で計算すると楽。"],
+               r"縁 $C$ と向きが同じなら, 曲面を取りかえても値は同じ。$xy$ 平面上の円板で計算すると楽。"],
         solution=sol, meta=dict(R=R, F=Fl), figure=fig)
 
 

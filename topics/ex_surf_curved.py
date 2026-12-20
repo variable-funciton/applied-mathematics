@@ -112,7 +112,8 @@ def g_sph_scalar(rng):
                    rf"{st_} は {par} と表せる。面積分 $\displaystyle\iint_S\left({ftex}\right)dS$ を求めよ。",
                    distinct(val, PI, cands),
                    hints=[r"$\lvert\vec r_\theta\times\vec r_\varphi\rvert=a^2\sin\theta$(半径 $a$)。",
-                          r"$\int_0^{\pi/2}\sin\theta\cos^2\theta\,d\theta=\dfrac13$, $\int_0^{\pi/2}\sin^3\theta\,d\theta=\dfrac23$, $\int_0^{2\pi}\cos^2\varphi\,d\varphi=\pi$。"],
+                          (r"$\int_0^{\pi/2}\sin\theta\cos^2\theta\,d\theta=\dfrac13$, $\int_0^{\pi/2}\sin^3\theta\,d\theta=\dfrac23$, $\int_0^{2\pi}\cos^2\varphi\,d\varphi=\pi$。" if half else
+                           r"$\int_0^{\pi}\sin\theta\cos^2\theta\,d\theta=\dfrac23$, $\int_0^{\pi}\sin^3\theta\,d\theta=\dfrac43$, $\int_0^{2\pi}\cos^2\varphi\,d\varphi=\pi$。")],
                    solution=[rf"$\vec r_\theta\times\vec r_\varphi={a * a if a > 1 else ''}\sin\theta\,\left(\sin\theta\cos\varphi,\ \sin\theta\sin\varphi,\ \cos\theta\right)$ より "
                              rf"$dS={a * a if a > 1 else ''}\sin\theta\,d\theta d\varphi$",
                              rf"$S$ 上で ${ftex}={fpar}$",
@@ -174,7 +175,9 @@ def guided_sph_flux(rng):
                     rf"{st_} は {par} と表せる. ${Ftex}$ とし, $\vec n$ を外向きの単位法線ベクトルとする. 次の問いに答えよ.",
                     [Part(r"$\vec r_\theta\times\vec r_\varphi$ を求めよ.", N, [rf"$\vec r_\theta\times\vec r_\varphi={N}$(外向き)"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI),
-                          [r"$\vec n\,dS=(\vec r_\theta\times\vec r_\varphi)\,d\theta d\varphi$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI)}$$"])],
+                          [r"$\vec n\,dS=(\vec r_\theta\times\vec r_\varphi)\,d\theta d\varphi$ を使う。",
+                           rf"$\vec F\cdot(\vec r_\theta\times\vec r_\varphi)={sph_dot(a, p, q, r, c)}$",
+                           rf"$$\iint_S\vec F\cdot\vec n\,dS=\int_0^{{2\pi}}\!\!\int_0^{{{r'\frac{\pi}{2}' if half else r'\pi'}}}\vec F\cdot(\vec r_\theta\times\vec r_\varphi)\,d\theta d\varphi={unit_tex(val, PI)}$$"])],
                     meta=dict(st=st_, par=par, surf="sphere", a=a, half=half, F=(p, q, r, c), val=val, unit="pi"),
                     figure={"kind": "hemisphere3d" if half else "sphere3d", "R": a})
 
@@ -270,7 +273,9 @@ def guided_cyl_flux(rng):
                     rf"{st_} は {par} と表せる. ${Ftex}$ とし, $\vec n$ を外向きの単位法線ベクトルとする. 次の問いに答えよ.",
                     [Part(r"$\vec r_\varphi\times\vec r_z$ を求めよ.", N, [rf"$\vec r_\varphi\times\vec r_z={N}$(外向き)"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI),
-                          [r"$\vec n\,dS=(\vec r_\varphi\times\vec r_z)\,d\varphi dz$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI)}$$"])],
+                          [r"$\vec n\,dS=(\vec r_\varphi\times\vec r_z)\,d\varphi dz$ を使う。",
+                           rf"$\vec F\cdot(\vec r_\varphi\times\vec r_z)={cyl_dot(a, p, q, s)}$($\vec F$ の $z$ 成分は効かない)",
+                           rf"$$\iint_S\vec F\cdot\vec n\,dS=\int_0^{{{h}}}\!\!\int_0^{{2\pi}}\left({cyl_dot(a, p, q, s)}\right)d\varphi dz={unit_tex(val, PI)}$$"])],
                     meta=dict(st=st_, par=par, surf="cyl", a=a, h=h, F=(p, q, s, r, c), val=val, unit="pi"), figure={"kind": "cylinder3d", "a": a, "h": h})
 
 
@@ -356,7 +361,9 @@ def guided_cone_flux(rng):
                     rf"{st_} は {par} と表せる. ${Ftex}$ とし, $\vec n$ を $z$ 成分が正の単位法線ベクトルとする. 次の問いに答えよ.",
                     [Part(r"$\vec r_\rho\times\vec r_\varphi$ を求めよ.", N, [rf"$\vec r_\rho\times\vec r_\varphi={N}$"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI),
-                          [r"$\vec n\,dS=(\vec r_\rho\times\vec r_\varphi)\,d\rho d\varphi$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI)}$$"])],
+                          [r"$\vec n\,dS=(\vec r_\rho\times\vec r_\varphi)\,d\rho d\varphi$ を使う。",
+                           rf"$\vec F\cdot(\vec r_\rho\times\vec r_\varphi)={cone_dot(p, q, r, c)}$",
+                           rf"$$\iint_S\vec F\cdot\vec n\,dS=\int_0^{{2\pi}}\!\!\int_0^{{{h}}}\left({cone_dot(p, q, r, c)}\right)d\rho d\varphi={unit_tex(val, PI)}$$"])],
                     meta=dict(st=st_, par=par, surf="cone", h=h, F=(p, q, r, c), val=val, unit="pi"), figure={"kind": "cone3d", "h": h})
 
 
@@ -450,7 +457,9 @@ def guided_torus_flux(rng):
                     rf"{st_} は {par} と表せる. ${Ftex}$ とし, $\vec n$ を外向きの単位法線ベクトルとする. 次の問いに答えよ.",
                     [Part(r"$\vec r_u\times\vec r_v$ を求めよ.", N, [rf"$\vec r_u\times\vec r_v={N}$(外向き)"]),
                      Part(r"$\displaystyle\iint_S\vec F\cdot\vec n\,dS$ を求めよ.", unit_tex(val, PI2),
-                          [r"$\vec n\,dS=(\vec r_u\times\vec r_v)\,du\,dv$ を使う。", rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI2)}$$"])],
+                          [r"$\vec n\,dS=(\vec r_u\times\vec r_v)\,du\,dv$ を使う(トーラス面は閉曲面なので, ガウスの発散定理を使ってもよい)。",
+                           rf"$\nabla\cdot\vec F={p + q + s}$, トーラスの体積は $2\pi^2Rr^2=2\pi^2\cdot{R}\cdot{r * r}$ なので",
+                           rf"$$\iint_S\vec F\cdot\vec n\,dS={unit_tex(val, PI2)}$$"])],
                     meta=dict(st=st_, par=par, surf="torus", R=R, r=r, F=(p, q, s, d1, d3), val=val, unit="pi2"), figure={"kind": "torus3d", "R": R, "r": r})
 
 
