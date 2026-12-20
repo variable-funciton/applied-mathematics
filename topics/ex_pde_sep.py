@@ -273,9 +273,9 @@ def guided_2nd(rng):
     return ExamItem("変数分離法(2階)",
                     rf"次の問題について, 以下の問いに答えよ. $$" + system(1, 1, B, 1, gt, cs, as_) + "$$",
                     [Part(r"$u=X(x)Y(y)$ とおき, $\dfrac{X^{\prime}}{X}" + cterm(B, "") + r"=\lambda\ (\lambda\neq0)$ とする. $X(0)=Y(0)=1$ をみたす $X$, $Y$ を $\lambda$ を用いて表せ.",
-                          r"X=e^{(\lambda" + cterm(-B, "") + r")x},\ Y=e^{\frac{" + Gt + r"}{\lambda}}",
+                          r"X=e^{(\lambda" + cterm(-B, "") + r")x},\ Y=e^{\frac{1}{\lambda}\left(" + Gt + r"\right)}",
                           [r"代入して $XY$ で割ると $\left(\dfrac{X^{\prime}}{X}" + cterm(B, "") + r"\right)\dfrac{Y^{\prime}}{Y}=" + gt + "$。",
-                           r"$\dfrac{Y^{\prime}}{Y}=\dfrac{" + gt + r"}{\lambda}$ より $Y=e^{\frac{1}{\lambda}\int_0^y" + gs(gt) + r"\,ds}=e^{\frac{" + Gt + r"}{\lambda}}$。"]),
+                           r"$\dfrac{Y^{\prime}}{Y}=\dfrac{" + gt + r"}{\lambda}$ より $Y=e^{\frac{1}{\lambda}\int_0^y" + gs(gt) + r"\,ds}=e^{\frac{1}{\lambda}\left(" + Gt + r"\right)}$。"]),
                      Part(r"初期条件の各項に対応する変数分離形の解を重ね合わせて, $u(x,y)$ を求めよ.", rf"u(x,y)={ok}",
                           sol2_lines(1, B, gt, Gc, Gb, as_, ok)[1:])], meta=dict(B=B, gk=gk, k=k, cs=cs, as_=as_))
 
