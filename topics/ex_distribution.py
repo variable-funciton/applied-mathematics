@@ -196,13 +196,13 @@ def g_transform(rng):
         cands = [(rf"{cc}e^{{{a if a > 1 else ''}s}}", r"第2移動法則:$\mathcal L[f(t-a)U(t-a)]=e^{-as}F(s)$。符号はマイナス。"), (cc or "1", r"$\mathcal L[\delta]=1$ だが, $t=a$ にずれると $e^{-as}$ が掛かる。"),
                  (rf"\frac{{{c}}}{{s}}e^{{-{a if a > 1 else ''}s}}", r"$\frac1s$ はステップ関数の変換。$\mathcal L[\delta]=1$。")]
         q = rf"$\mathcal L[{cc}\delta(t-{a})]$ を求めよ。"
-        sol = [rf"$\int_0^\infty {cc}\delta(t-{a})e^{{-st}}dt={cc}e^{{-{a}s}}$。"]
+        sol = [rf"$\int_0^\infty {cc}\delta(t-{a})e^{{-st}}dt={ok}$($t={a}$ は積分区間の内部)。"]
     else:
         ok = rf"{cc}e^{{-i{a if a > 1 else ''}\omega}}"
         cands = [(rf"{cc}e^{{i{a if a > 1 else ''}\omega}}", r"$F(\omega)=\int f(t)e^{-i\omega t}dt$:符号はマイナス。"), (cc or "1", r"$t=a$ にずれると $e^{-ia\omega}$ が掛かる。"),
                  (rf"{2 * c}\pi\delta(\omega-{a})", r"これは $e^{iat}$ のフーリエ変換の形。")]
         q = rf"フーリエ変換 $F(\omega)=\displaystyle\int_{{-\infty}}^{{\infty}}f(t)e^{{-i\omega t}}dt$ で, $f(t)={cc}\delta(t-{a})$ のフーリエ変換を求めよ。"
-        sol = [rf"$\int {cc}\delta(t-{a})e^{{-i\omega t}}dt={cc}e^{{-i{a}\omega}}$。"]
+        sol = [rf"$\int {cc}\delta(t-{a})e^{{-i\omega t}}dt={ok}$。"]
     return Problem("デルタ関数の変換", "基本", q, distinct(ok, cands), hints=[r"$\int\delta(t-a)g(t)\,dt=g(a)$ で $g$ を $e^{-st}$ や $e^{-i\omega t}$ とする。"],
                    solution=sol, meta=dict(kind=kind, a=a, c=c))
 

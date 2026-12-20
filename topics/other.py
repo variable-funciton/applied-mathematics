@@ -35,7 +35,7 @@ TESTF = {
 
 
 def tab_delta():
-    st.info("デルタ関数 δ(t) は「t = 0 にだけ集中した、面積 1 のパルス」。普通の関数ではないが、"
+    st.info("デルタ関数 δ(t) は「t = 0 にだけ集中した, 面積 1 のパルス」。普通の関数ではないが, "
             "**面積 1 のまま幅を細くしていく関数の列**(モデル関数)の極限として扱える。")
     st.latex(r"\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,dt=1,\qquad "
              r"\lim_{\varepsilon\to0}\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,g(t)\,dt=g(0),\qquad "
@@ -75,28 +75,31 @@ def tab_delta():
         fig.add_hline(y=1, line=dict(color=GRAY, dash="dash"), annotation_text="F[δ] = 1")
         layout(fig, title="フーリエ変換(ε → 0 ですべての ω で 1 に)", xlab="ω", height=380, yrange=(-0.3, 1.2))
         show(fig)
-    st.caption("ε を小さくすると、δ_ε は高く細くなり、∫δ_ε g dt は g(0) に近づく。"
-               "δ はすべての周波数を同じ強さで含む(白色)。ガウス型は「⑤ 偏微分方程式」の熱核、"
+    st.caption("ε を小さくすると, δ_ε は高く細くなり, ∫δ_ε g dt は g(0) に近づく。"
+               "δ はすべての周波数を同じ強さで含む(白色)。ガウス型は「⑤ 偏微分方程式」の熱核, "
                "ローレンツ型は上半平面のポアソン核と同じ形。")
     with st.expander("練習問題"):
-        st.markdown("**問1** $\\displaystyle\\int_{-\\infty}^{\\infty}\\delta(t-2)(t^2+1)\\,dt$、"
+        st.markdown("**問1** $\\displaystyle\\int_{-\\infty}^{\\infty}\\delta(t-2)(t^2+1)\\,dt$, "
                     "$\\mathcal L[\\delta(t-3)]$ を求めよ。")
-        st.markdown("**問2** 単位ステップ関数 U(t) の導関数が δ(t) と考えられる理由を、モデル関数で説明せよ。")
+        st.markdown("**問2** 単位ステップ関数 U(t) の導関数が δ(t) と考えられる理由を, モデル関数で説明せよ。")
         if st.toggle("解答・解説を表示", key="pr_other_80"):
             st.markdown("**答1**")
             st.latex(r"2^2+1=5,\qquad e^{-3s}")
             st.markdown("**答2**")
-            st.write("矩形モデル δ_ε の積分 $\\int_{-\\infty}^t\\delta_\\varepsilon$ は、幅 ε で 0 から 1 へ直線的に上がる関数。"
+            st.write("矩形モデル δ_ε の積分 $\\int_{-\\infty}^t\\delta_\\varepsilon$ は, 幅 ε で 0 から 1 へ直線的に上がる関数。"
                      "ε → 0 で U(t) になる。")
 
 
 # ============================================================
 def tab_series_vs_transform():
-    st.info("周期 T のパルス列のフーリエ係数は、1個のパルスのフーリエ変換の値を飛び飛びに拾ったもの。"
-            "T → ∞(周期がなくなる)で、線スペクトルの間隔が詰まり、級数が積分(フーリエ変換)になる。")
+    st.info("周期 $T$ のパルス列のフーリエ係数は, 1個のパルスのフーリエ変換の値を飛び飛びに拾ったもの。"
+            "$T\\to\\infty$(周期がなくなる)で, 線スペクトルの間隔が詰まり, 級数が積分(フーリエ変換)になる。")
     st.latex(r"c_n=\frac1T\int_{-T/2}^{T/2}f(t)e^{-in\omega_0t}dt=\frac1TF(n\omega_0),\quad \omega_0=\frac{2\pi}{T}")
     st.latex(r"f(t)=\sum_n c_ne^{in\omega_0t}=\frac{1}{2\pi}\sum_nF(n\omega_0)e^{in\omega_0t}\,\omega_0\ "
              r"\xrightarrow{T\to\infty}\ \frac{1}{2\pi}\int_{-\infty}^{\infty}F(\omega)e^{i\omega t}d\omega")
+    st.caption("ここで $f$ は1個のパルス($|t|\\ge\\dfrac T2$ で $0$)で, パルス列はそれを周期 $T$ でくり返したもの。"
+               "$c_n=\\dfrac1TF(n\\omega_0)$ はこの条件のもとで成り立つ。最後の極限は, 和を積分の近似(区分求積)とみた形式的な計算である"
+               "(きちんとした証明は ③ フーリエ解析のフーリエの積分定理)。")
     T = st.slider("周期 T", 1.5, 30.0, 4.0, 0.5, key="sv_T")
     w0 = 2 * PI / T
     F = lambda w: np.where(np.abs(w) < 1e-12, 1.0, 2 * np.sin(w / 2) / np.where(w == 0, 1, w))  # noqa: E731
@@ -118,4 +121,4 @@ def tab_series_vs_transform():
     fig.add_trace(go.Scatter(x=wn, y=F(wn), mode="markers", marker=dict(color=C2, size=5), showlegend=False))
     layout(fig, title=f"線スペクトルの間隔 ω₀ = 2π/T = {w0:.3f}", xlab="ω", height=360)
     show(fig)
-    st.caption("T を大きくすると、線(赤)が F(ω)(灰色)の上にびっしり並んでいく。")
+    st.caption("$T$ を大きくすると, 線(赤)が $F(\\omega)=\\dfrac{2\\sin(\\omega/2)}{\\omega}$(灰色, 幅 $1$ のパルス)の上にびっしり並んでいく。")

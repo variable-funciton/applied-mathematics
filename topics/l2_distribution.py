@@ -29,6 +29,15 @@ TEST = {
 }
 
 
+
+def _val(p):
+    """∫_0^1 x^(p-1) dx = 1/p を分数と小数で表示(p = 1 - α など)"""
+    from fractions import Fraction
+    fr = Fraction(p).limit_denominator(100)
+    inv = 1 / fr
+    ex = str(inv.numerator) if inv.denominator == 1 else rf"\dfrac{{{inv.numerator}}}{{{inv.denominator}}}"
+    return f"$={ex}" + ("$" if inv.denominator == 1 else rf"\approx{float(inv):.3g}$")
+
 def riemann_inner(f, g, n, a=-PI, b=PI):
     """ベクトルの内積に Δx を掛けたもの Σ f(x_k) g(x_k) Δx(中点)"""
     dx = (b - a) / n
@@ -73,9 +82,9 @@ def tab_l2_distribution():
     x = np.linspace(-PI, PI, 4001)
     exact = float(trapz(f(x) * g(x), x))
     nf, ng = np.sqrt(float(trapz(f(x) ** 2, x))), np.sqrt(float(trapz(g(x) ** 2, x)))
-    c[0].metric(f"Σ f(x_k) g(x_k) Δx(n = {n})", f"{approx:.5f}")
-    c[0].metric("(f, g) = ∫ f g dx", f"{exact:.5f}")
-    c[0].metric("cos θ = (f, g) / (‖f‖ ‖g‖)", f"{exact / (nf * ng):.4f}")
+    c[0].metric(f"$\\sum f(x_k)g(x_k)\\,\\Delta x$($n={n}$)", f"{approx:.5f}")
+    c[0].metric(r"$(f,g)=\int fg\,dx$", f"{exact:.5f}")
+    c[0].metric(r"$\cos\theta=\dfrac{(f,g)}{\lVert f\rVert\,\lVert g\rVert}$", f"{exact / (nf * ng):.4f}")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=x, y=f(x), name=f"f(x) = {fn}", line=dict(color=C1)))
     fig.add_trace(go.Scatter(x=x, y=g(x), name=f"g(x) = {gn}", line=dict(color=C2)))
@@ -110,8 +119,8 @@ def tab_l2_distribution():
     al = c[0].select_slider("α", [0.2, 0.3, 0.4, 0.45, 0.5, 0.6, 0.75, 0.9, 1.0, 1.2], 0.4, key="l2d_al")
     epss = np.logspace(-8, -0.01, 300)
     i1, i2 = int_power(epss, al), int_power(epss, 2 * al)
-    c[0].markdown(f"- $\\int_0^1 x^{{-\\alpha}}dx$:{'有限 ' + f'$= {1 / (1 - al):.3g}$' if al < 1 else '発散'}\n"
-                  f"- $\\int_0^1 x^{{-2\\alpha}}dx$:{'有限 ' + f'$= {1 / (1 - 2 * al):.3g}$' if 2 * al < 1 else '発散'}\n\n"
+    c[0].markdown(f"- $\\int_0^1 x^{{-\\alpha}}dx$:{'有限 ' + _val(1 - al) if al < 1 else '発散'}\n"
+                  f"- $\\int_0^1 x^{{-2\\alpha}}dx$:{'有限 ' + _val(1 - 2 * al) if 2 * al < 1 else '発散'}\n\n"
                   f"→ $x^{{-{al}}}$ は $L^2(0,1)$ に{'**入る**' if 2 * al < 1 else '**入らない**'}。")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=epss, y=i1, name="∫_ε^1 x^(−α) dx(L¹)", line=dict(color=C1)))
@@ -144,9 +153,9 @@ def tab_l2_distribution():
     phi = TEST[tn][0]
     x = np.linspace(-8, 8, 160001)
     de = delta_eps(x, eps)
-    c[0].metric("∫ δ_ε dx(面積)", f"{float(trapz(de, x)):.5f}")
-    c[0].metric("⟨δ_ε, φ⟩ → φ(0)", f"{float(trapz(de * phi(x), x)):.5f}", f"φ(0) = {float(phi(np.array(0.0))):.5f}", delta_color="off")
-    c[0].metric("‖δ_ε‖² = ∫ δ_ε² dx", f"{float(trapz(de ** 2, x)):.4f}", f"1/(2√π ε) = {delta_eps_norm2(eps):.4f}", delta_color="off")
+    c[0].metric(r"$\int\delta_\varepsilon\,dx$(面積)", f"{float(trapz(de, x)):.5f}")
+    c[0].metric(r"$\langle\delta_\varepsilon,\varphi\rangle\to\varphi(0)$", f"{float(trapz(de * phi(x), x)):.5f}", f"φ(0) = {float(phi(np.array(0.0))):.5f}", delta_color="off")
+    c[0].metric(r"$\lVert\delta_\varepsilon\rVert^2=\int\delta_\varepsilon^2\,dx$", f"{float(trapz(de ** 2, x)):.4f}", f"1/(2√π ε) = {delta_eps_norm2(eps):.4f}", delta_color="off")
     xs = np.linspace(-3, 3, 3001)
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=xs, y=delta_eps(xs, eps), name="δ_ε(x)(面積 1)", line=dict(color=C1)))
@@ -173,8 +182,8 @@ def tab_l2_distribution():
     nn = c[0].select_slider("n", [1, 2, 4, 8, 16, 32, 64], 4, key="l2d_sn")
     x = np.linspace(-PI, PI, 40001)
     phi = lambda s: np.exp(-s ** 2) * (1 + s)  # noqa: E731
-    c[0].metric("‖sin nx‖²", f"{float(trapz(np.sin(nn * x) ** 2, x)):.5f}", "π = 3.14159", delta_color="off")
-    c[0].metric("⟨sin nx, φ⟩", f"{float(trapz(np.sin(nn * x) * phi(x), x)):.6f}")
+    c[0].metric(r"$\lVert\sin nx\rVert^2$", f"{float(trapz(np.sin(nn * x) ** 2, x)):.5f}", "π = 3.14159", delta_color="off")
+    c[0].metric(r"$\langle\sin nx,\varphi\rangle$", f"{float(trapz(np.sin(nn * x) * phi(x), x)):.6f}")
     fig = go.Figure()
     fig.add_trace(go.Scatter(x=x, y=np.sin(nn * x), name="sin nx", line=dict(color=C1, width=1)))
     fig.add_trace(go.Scatter(x=x, y=phi(x), name="φ(x) = (1 + x) e^{−x²}", line=dict(color=GRAY, dash="dash")))
