@@ -226,10 +226,10 @@ def tab_pinsky():
 | $d\ge4$ | ギブス現象($d=4$ まで) | 振幅が $R^{(d-3)/2}$ で大きくなる |
 """)
         st.markdown("- M. A. Pinsky, N. K. Stanton, P. E. Trapa, Fourier series of radial functions in several variables, "
-                    "J. Funct. Anal. 116 (1993).\n"
+                    "J. Funct. Anal. 116 (1993), 111–132.\n"
                     "- M. A. Pinsky, Introduction to Fourier Analysis and Wavelets, Brooks/Cole (2002).\n"
                     "- M. E. Taylor, The Gibbs phenomenon, the Pinsky phenomenon, and variants for eigenfunction expansions, "
-                    "Comm. PDE 27 (2002).\n"
+                    "Comm. PDE 27 (2002), 565–605.\n"
                     "- 「ピンスキー現象」の名前は J.-P. Kahane による(1995)。")
 
 
@@ -320,7 +320,7 @@ def tab_kuratsubo():
 | **倉坪現象** | $d\ge5$ | すべての有理点 | $S_\lambda f(x)-f(x)$ が $0$ に近づかない($d\ge6$ では $\lambda^{(d-5)/2}$ で大きくなる) |
 """)
     st.caption("$P_d=\\dfrac{a^{(d-3)/2}\\pi^{(d-4)/2}}{\\Gamma(d/2)}$($d=3$ では $\\frac{2}{\\pi}$)。一方 $d\\ge4$ では, "
-               "ほとんどすべての点(無理点の大部分)で $S_\\lambda f(x)\\to f(x)$ となる。有理点は稠密なので, "
+               "ほとんどすべての点(無理点の大部分)で $S_\\lambda f(x)\\to f(x)$ となる(倉坪・中井 2022, Theorem 1.5)。有理点は稠密なので, "
                "「収束しない点がいたるところにある」のに「ほとんどすべての点で収束する」。")
 
     c = st.columns(3)
@@ -383,7 +383,7 @@ def tab_kuratsubo():
                    "このように, 多次元フーリエ級数の収束は, 格子点の数え上げ(格子点問題)と深く結びついている。")
 
     with st.expander("文献"):
-        st.markdown("- S. Kuratsubo, J. Fourier Anal. Appl. 16 (2010), 52–59.\n"
+        st.markdown("- S. Kuratsubo, On pointwise convergence of Fourier series of the indicator function of $d$ dimensional ball, J. Fourier Anal. Appl. 16 (2010), 52–59.\n"
                     "- S. Kuratsubo, E. Nakai, K. Ootsubo, Generalized Hardy identity and relations to Gibbs–Wilbraham "
                     "and Pinsky phenomena, J. Funct. Anal. 259 (2010), 315–342.\n"
                     "- S. Kuratsubo, E. Nakai, Multiple Fourier series and lattice point problems, J. Funct. Anal. 282 (2022), 109272.")
