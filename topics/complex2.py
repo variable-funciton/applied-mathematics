@@ -31,7 +31,7 @@ def _plane(fig, m=3.0, height=480, title=None):
 # 1-1. 複素数と極形式
 # ============================================================
 def tab_polar():
-    st.info("複素数 $z=x+iy$ は平面上の点。極形式 $z=re^{i\\theta}$ で書くと、"
+    st.info("複素数 $z=x+iy$ は平面上の点。極形式 $z=re^{i\\theta}$ で書くと, "
             "**かけ算 = 長さのかけ算 + 角度の足し算**(回転と拡大)になる。")
     st.latex(r"z=x+iy=r(\cos\theta+i\sin\theta)=re^{i\theta},\qquad z_1z_2=r_1r_2e^{i(\theta_1+\theta_2)},\quad "
              r"\frac{z_1}{z_2}=\frac{r_1}{r_2}e^{i(\theta_1-\theta_2)}")
@@ -49,7 +49,7 @@ def tab_polar():
                                  textposition="top right", line=dict(color=C3, dash="dot"), name="z⁰, z¹, …, zⁿ"))
         res = z1 ** n
         st.latex(rf"z_1^{{{n}}}=r^{{{n}}}e^{{i{n}\theta}}={_polar_tex(res)}")
-        st.caption("|z₁| > 1 なら外へ広がる渦巻き、|z₁| < 1 なら内へ巻き込む渦巻き、|z₁| = 1 なら円周上を回る。")
+        st.caption("$|z_1|>1$ なら外へ広がる渦巻き, $|z_1|<1$ なら内へ巻き込む渦巻き, $|z_1|=1$ なら円周上を回る。")
     else:
         if not op.startswith("共役"):
             fig.add_trace(arrow(0, 0, z2.real, z2.imag, C2, "z₂"))
@@ -75,20 +75,20 @@ def tab_polar():
     show(fig)
     with st.expander("練習問題"):
         st.markdown("**問1** $(1+i)^{10}$ を求めよ。")
-        st.markdown("**問2** $z=1+\\sqrt3 i$ をかけると、平面上の点はどう動くか。")
+        st.markdown("**問2** $z=1+\\sqrt3 i$ をかけると, 平面上の点はどう動くか。")
         if st.toggle("解答・解説を表示", key="pr_complex2_76"):
             st.markdown("**答1**")
             st.latex(r"1+i=\sqrt2e^{i\pi/4}\ \Rightarrow\ (1+i)^{10}=32e^{i5\pi/2}=32i")
             st.markdown("**答2**")
-            st.write("$z=2e^{i\\pi/3}$ なので、**2倍に拡大して 60° 回転**。")
+            st.write("$z=2e^{i\\pi/3}$ なので, **$2$ 倍に拡大して $60^\\circ$ 回転**する。")
 
 
 # ============================================================
 # 1-2. 絶対値と偏角
 # ============================================================
 def tab_abs_arg():
-    st.info("絶対値はかけ算で積に、偏角はかけ算で和になる。偏角は 2π の整数倍だけ不定で、"
-            "−π < Arg z ≤ π にとったものを主値という。")
+    st.info("絶対値はかけ算で積に, 偏角はかけ算で和になる。偏角は $2\\pi$ の整数倍だけ不定で, "
+            "$-\\pi<\\mathrm{Arg}\\,z\\le\\pi$ にとったものを主値という($z\\ne0$)。")
     st.latex(r"|z_1z_2|=|z_1||z_2|,\quad \arg(z_1z_2)=\arg z_1+\arg z_2,\quad |z_1+z_2|\le|z_1|+|z_2|,\quad "
              r"\arg z=\mathrm{Arg}\,z+2n\pi")
     st.subheader("n 乗根")
@@ -114,7 +114,7 @@ def tab_abs_arg():
     with cB:
         st.dataframe([{"k": k, "w_k": fmt_c(w, 4), "偏角(度)": f"{np.degrees(np.angle(w)):.1f}"} for k, w in enumerate(roots)],
                      hide_index=True, width="stretch")
-        st.caption(f"n 乗根は円周上に等間隔(360°/{n} = {360 / n:.1f}°ごと)に並ぶ。")
+        st.caption(f"${n}$ 乗根は円周上に等間隔($\\dfrac{{360^\\circ}}{{{n}}}={360 / n:.1f}^\\circ$ ごと)に並ぶ。")
 
     st.subheader("三角不等式")
     c = st.columns(4)
@@ -127,12 +127,12 @@ def tab_abs_arg():
     fig.add_trace(arrow(0, 0, s.real, s.imag, C3, "z₁ + z₂"))
     _plane(fig, m=3, height=380)
     show(fig)
-    st.write(f"|z₁ + z₂| = **{abs(s):.4f}** ≤ |z₁| + |z₂| = **{abs(z1) + abs(z2):.4f}**"
-             "(等号は z₁, z₂ が同じ向きのとき)。")
+    st.write(f"$|z_1+z_2|={abs(s):.4f}\\le|z_1|+|z_2|={abs(z1) + abs(z2):.4f}$"
+             "(等号は $z_1,\\ z_2$ が同じ向きのとき。どちらかが $0$ のときも含む)。")
     with st.expander("練習問題"):
-        st.markdown("**問3** $z^3=8i$ を解け。")
+        st.markdown("**問1** $z^3=8i$ を解け。")
         if st.toggle("解答・解説を表示", key="pr_complex2_129"):
-            st.markdown("**答3**")
+            st.markdown("**答1**")
             st.latex(r"8i=8e^{i\pi/2}\ \Rightarrow\ z=2e^{i(\pi/6+2k\pi/3)}=\sqrt3+i,\ -\sqrt3+i,\ -2i")
 
 
@@ -150,8 +150,8 @@ HF = {
 
 
 def tab_holomorphic():
-    st.info("複素微分 $f'(z_0)=\\lim_{h\\to0}\\frac{f(z_0+h)-f(z_0)}{h}$ では、h が**どの方向から 0 に近づいても**"
-            "同じ値になる必要がある。これが成り立つ(正則な)関数は特別。")
+    st.info("複素微分 $f'(z_0)=\\lim_{h\\to0}\\frac{f(z_0+h)-f(z_0)}{h}$ では, $h$ が**どの方向から $0$ に近づいても**"
+            "同じ値になる必要がある。領域のすべての点で複素微分できる関数を**正則**という。")
     c = st.columns(4)
     name = c[0].selectbox("関数", list(HF), key="ch_f")
     x0 = c[1].slider("z₀ の実部", -1.5, 1.5, 0.8, 0.1, key="ch_x")
@@ -180,14 +180,14 @@ def tab_holomorphic():
         spread = float(np.nanmax(np.abs(Q - np.nanmean(Q))))
         st.metric("差分商のばらつき", f"{spread:.4f}")
         if fp is not None:
-            st.success(f"|h| を小さくすると、すべての方向で f′(z₀) = {fmt_c(fp(z0), 4)} に集まる → 正則。")
+            st.success(f"$|h|$ を小さくすると, すべての方向で $f'(z_0)={fmt_c(fp(z0), 4).replace('−', '-')}$ に集まる → この点で複素微分できる(この関数はどの点でもそうなので正則)。")
         else:
-            st.error("|h| を小さくしても、方向によって値が違う(円や線分に広がる) → 複素微分できない。")
-        st.caption("例:f = z̄ では (z̄₀ + h̄ − z̄₀)/h = h̄/h = e^{−2iφ} で、方向 φ により単位円を一周する。")
+            st.error("$|h|$ を小さくしても, 方向によって値が違う(円や線分に広がる) → 複素微分できない。")
+        st.caption("例:$f=\\bar z$ では $\\dfrac{(\\bar z_0+\\bar h)-\\bar z_0}{h}=\\dfrac{\\bar h}{h}=e^{-2i\\varphi}$($h=|h|e^{i\\varphi}$)で, 方向 $\\varphi$ により単位円を一周する。")
     with st.expander("練習問題"):
-        st.markdown("**問4** $f(z)=\\bar z$ が、どの点でも微分可能でないことを示せ。")
+        st.markdown("**問1** $f(z)=\\bar z$ が, どの点でも微分可能でないことを示せ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_182"):
-            st.markdown("**答4**")
+            st.markdown("**答1**")
             st.latex(r"\frac{\bar h}{h}=\begin{cases}1&(h\ \text{実数})\\-1&(h\ \text{純虚数})\end{cases}\ \Rightarrow\ \text{極限なし}")
 
 
@@ -206,8 +206,8 @@ CRF = {
 
 
 def tab_cauchy_riemann():
-    st.info("$f=u+iv$ が正則 ⇔ u, v がコーシー・リーマンの関係式を満たす。"
-            "このとき **u = 一定 と v = 一定 の曲線は直交**し、u, v はどちらも調和関数になる。")
+    st.info("$u,\\ v$ が $C^1$ 級のとき, $f=u+iv$ が正則 ⇔ $u,\\ v$ がコーシー・リーマンの関係式を満たす。"
+            "このとき **$u=$ 一定 と $v=$ 一定 の曲線は直交**し($f'\\ne0$ の点で), $u,\\ v$ はどちらも調和関数になる。")
     st.latex(r"\frac{\partial u}{\partial x}=\frac{\partial v}{\partial y},\qquad \frac{\partial u}{\partial y}=-\frac{\partial v}{\partial x},"
              r"\qquad f'(z)=u_x+iv_x,\qquad \Delta u=\Delta v=0")
     c = st.columns(3)
@@ -238,11 +238,11 @@ def tab_cauchy_riemann():
     fig.add_trace(go.Scatter(x=[x0], y=[y0], mode="markers", marker=dict(color="black", size=9), name="点"))
     layout(fig, height=520, equal=True, xlab="x", ylab="y", xrange=(-2, 2), yrange=(-2, 2))
     show(fig)
-    st.caption("正則なら、青(u の等高線)と赤(v の等高線)は直角に交わる(f′ ≠ 0 の点で)。")
+    st.caption("正則なら, 青($u$ の等高線)と赤($v$ の等高線)は直角に交わる($f'\\ne0$ の点で)。")
     with st.expander("練習問題"):
-        st.markdown("**問5** $u=x^2-y^2+2x$ を実部とする正則関数を求めよ。")
+        st.markdown("**問1** $u=x^2-y^2+2x$ を実部とする正則関数を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_235"):
-            st.markdown("**答5**")
+            st.markdown("**答1**")
             st.latex(r"v_y=u_x=2x+2\Rightarrow v=2xy+2y+\varphi(x),\ v_x=-u_y=2y\Rightarrow\varphi'=0")
             st.latex(r"f=(x^2-y^2+2x)+i(2xy+2y)+iC=z^2+2z+iC")
 
@@ -251,7 +251,7 @@ def tab_cauchy_riemann():
 # 1-6. 逆関数(多価性)
 # ============================================================
 def tab_inverse_fn():
-    st.info("$e^w=z$ や $w^2=z$ の解 $w=\\log z,\\ \\sqrt z$ は、z が原点のまわりを一周すると値が変わる(多価関数)。"
+    st.info("$e^w=z$ や $w^2=z$ の解 $w=\\log z,\\ \\sqrt z$ は, $z$ が原点のまわりを一周すると値が変わる(多価関数)。"
             "主値は偏角を $-\\pi<\\theta\\le\\pi$ に制限して1つに決めたもの。")
     st.latex(r"\log z=\log|z|+i\arg z=\mathrm{Log}\,z+2n\pi i,\qquad \sqrt z=\sqrt r\,e^{i\theta/2}\ (\text{2価}),\qquad "
              r"z^\alpha=e^{\alpha\log z}")
@@ -296,14 +296,14 @@ def tab_inverse_fn():
             _plane(fig, m=m, height=420, title="w 平面")
         show(fig)
     if period:
-        st.write(f"z が1周(360°)しても w は元に戻らず、{period}° 回って初めて戻る。")
+        st.write(f"$z$ が1周($360^\\circ$)しても $w$ は元に戻らず, ${period}^\\circ$ 回って初めて戻る。")
     else:
-        st.write(f"z が1周するごとに、log z の虚部は 2π ずつ増える(いま {np.radians(th) / (2 * PI):.2f} 周)。")
+        st.write(f"$z$ が1周するごとに, $\\log z$ の虚部は $2\\pi$ ずつ増える(いま ${np.radians(th) / (2 * PI):.2f}$ 周)。$z$ が何周しても元には戻らない。")
     with st.expander("練習問題"):
-        st.markdown("**問6** $\\log(-1)$、$\\mathrm{Log}\\,i$、$i^i$ の主値を求めよ。")
+        st.markdown("**問1** $\\log(-1)$, $\\log i$, $i^i$ の主値を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_293"):
-            st.markdown("**答6**")
-            st.latex(r"\log(-1)=(2n+1)\pi i,\quad \mathrm{Log}\,i=\frac\pi2i,\quad i^i=e^{i\,\mathrm{Log}\,i}=e^{-\pi/2}\approx0.2079")
+            st.markdown("**答1**")
+            st.latex(r"\mathrm{Log}(-1)=\pi i\ \ (\text{すべての値は }(2n+1)\pi i),\quad \mathrm{Log}\,i=\frac\pi2i,\quad i^i=e^{i\,\mathrm{Log}\,i}=e^{-\pi/2}\approx0.2079")
 
 
 # ============================================================
@@ -324,8 +324,8 @@ def path_int(f, z, dz):
 
 
 def tab_complex_integral():
-    st.info("複素積分は、曲線をパラメータ表示して $\\int f(z(t))z'(t)\\,dt$ を計算する。"
-            "正則関数なら、途中の道を変形しても(特異点をまたがなければ)値は変わらない。")
+    st.info("複素積分は, 曲線をパラメータ表示して $\\int f(z(t))z'(t)\\,dt$ を計算する。"
+            "正則関数なら, 端点を止めたまま途中の道を変形しても(特異点をまたがなければ)値は変わらない。")
     st.latex(r"\int_Cf(z)\,dz=\int_a^bf(z(t))\,z'(t)\,dt")
     c = st.columns(5)
     name = c[0].selectbox("関数", list(CIF), key="cint_f")
@@ -363,15 +363,15 @@ def tab_complex_integral():
     with cB:
         st.dataframe(rows, hide_index=True, width="stretch")
         if Fp is not None:
-            st.success(f"原始関数があるので、どの道でも F(B) − F(A) = {fmt_c(Fp(B) - Fp(A), 5)}")
+            st.success(f"原始関数 $F$ があるので, どの道でも $F(B)-F(A)={fmt_c(Fp(B) - Fp(A), 5).replace('−', '-')}$")
         elif name == "f = 1/z":
-            st.warning("原点をはさんで道を変えると、値が 2πi ≈ 6.2832i だけ変わる(log z の多価性)。")
+            st.warning("原点をはさんで道を変えると, 値が $2\\pi i\\approx6.2832i$ だけ変わる($\\log z$ の多価性)。")
         else:
-            st.error("z̄ は正則でないので、道によって値が変わる。")
+            st.error("$\\bar z$ は正則でないので, 道によって値が変わる。")
     with st.expander("練習問題"):
-        st.markdown("**問7** C:$z=t+it^2\\ (0\\le t\\le1)$ のとき $\\int_C z\\,dz$ と $\\int_C\\bar z\\,dz$ を求めよ。")
+        st.markdown("**問1** $C$:$z=t+it^2\\ (0\\le t\\le1)$ のとき $\\int_C z\\,dz$ と $\\int_C\\bar z\\,dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_360"):
-            st.markdown("**答7**")
+            st.markdown("**答1**")
             st.latex(r"\int_C z\,dz=\frac{(1+i)^2}{2}=i,\qquad \int_C\bar z\,dz=\int_0^1(t-it^2)(1+2it)\,dt=1+\frac{i}{3}")
 
 
@@ -409,8 +409,8 @@ def closed_curve(shape, R, c, n=20000):
 
 
 def tab_cauchy_theorem():
-    st.info("f が閉曲線 C とその内部で正則なら、$\\oint_C f\\,dz=0$。曲線の形はどうでもよい。"
-            "内部に特異点があると、値は特異点だけで決まる(形を変えても同じ)。")
+    st.info("$f$ が単純閉曲線 $C$(反時計回り)とその内部で正則なら, $\\oint_C f\\,dz=0$。曲線の形はどうでもよい。"
+            "内部に特異点があると, 値は特異点だけで決まる(特異点をまたがないように形を変えても同じ)。")
     st.latex(r"\oint_Cf(z)\,dz=0\quad(f\ \text{が}\ C\ \text{の内部で正則}),\qquad \oint_C\frac{dz}{z-a}=2\pi i\quad(a\ \text{が内部})")
     c = st.columns(5)
     name = c[0].selectbox("関数", list(CTF), index=2, key="ct_f")
@@ -434,19 +434,28 @@ def tab_cauchy_theorem():
     cA, cB = st.columns([3, 2])
     with cA:
         show(fig)
+    on_curve = any(np.min(np.abs(z - s)) < 0.02 for s in sing)
     with cB:
-        st.latex(r"\oint_Cf\,dz\approx " + fmt_c(val, 5).replace("−", "-"))
+        if on_curve:
+            st.warning("曲線 $C$ が特異点の上(またはすぐそば)を通るので, 積分は定義されない(広義積分としても発散する)。"
+                       "大きさか中心を少し変えよう。")
+            show_val = False
+        else:
+            show_val = True
+        if show_val:
+            st.latex(r"\oint_Cf\,dz\approx " + fmt_c(val, 5).replace("−", "-"))
         if name.startswith("f = z̄"):
             st.latex(rf"2i\times(\text{{面積}})={fmt_c(2j * area, 5)}".replace("−", "-"))
-            st.caption("z̄ は正則でないので 0 にならない。グリーンの定理から $\\oint\\bar z\\,dz=2i\\times$面積。")
+            st.caption("$\\bar z$ は正則でないので $0$ にならない。グリーンの定理から $\\oint\\bar z\\,dz=2i\\times(\\text{面積})$。")
         elif name == "f = 1/z²":
-            st.caption("原点を囲んでも 0(原始関数 −1/z が1価なので)。留数が 0 の例。")
+            st.caption("原点を囲んでも $0$(原始関数 $-\\dfrac1z$ が1価なので)。留数が $0$ の例。")
         else:
-            st.caption("特異点を囲めば 2πi ≈ 6.28319i、囲まなければ 0。形を変えても変わらない。")
+            st.caption("特異点を囲めば $2\\pi i\\approx6.28319i$, 囲まなければ $0$。形を変えても変わらない。")
     with st.expander("グリーンの定理からの証明"):
         st.latex(r"\oint_C f\,dz=\oint_C(u\,dx-v\,dy)+i\oint_C(v\,dx+u\,dy)"
                  r"=\iint_D(-v_x-u_y)\,dxdy+i\iint_D(u_x-v_y)\,dxdy=0")
-        st.caption("最後はコーシー・リーマンの関係式による。(① ベクトル解析のグリーンの定理とつながる)")
+        st.caption("最後はコーシー・リーマンの関係式による(① ベクトル解析のグリーンの定理とつながる)。"
+                   "グリーンの定理を使うので $f'$ が連続と仮定した証明。この仮定がなくても成り立つ(グルサの定理)。")
 
 
 # ============================================================
@@ -463,8 +472,8 @@ CFF = {
 
 
 def tab_cauchy_formula():
-    st.info("正則関数の値は、まわりの閉曲線上の値だけで決まる。導関数も同様に積分で表せる"
-            "(正則関数は何回でも微分できる)。")
+    st.info("正則関数の値は, まわりの閉曲線上の値だけで決まる。導関数も同様に積分で表せる"
+            "(正則関数は何回でも微分できる)。$f$ は $C$ とその内部で正則, $a$ は $C$ の内部の点とする。")
     st.latex(r"f(a)=\frac{1}{2\pi i}\oint_C\frac{f(z)}{z-a}dz,\qquad f^{(n)}(a)=\frac{n!}{2\pi i}\oint_C\frac{f(z)}{(z-a)^{n+1}}dz")
     c = st.columns(5)
     name = c[0].selectbox("f(z)", list(CFF), key="cf_f")
@@ -492,16 +501,18 @@ def tab_cauchy_formula():
     with cB:
         st.latex(rf"\frac{{{factorial(n)}}}{{2\pi i}}\oint_C\frac{{f(z)}}{{(z-a)^{{{n + 1}}}}}dz\approx " + fmt_c(val, 6).replace("−", "-"))
         st.latex(rf"f^{{({n})}}(a)=" + fmt_c(exact, 6).replace("−", "-"))
-        if not inside:
-            st.warning("a が C の外にあるので、積分は 0(被積分関数が C の内部で正則)。")
+        if abs(abs(a) - R) < 0.05:
+            st.warning("$a$ が $C$ の上(またはすぐそば)にあるので, 積分は定義されない(数値は意味をもたない)。")
+        elif not inside:
+            st.warning("$a$ が $C$ の外にあるので, 積分は $0$(被積分関数が $C$ の内部で正則)。")
         elif "z − 3" in name and R > 3:
-            st.error("C の内部に f の特異点 z = 3 があるので、積分表示は成り立たない。")
+            st.error("$C$ の内部に $f$ の特異点 $z=3$ があるので, 積分表示は成り立たない。")
         else:
             st.success("一致。")
     with st.expander("練習問題"):
-        st.markdown("**問8** $\\displaystyle\\oint_{|z|=2}\\frac{e^z}{(z-1)^3}dz$ を求めよ。")
+        st.markdown("**問1** $\\displaystyle\\oint_{|z|=2}\\frac{e^z}{(z-1)^3}dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_488"):
-            st.markdown("**答8**")
+            st.markdown("**答1**")
             st.latex(r"\frac{2\pi i}{2!}f''(1)=\pi i\,e")
 
 
@@ -525,8 +536,8 @@ def taylor_coeffs(f, c, rho, N, M=1024):
 
 
 def tab_expansion():
-    st.info("正則関数は、点 c のまわりでテイラー級数に展開できる。収束半径は **c から一番近い特異点までの距離**。"
-            "実軸上だけ見ていてもわからない(1/(1+z²) は実数全体でなめらかなのに、収束半径は 1)。")
+    st.info("正則関数は, 点 $c$ のまわりでテイラー級数に展開できる。収束半径は **$c$ から一番近い特異点までの距離**。"
+            "実軸上だけ見ていてもわからない($\\dfrac{1}{1+z^2}$ は実数全体でなめらかなのに, $z=0$ のまわりの収束半径は $1$)。")
     st.latex(r"f(z)=\sum_{n=0}^{\infty}a_n(z-c)^n,\qquad a_n=\frac{f^{(n)}(c)}{n!}=\frac{1}{2\pi i}\oint\frac{f(z)}{(z-c)^{n+1}}dz")
     c = st.columns(4)
     name = c[0].selectbox("関数", list(EXF), index=2, key="ex_f")
@@ -537,7 +548,8 @@ def tab_expansion():
     cc = complex(cx, cy)
     Rc = min((abs(s - cc) for s in E["sing"]), default=np.inf)
     if name.startswith("Log"):
-        st.caption("Log(1+z) の主値は z ≤ −1 の実軸で不連続なので、中心は z = −1 から離しておく。")
+        st.caption("$\\mathrm{Log}(1+z)$ は $z\\le-1$ の実軸(切断線)で不連続。中心が実軸上にないと, 収束円が切断線にかかる部分では, "
+                   "級数は主値ではなく, 切断線をまたいで連続につないだ値($2\\pi i$ ずれた値)に収束する。図の誤差が大きく見えるのはそのため。")
     if Rc < 0.05:
         st.warning("中心が特異点に近すぎます。")
         return
@@ -576,14 +588,14 @@ def tab_expansion():
         f2.add_trace(go.Scatter(x=xr, y=Sr, mode="lines", line=dict(color=C1, width=2), name=f"S_{N}(x)"))
         layout(f2, title="実軸上で比べる", xlab="x", height=500, yrange=(-3, 4))
         show(f2)
-        st.caption("収束円の内側では N を増やすと誤差が 0 に、外側では発散する。")
+        st.caption("収束円の内側では $N$ を増やすと誤差が $0$ に, 外側では発散する。")
     with st.expander("ローラン展開"):
-        st.write("特異点のまわりでは、負のべきも含むローラン級数に展開する。展開の形は領域で変わる。例:")
+        st.write("特異点のまわりでは, 負のべきも含むローラン級数に展開する。展開の形は領域で変わる。例:")
         st.latex(r"\frac{1}{z(1-z)}=\frac1z+1+z+z^2+\cdots\ (0<|z|<1),\qquad "
                  r"\frac{1}{z(1-z)}=-\frac{1}{z^2}-\frac{1}{z^3}-\cdots\ (|z|>1)")
-        st.caption("$\\frac1z$ の係数が留数(0 < |z| < 1 の展開で 1)。")
+        st.caption("$\\frac1z$ の係数が $z=0$ での留数($0<|z|<1$ の展開で $1$)。$|z|>1$ の展開の係数は留数ではない。")
     with st.expander("練習問題"):
-        st.markdown("**問9** $\\dfrac{1}{1+z^2}$ を $z=0$ のまわりで展開し、収束半径を求めよ。")
+        st.markdown("**問1** $\\dfrac{1}{1+z^2}$ を $z=0$ のまわりで展開し, 収束半径を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_570"):
-            st.markdown("**答9**")
+            st.markdown("**答1**")
             st.latex(r"1-z^2+z^4-\cdots,\quad R=1\ (\text{特異点}\ \pm i\ \text{までの距離})")

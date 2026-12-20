@@ -30,8 +30,8 @@ def _gradient(i, n, base):
 
 
 def tab_mapping():
-    st.info("z 平面の格子が、w = f(z) でどう曲がるかを見る。"
-            "f′(z) ≠ 0 の点では**格子の直交(角度)が保たれる**(等角写像)。")
+    st.info("$z$ 平面の格子が, $w=f(z)$ でどう曲がるかを見る。"
+            "$f$ が正則で $f'(z)\\ne0$ の点では**格子の直交(角度)が保たれる**(等角写像)。")
     c1, c2 = st.columns(2)
     name = c1.selectbox("写像", list(MAPS), key="cm_map")
     grid = c2.radio("z 平面の図形", ["直交格子", "極座標格子"], horizontal=True, key="cm_grid")
@@ -117,8 +117,8 @@ def tab_mapping():
         figw.add_trace(go.Scatter(x=wc.real, y=wc.imag, mode="lines", fill="toself",
                                   fillcolor="rgba(255,127,14,0.25)", line=dict(color=C4, width=3),
                                   name="翼型"))
-        st.caption("z = 1 を通り、z = −1 を内側に含む円は、尖った後縁をもつ翼の形に写る"
-                   "(z = 1 では f′(z) = 1 − 1/z² = 0 なので角度が保たれず、尖る)。")
+        st.caption("$z=1$ を通り, $z=-1$ を内側に含む円は, 尖った後縁をもつ翼の形に写る"
+                   "($z=1$ では $f'(z)=1-\\dfrac{1}{z^2}=0$ なので角度が保たれず, 尖る)。")
 
     layout(figz, title="z 平面", height=480, equal=True, xlab="x = Re z", ylab="y = Im z")
     layout(figw, title="w 平面", height=480, equal=True, xlab="u = Re w", ylab="v = Im w")
@@ -129,22 +129,22 @@ def tab_mapping():
         show(figw)
 
     if np.isfinite(fp) and np.isfinite(w0):
-        st.write(f"z₀ = {fmt_c(z0, 2)} で f′(z₀) ≈ **{fmt_c(fp, 3)}** → 近くの図形は "
-                 f"**{abs(fp):.3f} 倍**に拡大され、**{np.degrees(np.angle(fp)):.1f}°** 回転する"
-                 "(緑とオレンジの十字が、直交したまま写っていることを確かめよう)。")
+        st.write(f"$z_0={fmt_c(z0, 2).replace('−', '-')}$ で $f'(z_0)\\approx{fmt_c(fp, 3).replace('−', '-')}$ → 近くの図形は "
+                 f"$|f'(z_0)|\\approx{abs(fp):.3f}$ 倍に拡大され, $\\arg f'(z_0)\\approx{np.degrees(np.angle(fp)):.1f}^\\circ$ 回転する"
+                 "(緑とオレンジの十字が, 直交したまま写っていることを確かめよう)。")
     if np.isfinite(fp) and abs(fp) < 0.05:
-        st.warning("f′(z₀) ≈ 0 の点(臨界点)の近くでは角度が保たれません。"
-                   "例えば w = z² では原点で角度が2倍になります。")
+        st.warning("$f'(z_0)\\approx0$ の点(臨界点)の近くでは角度が保たれません。"
+                   "例えば $w=z^2$ では原点で角度が $2$ 倍になります。")
 
     with st.expander("練習問題"):
-        st.markdown("**問1** $w=z^2$ で、直線 $x=1$ はどんな曲線に写るか。")
-        st.markdown("**問2** $w=\\frac1z$ で、円 $|z-1|=1$(原点を通る)はどんな図形に写るか。")
+        st.markdown("**問1** $w=z^2$ で, 直線 $x=1$ はどんな曲線に写るか。")
+        st.markdown("**問2** $w=\\frac1z$ で, 円 $|z-1|=1$(原点を通る)はどんな図形に写るか。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_139"):
             st.markdown("**答1**")
             st.latex(r"z=1+iy\ \Rightarrow\ w=(1-y^2)+2iy,\quad u=1-\frac{v^2}{4}\ (\text{左に開いた放物線})")
             st.markdown("**答2**")
-            st.write("原点を通る円は直線に写る。$z=2$ → $w=\\frac12$、$z=1\\pm i$ → $w=\\frac{1\\mp i}{2}$ より、"
-                     "**直線 $u=\\frac12$**。(極座標格子で試してみよう)")
+            st.write("原点を通る円は直線に写る($z=0$ は $w=\\infty$ に写る)。$z=2$ → $w=\\frac12$, $z=1\\pm i$ → $w=\\frac{1\\mp i}{2}$ より, "
+                     "**直線 $u=\\frac12$**(極座標格子で試してみよう)。")
 
 
 # ---------- 定義域の色付け ----------
@@ -179,8 +179,8 @@ def color_image(f, R, n=480):
 
 
 def tab_domain_coloring():
-    st.info("各点 z を、**f(z) の偏角を色**、**|f(z)| を明るさの縞**で塗る。"
-            "零点のまわりでは色が 赤→黄→緑→青→紫 と反時計回りに回り、極のまわりでは逆回りになる。")
+    st.info("各点 $z$ を, **$f(z)$ の偏角を色**, **$|f(z)|$ を明るさの縞**で塗る。"
+            "零点のまわりでは色が 赤→黄→緑→青→紫 と反時計回りに回り, 極のまわりでは逆回りになる($m$ 位なら $m$ 回)。")
     c1, c2 = st.columns(2)
     name = c1.selectbox("関数", list(DC), index=4, key="dc_f")
     R = c2.slider("表示範囲 |Re z|, |Im z| ≤", 1.0, 5.0, 2.0, 0.5, key="dc_R")
@@ -219,23 +219,24 @@ def tab_domain_coloring():
     P = -sum(m for _, m in inside if m < 0)
     on = any(abs(abs(p - c) - r) < 0.03 for p, _ in D["zp"])
     m1, m2, m3 = st.columns(3)
-    m1.metric("C の内側の零点の個数 Z", Z)
-    m2.metric("C の内側の極の個数 P", P)
-    m3.metric("C を一周したときの色の回転数", "—" if on else f"{round(wind, 3) + 0.0:.3f}")
+    m1.metric("$C$ の内側の零点の個数 $Z$(位数も数える)", Z)
+    m2.metric("$C$ の内側の極の個数 $P$(位数も数える)", P)
+    m3.metric("$C$ を一周したときの色の回転数", "—" if on else f"{round(wind, 3) + 0.0:.3f}")
     st.latex(r"\text{偏角の原理:}\quad \frac{1}{2\pi i}\oint_C\frac{f'(z)}{f(z)}dz"
              r"=\frac{1}{2\pi}\Delta_C\arg f(z)=Z-P")
+    st.caption("$f$ が $C$ とその内部で極以外は正則(有理型)で, $C$ の上に零点も極もないときに成り立つ。$C$ は反時計回りの単純閉曲線。")
     if on:
-        st.warning("円が零点か極の上を通っています。半径を少し変えてください。")
+        st.warning("円が零点か極の上を通っています($\\dfrac{f'}{f}$ が $C$ の上で定義されない)。半径を少し変えてください。")
 
     with st.expander("練習問題"):
-        st.markdown("**問3** $f(z)=\\dfrac{(z-1)^2}{z+1}$ で、$|z|=2$ を一周すると色は何回回るか。")
-        st.markdown("**問4** $e^z$ の画像に、色が一周する点がないのはなぜか。")
+        st.markdown("**問1** $f(z)=\\dfrac{(z-1)^2}{z+1}$ で, $|z|=2$ を一周すると色は何回回るか。")
+        st.markdown("**問2** $e^z$ の画像に, 色が一周する点がないのはなぜか。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_227"):
-            st.markdown("**答3**")
-            st.write("内側に 2 位の零点 $z=1$ と 1 位の極 $z=-1$ があるので、$Z-P=2-1=$ **1 回**。")
-            st.markdown("**答4**")
-            st.write("$e^z\\ne 0$ で極もないので、どんな閉曲線でも $Z-P=0$。"
-                     "色(偏角 = Im z)は虚軸方向に周期 $2\\pi$ で縞になる。")
+            st.markdown("**答1**")
+            st.write("内側に $2$ 位の零点 $z=1$ と $1$ 位の極 $z=-1$ があるので, $Z-P=2-1=1$ より $\\mathbf{1}$ 回(反時計回り)。")
+            st.markdown("**答2**")
+            st.write("$e^z\\ne 0$ で極もないので, どんな閉曲線でも $Z-P=0$。"
+                     "色(偏角 $=\\mathrm{Im}\\,z$)は虚軸方向に周期 $2\\pi$ で縞になる。")
 
 
 # ---------- 留数定理 ----------
@@ -258,7 +259,8 @@ FR = {
 
 
 def tab_residue():
-    st.info("閉曲線 C に沿った積分は、C の内側にある特異点の**留数の和だけ**で決まる。")
+    st.info("閉曲線 $C$ に沿った積分は, $C$ の内側にある特異点の**留数の和だけ**で決まる。"
+            "$f$ は $C$ の内側の有限個の孤立特異点を除いて, $C$ とその内側で正則とする($C$ の上には特異点がない)。")
     st.latex(r"\oint_C f(z)\,dz=2\pi i\sum_{C\ \text{の内側}}\mathrm{Res}(f,\,a_k)")
     name = st.selectbox("関数", list(FR), index=1, key="cr_f")
     F = FR[name]
@@ -306,32 +308,34 @@ def tab_residue():
         if rows:
             st.dataframe(rows, hide_index=True, width="stretch")
         else:
-            st.write("特異点はありません(z 平面全体で正則)。")
-        st.markdown("**数値積分**")
-        st.latex(r"\oint_C f(z)\,dz\approx " + fmt_c(integral, 5).replace("−", "-"))
-        st.markdown("**留数定理**")
-        st.latex(r"2\pi i\sum\mathrm{Res}=" + fmt_c(2j * PI * total, 5).replace("−", "-"))
-        if on:
-            st.warning("C が特異点のすぐ近くを通っています。積分が定義されない/数値誤差が大きくなります。")
-        elif abs(integral - 2j * PI * total) < 1e-6 * max(1, abs(integral)):
-            st.success("一致しました。")
+            st.write("特異点はありません($z$ 平面全体で正則)。")
+        if on or not np.isfinite(integral):
+            st.warning("$C$ が特異点の上(またはすぐそば)を通っています。$C$ の上で $f$ が定義されないので, 積分は定義されない"
+                       "(留数定理も使えない)。中心か半径を少し変えてください。")
+        else:
+            st.markdown("**数値積分**")
+            st.latex(r"\oint_C f(z)\,dz\approx " + fmt_c(integral, 5).replace("−", "-"))
+            st.markdown("**留数定理**")
+            st.latex(r"2\pi i\sum\mathrm{Res}=" + fmt_c(2j * PI * total, 5).replace("−", "-"))
+            if abs(integral - 2j * PI * total) < 1e-6 * max(1, abs(integral)):
+                st.success("一致しました。")
 
     with st.expander("留数の求め方"):
         st.latex(r"\text{1位の極:}\ \mathrm{Res}(f,a)=\lim_{z\to a}(z-a)f(z),\qquad "
                  r"f=\frac{g}{h}\ \text{なら}\ \frac{g(a)}{h'(a)}")
         st.latex(r"m\text{位の極:}\ \mathrm{Res}(f,a)=\frac{1}{(m-1)!}\lim_{z\to a}\frac{d^{m-1}}{dz^{m-1}}"
                  r"\left\{(z-a)^mf(z)\right\}")
-        st.write("一般には、ローラン展開 $f(z)=\\sum c_n(z-a)^n$ の $c_{-1}$ が留数。"
-                 "例:$\\frac{\\sin z}{z^4}=\\frac{1}{z^3}-\\frac{1}{6z}+\\cdots$ より $-\\frac16$、"
-                 "$e^{1/z}$ は $\\frac1z$ の係数 1。")
+        st.write("一般には, ローラン展開 $f(z)=\\sum c_n(z-a)^n$ の $c_{-1}$ が留数。"
+                 "例:$\\frac{\\sin z}{z^4}=\\frac{1}{z^3}-\\frac{1}{6z}+\\cdots$ より $-\\frac16$, "
+                 "$e^{1/z}=1+\\frac1z+\\frac{1}{2z^2}+\\cdots$(真性特異点)は $\\frac1z$ の係数 $1$。")
     with st.expander("練習問題"):
-        st.markdown("**問5** $\\displaystyle\\oint_{|z|=2}\\frac{z}{z^2-1}dz$ を求めよ。")
-        st.markdown("**問6** $\\displaystyle\\oint_{|z|=1}\\frac{e^z}{z^2}dz$ を求めよ。")
+        st.markdown("**問1** $\\displaystyle\\oint_{|z|=2}\\frac{z}{z^2-1}dz$ を求めよ。")
+        st.markdown("**問2** $\\displaystyle\\oint_{|z|=1}\\frac{e^z}{z^2}dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_321"):
-            st.markdown("**答5**")
+            st.markdown("**答1**")
             st.latex(r"\mathrm{Res}(1)=\frac{1}{2},\ \mathrm{Res}(-1)=\frac{-1}{-2}=\frac12\ \Rightarrow\ "
                      r"2\pi i\left(\frac12+\frac12\right)=2\pi i")
-            st.markdown("**答6**")
+            st.markdown("**答2**")
             st.latex(r"\frac{e^z}{z^2}=\frac{1}{z^2}+\frac1z+\frac12+\cdots\ \Rightarrow\ \mathrm{Res}=1,"
                      r"\ \ \oint=2\pi i")
 
@@ -364,13 +368,17 @@ def _pieces(F, R):
 
 
 def tab_real_integral():
-    st.info("実軸上の積分を、上半平面の半円をつけた閉曲線の積分に変え、留数定理で求める。"
-            "半径 R → ∞ で半円部分の積分が 0 になるのがポイント。")
+    st.info("実軸上の積分を, 上半平面の半円をつけた閉曲線の積分に変え, 留数定理で求める。"
+            "半径 $R\\to\\infty$ で半円部分の積分が $0$ になるのがポイント"
+            "(有理関数なら分母の次数が分子の次数より $2$ 以上大きいとき。$e^{iz}$ がつくときは $1$ 以上でよい:ジョルダンの補題)。")
     name = st.selectbox("求める積分", list(RI), key="ri_f")
     F = RI[name]
     R = st.slider("半円の半径 R", 1.1, 30.0, 3.0, 0.1, key="ri_R")
     total = 2j * PI * sum(r for _, r in F["poles"])
     st.latex(F["tex"] + "=" + F["ans"] + rf"\approx {F['exact']:.6f}")
+    if name.startswith("cos"):
+        st.caption("$\\cos z$ は上半平面で大きくなる($|\\cos iy|=\\cosh y$)ので, $f(z)=\\dfrac{e^{iz}}{z^2+1}$ を積分して実部をとる"
+                   "($|e^{iz}|=e^{-y}\\le1$)。")
 
     line, arc = _pieces(F, R)
     fig = go.Figure()
@@ -394,7 +402,7 @@ def tab_real_integral():
         st.latex(r"\int_{C_R}f(z)\,dz=" + fmt_c(arc, 6).replace("−", "-"))
         st.latex(r"\text{合計}=" + fmt_c(line + arc, 6).replace("−", "-"))
         st.latex(r"2\pi i\sum\mathrm{Res}=" + fmt_c(total, 6).replace("−", "-"))
-        st.caption("どの R でも「合計」は留数定理の値に一致。R を大きくすると半円の寄与が消え、"
+        st.caption("$R>1$(上半平面の極を内側に含む)なら, どの $R$ でも「合計」は留数定理の値に一致。$R$ を大きくすると半円の寄与が消え, "
                    "実軸上の積分だけが残る。")
 
     Rs = np.linspace(1.2, 30, 60)
@@ -406,11 +414,11 @@ def tab_real_integral():
     show(fig)
 
     with st.expander("練習問題"):
-        st.markdown("**問7** $\\displaystyle\\int_{-\\infty}^{\\infty}\\frac{dx}{x^2+1}=\\pi$ を留数定理で示せ。")
+        st.markdown("**問1** $\\displaystyle\\int_{-\\infty}^{\\infty}\\frac{dx}{x^2+1}=\\pi$ を留数定理で示せ。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_399"):
-            st.markdown("**答7**")
+            st.markdown("**答1**")
             st.latex(r"\mathrm{Res}\left(\frac{1}{z^2+1},\,i\right)=\frac{1}{2i},\quad 2\pi i\cdot\frac{1}{2i}=\pi")
-            st.write("半円上では $\\left|\\int_{C_R}\\right|\\le \\pi R\\cdot\\frac{1}{R^2-1}\\to 0$。")
+            st.write("半円上では $|z^2+1|\\ge|z|^2-1=R^2-1$ なので $\\left|\\int_{C_R}\\right|\\le \\pi R\\cdot\\dfrac{1}{R^2-1}\\to 0$。")
 
 
 # ============================================================
@@ -437,6 +445,12 @@ def rect_sides(F, s, R, n=4001):
     top = -trapz(f(x + 1j * h), x)
     left = -trapz(f(-R + 1j * y) * 1j, y)
     return complex(bottom), complex(right), complex(top), complex(left)
+
+
+def _sci(x):
+    """1.40e-01 を 1.40\\times10^{-1} に"""
+    m, e = f"{x:.2e}".split("e")
+    return rf"{m}\times10^{{{int(e)}}}"
 
 
 def tab_rect_integral():
@@ -552,8 +566,8 @@ def rect_detail_exp(s, R):
     st.markdown("左の辺は $z=-R+iy$。$|e^{s(-R+iy)}|=e^{-sR}$, $|1+e^{-R+iy}|\\ge1-e^{-R}$ から")
     st.latex(r"\left|\int_{\text{左}}\right|\le2\pi\cdot\frac{e^{-sR}}{1-e^{-R}}\ \xrightarrow{R\to\infty}\ 0\qquad(s>0)")
     _, r_, _, l_ = rect_sides(F, s, R)
-    st.caption(f"$s={s:g},\\ R={R:g}$ では, $|\\text{{右}}|\\approx{abs(r_):.2e}\\le{2 * PI * np.exp(-(1 - s) * R) / (1 - np.exp(-R)):.2e}$, "
-               f"$|\\text{{左}}|\\approx{abs(l_):.2e}\\le{2 * PI * np.exp(-s * R) / (1 - np.exp(-R)):.2e}$。"
+    st.caption(f"$s={s:g},\\ R={R:g}$ では, $|\\text{{右}}|\\approx{_sci(abs(r_))}\\le{_sci(2 * PI * np.exp(-(1 - s) * R) / (1 - np.exp(-R)))}$, "
+               f"$|\\text{{左}}|\\approx{_sci(abs(l_))}\\le{_sci(2 * PI * np.exp(-s * R) / (1 - np.exp(-R)))}$。"
                "$s$ が $0$ や $1$ に近いと, 片方の辺はゆっくりしか $0$ に近づかない。")
 
     st.markdown("**手順6 $R\\to\\infty$**  手順3の式に手順4, 5を入れると $I_R-e^{2\\pi is}I_R+(\\text{縦の辺})=-2\\pi i\\,e^{\\pi is}$。$R\\to\\infty$ として")
@@ -583,7 +597,7 @@ def rect_detail_cosh(R):
     st.markdown("**手順4 縦の辺**  $|\\cosh(R+iy)|\\ge\\dfrac{|e^{R+iy}|-|e^{-R-iy}|}{2}=\\dfrac{e^R-e^{-R}}{2}=\\sinh R$ より")
     st.latex(r"\left|\int_{\text{右}}\right|\le\frac{\pi}{\sinh R}\ \xrightarrow{R\to\infty}\ 0")
     _, r_, _, l_ = rect_sides(F, 0.0, R)
-    st.caption(f"$R={R:g}$ では $|\\text{{右}}|\\approx{abs(r_):.2e}\\le\\pi/\\sinh R\\approx{PI / np.sinh(R):.2e}$。左の辺も同じ評価になる。")
+    st.caption(f"$R={R:g}$ では $|\\text{{右}}|\\approx{_sci(abs(r_))}\\le\\dfrac{{\\pi}}{{\\sinh R}}\\approx{_sci(PI / np.sinh(R))}$。左の辺も同じ評価になる。")
     st.markdown("**手順5 まとめ**  $I_R+(\\text{右})+I_R+(\\text{左})=2\\pi i\\cdot(-i)=2\\pi$ で $R\\to\\infty$ として")
     st.latex(r"2I=2\pi\quad\Longrightarrow\quad\int_{-\infty}^{\infty}\frac{dx}{\cosh x}=\pi")
 
