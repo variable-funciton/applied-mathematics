@@ -294,6 +294,106 @@ def _tikz_surface(spec):
     return out
 
 
+def _axis_frame(ax):
+    """座標軸 ax を法線とする正規直交系 (n, e1, e2)(e1 × e2 = n。e1 → e2 の向きが n の正の側から見て反時計回り)"""
+    k = "xyz".index(ax)
+    E = np.eye(3)
+    return E[k], E[(k + 1) % 3], E[(k + 2) % 3]
+
+
+def _hull(P):
+    P = sorted(set(P))
+    if len(P) < 3:
+        return P
+    def cr(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+    lo, up = [], []
+    for p in P:
+        while len(lo) >= 2 and cr(lo[-2], lo[-1], p) <= 0:
+            lo.pop()
+        lo.append(p)
+    for p in reversed(P):
+        while len(up) >= 2 and cr(up[-2], up[-1], p) <= 0:
+            up.pop()
+        up.append(p)
+    return lo[:-1] + up[:-1]
+
+
+def _runs(flags):
+    """True が続く区間(添字のリスト)に分ける(周期的につなぐ)"""
+    n = len(flags)
+    if all(flags):
+        return [list(range(n)) + [0]]
+    start = next(i for i in range(n) if not flags[i])
+    out, cur = [], []
+    for j in range(1, n + 1):
+        i = (start + j) % n
+        if flags[i]:
+            cur.append(i)
+        elif cur:
+            out.append(cur)
+            cur = []
+    if cur:
+        out.append(cur)
+    return out
+
+
+_SV_E, _SV_A = math.radians(20), math.radians(45)    # 縁が yz・zx 平面の図を見る向き(両方の平面が斜めに見える)
+_SV_D = np.array([math.cos(_SV_E) * math.cos(_SV_A), math.cos(_SV_E) * math.sin(_SV_A), math.sin(_SV_E)])
+_SV_X = np.array([-math.sin(_SV_A), math.cos(_SV_A), 0.0])
+_SV_Y = np.cross(_SV_D, _SV_X)
+
+
+def _sphere_piece_tikz(spec):
+    """縁が yz 平面・zx 平面にある半球面・円板(正射影で描く。手前の縁は実線,奥は破線)"""
+    R, k = spec["R"], spec["kind"]
+    _TV_X, _TV_Y, _TV_D = _SV_X, _SV_Y, _SV_D  # noqa: N806
+    n, e1, e2 = _axis_frame(spec["axis"])
+    pr = lambda q: (float(q @ _TV_X), float(q @ _TV_Y))  # noqa: E731
+    c2 = lambda q: "({:.3f},{:.3f})".format(*pr(q))  # noqa: E731
+    sc = 1.5 / R
+    out = [rf"\begin{{tikzpicture}}[scale={sc:.3g}]"]
+    for i, nm, pos in ((0, "x", "below left"), (1, "y", "right"), (2, "z", "above")):
+        out.append(rf"  \draw[->, thick] (0,0) -- {c2(np.eye(3)[i] * 1.6 * R)} node[{pos}] {{${nm}$}};")
+    T = np.linspace(0, 2 * np.pi, 145)[:-1]
+    circ = [R * (math.cos(t) * e1 + math.sin(t) * e2) for t in T]
+    if k == "hemisphere3d":
+        pts = [pr(R * (math.sin(a) * math.cos(b) * e1 + math.sin(a) * math.sin(b) * e2 + math.cos(a) * n))
+               for a in np.linspace(0, np.pi / 2, 19) for b in np.linspace(0, 2 * np.pi, 49)]
+        hull = _hull([(round(x, 4), round(y, 4)) for x, y in pts])
+        out.append(r"  \fill[blue!10, opacity=0.8] " + " -- ".join(f"({x:.3f},{y:.3f})" for x, y in hull) + " -- cycle;")
+        sil = [R * (math.cos(t) * _TV_X + math.sin(t) * _TV_Y) for t in T]
+        for run in _runs([q @ n >= -1e-9 for q in sil]):
+            out.append(r"  \draw[very thick] " + " -- ".join(c2(sil[i]) for i in run) + ";")
+        vis = [q @ _TV_D >= 0 for q in circ]
+        for run in _runs(vis):
+            out.append(r"  \draw[thick] " + " -- ".join(c2(circ[i]) for i in run) + ";")
+        for run in _runs([not v for v in vis]):
+            out.append(r"  \draw[thick, dashed] " + " -- ".join(c2(circ[i]) for i in run) + ";")
+    else:
+        poly = " -- ".join(c2(q) for q in circ) + " -- cycle"
+        out.append(rf"  \fill[blue!12] {poly};")
+        out.append(rf"  \draw[very thick] {poly};")
+    if spec.get("orient"):
+        t0 = max(T, key=lambda t: (R * (math.cos(t) * e1 + math.sin(t) * e2)) @ _TV_D)
+        arc = [R * (math.cos(t) * e1 + math.sin(t) * e2) for t in np.linspace(t0 - 0.3, t0 + 0.3, 9)]
+        out.append(r"  \draw[-latex, very thick, red] " + " -- ".join(c2(q) for q in arc) + ";")
+        lab = 1.18 * R * (math.cos(t0) * e1 + math.sin(t0) * e2)
+        out.append(rf"  \node at {c2(lab)} {{$C$}};")
+    out.append(rf"  \node[below right] at {c2(R * e1)} {{${R}$}};")
+    out.append(r"\end{tikzpicture}")
+    return out
+
+
+def _orient_xyz(X, Y, Z, ax):
+    """縁が xy 平面にある図 (X, Y, Z) を,縁が ax 軸に垂直な平面にある図に移す(巡回置換)"""
+    if ax == "x":
+        return Z, X, Y
+    if ax == "y":
+        return Y, Z, X
+    return X, Y, Z
+
+
 def tikz3d(spec):
     k = spec["kind"]
     out = []
@@ -339,6 +439,8 @@ def tikz3d(spec):
         out.append(rf"  \node[left] at ({a},0,0) {{${a}$}};  \node[below] at (0,{b},0) {{${b}$}};  \node[left] at (0,0,{c}) {{${c}$}};")
     elif k in ("cylinder3d", "cone3d", "torus3d"):
         return out + _tikz_surface(spec)
+    elif k in ("hemisphere3d", "disk3d") and spec.get("axis", "z") != "z":
+        return out + _sphere_piece_tikz(spec)
     elif k in ("sphere3d", "hemisphere3d", "disk3d"):
         # 球・半球・円板は、教科書によくある見取り図(輪郭の円 + 赤道の楕円)で描く
         R = spec["R"]
@@ -454,15 +556,24 @@ def plotly3d(spec, height=420):
         fig.add_trace(go.Scatter3d(x=R + r * np.cos(tt), y=0 * tt, z=r * np.sin(tt), mode="lines", line=dict(color="#d62728", width=6)))
     else:
         R = spec["R"]
+        ax = spec.get("axis", "z")
         if k == "disk3d":
             r, t = np.meshgrid(np.linspace(0, R, 10), np.linspace(0, 2 * np.pi, 60))
-            fig.add_trace(go.Surface(x=r * np.cos(t), y=r * np.sin(t), z=0 * r, opacity=0.5, showscale=False, colorscale="Blues"))
+            X, Y, Z = _orient_xyz(r * np.cos(t), r * np.sin(t), 0 * r, ax)
+            fig.add_trace(go.Surface(x=X, y=Y, z=Z, opacity=0.5, showscale=False, colorscale="Blues"))
         else:
             u, v = np.meshgrid(np.linspace(0, np.pi / 2 if k == "hemisphere3d" else np.pi, 30), np.linspace(0, 2 * np.pi, 60))
-            fig.add_trace(go.Surface(x=R * np.sin(u) * np.cos(v), y=R * np.sin(u) * np.sin(v), z=R * np.cos(u), opacity=0.45,
-                                     showscale=False, colorscale="Blues"))
+            X, Y, Z = _orient_xyz(R * np.sin(u) * np.cos(v), R * np.sin(u) * np.sin(v), R * np.cos(u), ax)
+            fig.add_trace(go.Surface(x=X, y=Y, z=Z, opacity=0.45, showscale=False, colorscale="Blues"))
         t = np.linspace(0, 2 * np.pi, 120)
-        fig.add_trace(go.Scatter3d(x=R * np.cos(t), y=R * np.sin(t), z=0 * t, mode="lines", line=dict(color="#d62728", width=6)))
+        X, Y, Z = _orient_xyz(R * np.cos(t), R * np.sin(t), 0 * t, ax)
+        fig.add_trace(go.Scatter3d(x=X, y=Y, z=Z, mode="lines", line=dict(color="#d62728", width=6)))
+        if spec.get("orient"):   # 向き:縁の上の矢印(コーン)
+            tt = np.array([0.0, 2 * np.pi / 3, 4 * np.pi / 3])
+            X, Y, Z = _orient_xyz(R * np.cos(tt), R * np.sin(tt), 0 * tt, ax)
+            U, V, W = _orient_xyz(-np.sin(tt), np.cos(tt), 0 * tt, ax)
+            fig.add_trace(go.Cone(x=X, y=Y, z=Z, u=U, v=V, w=W, sizemode="absolute", sizeref=0.35 * R, anchor="center",
+                                  showscale=False, colorscale=[[0, "#d62728"], [1, "#d62728"]]))
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=10, b=0), scene=dict(aspectmode="data"), showlegend=False)
     return fig
 

@@ -847,52 +847,101 @@ def guided_gauss(rng):
 # ============================================================
 # ストークスの定理
 # ============================================================
-def stokes_parts(rng):
+# 縁 C がある座標平面。(u, v, w) を (x, y, z) の巡回置換にとり,w 軸が平面の法線(巡回置換なので回転の向きも保たれる)
+#   perm[i] = 局所座標の i 番目が何番目の座標か
+STOKES_PLANES = {
+    "z": dict(perm=(0, 1, 2), uv="xy", w="z", n="(0,0,1)", dd="dxdy"),
+    "x": dict(perm=(1, 2, 0), uv="yz", w="x", n="(1,0,0)", dd="dydz"),
+    "y": dict(perm=(2, 0, 1), uv="zx", w="y", n="(0,1,0)", dd="dzdx"),
+}
+_XYZ = "xyz"
+
+
+def _glob(perm, term):
+    """局所座標 (u, v, w) の単項式 (係数, 指数) を (x, y, z) の単項式に"""
+    c, e = term
+    g = [0, 0, 0]
+    for k in range(3):
+        g[perm[k]] = e[k]
+    return (c, tuple(g))
+
+
+def _sq2(a, b):
+    """a^2+b^2 を x, y, z の順に書く"""
+    a, b = sorted([a, b], key=_XYZ.index)
+    return f"{a}^2+{b}^2"
+
+
+def stokes_parts(rng, plane=None):
     R = rng.choice([1, 2, 3])
     a1, a2 = rng.choice([-3, -2, -1, 1, 2]), rng.choice([0, 1, -1, 2])
     b1, b2 = rng.choice([-2, -1, 1, 2, 3]), rng.choice([0, 1, 2])
     c1, c2, c3 = rng.choice([0, 1, -1]), rng.choice([0, 1, 2]), rng.choice([0, 1, -2])
     if b1 == a1 or b1 == -a1:
         raise Retry
-    Fl = [[(a1, (0, 1, 0)), (a2, (0, 0, 1))], [(b1, (1, 0, 0)), (b2, (0, 0, 1))],
+    # 局所座標 (u, v, w) での場(縁は uv 平面上の円)
+    Lc = [[(a1, (0, 1, 0)), (a2, (0, 0, 1))], [(b1, (1, 0, 0)), (b2, (0, 0, 1))],
           [(c1, (1, 0, 0)), (c2, (0, 1, 0)), (c3, (0, 0, 1))]]
-    Fl = [[t for t in comp if t[0]] or [(0, (0, 0, 0))] for comp in Fl]
-    rot = (c2 - b2, a2 - c1, b1 - a1)
+    rot_l = (c2 - b2, a2 - c1, b1 - a1)
+    key = plane or rng.choice(["z", "z", "x", "y"])
+    P = STOKES_PLANES[key]
+    perm = P["perm"]
+    Fl = [None] * 3
+    rot = [0] * 3
+    for k in range(3):
+        Fl[perm[k]] = [_glob(perm, t) for t in Lc[k]]
+        rot[perm[k]] = rot_l[k]
+    Fl = [sorted([t for t in comp if t[0]], key=lambda t: tuple(-x for x in t[1])) or [(0, (0, 0, 0))] for comp in Fl]
+    rot = tuple(rot)
     I = (F(0), F((b1 - a1) * R * R), F(0))
+    u, v = P["uv"]
+    w = P["w"]
+    circ = _sq2(u, v)
     surf = rng.choice(["hemi", "disk"])
     Ftex = r"\vec F=\left(" + r",\ ".join(ptex(t) if t[0][0] else "0" for t in Fl) + r"\right)"
     if surf == "hemi":
-        stext = rf"上半球面 $S:\ x^2+y^2+z^2={R * R},\ z\ge0$(単位法線ベクトル $\vec n$ は外向き)"
-        fig = {"kind": "hemisphere3d", "R": R, "orient": True}
+        stext = rf"半球面 $S:\ x^2+y^2+z^2={R * R},\ {w}\ge0$(単位法線ベクトル $\vec n$ は外向き)"
+        fig = {"kind": "hemisphere3d", "R": R, "orient": True, "axis": w}
     else:
-        stext = rf"円板 $S:\ x^2+y^2\le{R * R},\ z=0$(単位法線ベクトル $\vec n=(0,0,1)$)"
-        fig = {"kind": "disk3d", "R": R, "orient": True}
-    ctext = rf"その境界 $C:\ x^2+y^2={R * R},\ z=0$($z$ 軸の正の側から見て反時計回り)"
+        stext = rf"円板 $S:\ {circ}\le{R * R},\ {w}=0$(単位法線ベクトル $\vec n={P['n']}$)"
+        fig = {"kind": "disk3d", "R": R, "orient": True, "axis": w}
+    ctext = rf"その境界 $C:\ {circ}={R * R},\ {w}=0$(${w}$ 軸の正の側から見て反時計回り)"
+    # 回転の w 成分 = ∂F_v/∂u - ∂F_u/∂v
+    iu, iv = _XYZ.index(u) + 1, _XYZ.index(v) + 1
+    rw = rf"\frac{{\partial F_{iv}}}{{\partial {u}}}-\frac{{\partial F_{iu}}}{{\partial {v}}}"
+    k = b1 - a1
+    kp = f"({k})" if k < 0 else str(k)
     sol = [rf"$\nabla\times\vec F={vtex(list(rot))}$",
            rf"ストークスの定理より, 面積分は $C$ に沿った線積分 $\displaystyle\int_C\vec F\cdot d\vec r$ に等しい. "
-           rf"$C$ を縁とする円板 $D:\ x^2+y^2\le{R * R},\ z=0$($\vec n=(0,0,1)$)で計算してもよいので",
-           rf"$$\iint_S(\nabla\times\vec F)\cdot\vec n\,dS=\iint_D{b1 - a1}\,dxdy={b1 - a1}\cdot\pi\cdot{R}^2={combo_tex(I)}$$"]
-    return R, Fl, rot, I, stext, ctext, fig, Ftex, sol, (a1, b1)
+           rf"$C$ を縁とする円板 $D:\ {circ}\le{R * R},\ {w}=0$($\vec n={P['n']}$)で計算してもよい. "
+           rf"$D$ 上では $(\nabla\times\vec F)\cdot\vec n$ は回転の ${w}$ 成分 ${rw}={b1 - a1}$ なので",
+           rf"$$\iint_S(\nabla\times\vec F)\cdot\vec n\,dS=\iint_D{kp}\,{P['dd']}={kp}\cdot\pi\cdot{R}^2={combo_tex(I)}$$"]
+    return R, Fl, rot, I, stext, ctext, fig, Ftex, sol, (a1, b1, key)
 
 
 def g_stokes(rng):
-    R, Fl, rot, I, stext, ctext, fig, Ftex, sol, (a1, b1) = stokes_parts(rng)
+    R, Fl, rot, I, stext, ctext, fig, Ftex, sol, (a1, b1, key) = stokes_parts(rng)
+    P = STOKES_PLANES[key]
+    u, v = P["uv"]
+    w = P["w"]
     choices = [Choice(combo_tex(I), True, value=combo_float(I)),
                Choice(combo_tex(tuple(-x for x in I)), why="$C$ の向きと法線の向きの関係(右ねじ)を確かめよう。"),
                Choice(combo_tex((F(0), F((b1 + a1) * R * R), F(0))),
-                      why="回転の $z$ 成分は $\\frac{\\partial F_2}{\\partial x}-\\frac{\\partial F_1}{\\partial y}$(引き算)。"),
+                      why=rf"回転の ${w}$ 成分は $\frac{{\partial F_{'{'}{'xyz'.index(v) + 1}{'}'}}}{{\partial {u}}}-\frac{{\partial F_{'{'}{'xyz'.index(u) + 1}{'}'}}}{{\partial {v}}}$(引き算)。"),
                Choice(combo_tex((F(0), F(2 * (b1 - a1) * R * R), F(0))),
                       why=("半球面の面積 $2\\pi R^2$ をかけていないか。$(\\nabla\\times\\vec F)\\cdot\\vec n$ は半球面上で一定ではない。"
                            "縁 $C$ が同じ円板で計算する。") if "半球面" in stext else
                           "円板の面積は $\\pi R^2$($2\\pi R^2$ は半球面の面積)。")]
+    if len({c.tex for c in choices}) < 4:
+        raise Retry
     return Problem(
         "ストークスの定理", "標準",
         rf"{stext} と, {ctext} を考える. ${Ftex}$ について, ストークスの定理を用いて "
         r"$\displaystyle\iint_S(\nabla\times\vec F)\cdot\vec n\,dS$ を求めよ。",
         choices,
         hints=[r"ストークスの定理:$\displaystyle\iint_S(\nabla\times\vec F)\cdot\vec n\,dS=\int_C\vec F\cdot d\vec r$。",
-               r"縁 $C$ と向きが同じなら, 曲面を取りかえても値は同じ。$xy$ 平面上の円板で計算すると楽。"],
-        solution=sol, meta=dict(R=R, F=Fl), figure=fig)
+               rf"縁 $C$ と向きが同じなら, 曲面を取りかえても値は同じ。${u}{v}$ 平面上の円板で計算すると楽。"],
+        solution=sol, meta=dict(R=R, F=Fl, plane=key), figure=fig)
 
 
 def guided_stokes(rng):
@@ -901,7 +950,7 @@ def guided_stokes(rng):
                     [Part(r"$\nabla\times\vec F$ を求めよ.", vtex(list(rot)), [sol[0]]),
                      Part(r"ストークスの定理を用いて, $\displaystyle\iint_S(\nabla\times\vec F)\cdot\vec n\,dS$ を求めよ.",
                           combo_tex(I), sol[1:])],
-                    meta=dict(R=R, F=Fl), figure=fig)
+                    meta=dict(R=R, F=Fl, plane=_[2]), figure=fig)
 
 
 # ============================================================
