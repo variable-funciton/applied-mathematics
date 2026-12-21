@@ -509,4 +509,4 @@ def tab_surface():
             st.markdown("**答7**")
             st.latex(r"|\vec r_u\times\vec r_v|=a^2\sin u,\quad S=\int_0^{2\pi}\!\!\int_0^\pi a^2\sin u\,du\,dv=4\pi a^2")
     from topics.fourier_kernels import page_refs
-    page_refs([("kobayashi1995", "第2章 §1〜§3:空間内の曲面, 第1・第2基本形式と曲率(面積要素 $|\\vec r_u\\times\\vec r_v|$ はここから始まる)。")])
+    page_refs([("kobayashi1995", "第2章 §1〜§3:空間内の曲面, 第1・第2基本形式と曲率(面積要素 $|\\vec r_u\\times\\vec r_v|$ はここから始まる)。"), ("nagaosa2016", "2.2.13 項:Gauss–Bonnet の定理(曲面の曲率の積分とオイラー数の関係)。")])

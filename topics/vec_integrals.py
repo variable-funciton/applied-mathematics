@@ -543,6 +543,8 @@ def tab_stokes():
                      r"\iint_S(0,0,2)\cdot\vec n\,dS=2\cdot\pi a^2")
             st.markdown("**答10**")
             st.write("$\\nabla\\times\\nabla\\varphi=\\vec0$ なので右辺が 0。")
+    from topics.fourier_kernels import page_refs
+    page_refs([("nagaosa2016", "4.3 節:多様体上の Stokes の定理(微分形式で書くと, グリーン・ガウス・ストークスの定理が1つの式にまとまる)。")])
 
 
 # ============================================================
