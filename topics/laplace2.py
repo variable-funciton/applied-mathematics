@@ -263,6 +263,8 @@ def tab_convolution():
             st.latex(r"\int_0^t e^{-(t-\tau)}d\tau=1-e^{-t},\qquad \frac1s\cdot\frac{1}{s+1}=\frac1s-\frac{1}{s+1}")
             st.markdown("**答7**")
             st.latex(r"\sin t*\sin t=\int_0^t\sin\tau\sin(t-\tau)\,d\tau=\frac12(\sin t-t\cos t)")
+    from topics.fourier_kernels import page_refs
+    page_refs([("yano1996", "第2章 演習問題2 の14:合成積の形の積分方程式(アーベル形・ボルテラ形)をラプラス変換で解く。")])
 
 
 # ============================================================
@@ -347,6 +349,8 @@ def tab_transfer():
             st.latex(r"(s+2)Y=R\ \Rightarrow\ G(s)=\frac{1}{s+2},\quad g(t)=e^{-2t}")
             st.markdown("**答9**")
             st.latex(r"y=\int_0^te^{-2\tau}d\tau=\frac12(1-e^{-2t})")
+    from topics.fourier_kernels import page_refs
+    page_refs([("yano1996", "第2章 §5, §6:単位関数・デルタ関数とその応用(インピーダンスとデルタ応答・単位応答)。")])
 
 
 # ============================================================

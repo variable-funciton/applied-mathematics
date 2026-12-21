@@ -355,6 +355,8 @@ def tab_curve():
             st.latex(r"|\vec r'|=\sqrt{a^2+b^2},\quad s=2\pi\sqrt{a^2+b^2},\quad \kappa=\frac{a}{a^2+b^2}")
             st.markdown("**答5**")
             st.latex(r"|\vec r'|=\sqrt{2-2\cos t}=2\sin\frac t2,\quad s=\int_0^{2\pi}2\sin\frac t2\,dt=8")
+    from topics.fourier_kernels import page_refs
+    page_refs([("kobayashi1995", "第1章 §2, §4:平面曲線・空間曲線の曲率と捩率, フルネ=セレの公式(このページの続き)。")])
 
 
 def _num(v, d=3):
@@ -506,3 +508,5 @@ def tab_surface():
             st.latex(r"f_x=2,\ f_y=2\ \Rightarrow\ z-2=2(x-1)+2(y-1),\ \ z=2x+2y-2")
             st.markdown("**答7**")
             st.latex(r"|\vec r_u\times\vec r_v|=a^2\sin u,\quad S=\int_0^{2\pi}\!\!\int_0^\pi a^2\sin u\,du\,dv=4\pi a^2")
+    from topics.fourier_kernels import page_refs
+    page_refs([("kobayashi1995", "第2章 §1〜§3:空間内の曲面, 第1・第2基本形式と曲率(面積要素 $|\\vec r_u\\times\\vec r_v|$ はここから始まる)。")])
