@@ -200,6 +200,8 @@ def tab_elec():
         st.caption("円の外の電荷は、入る分と出る分が打ち消し合うので流束に効かない。"
                    "これが $\\mathrm{div}\\,\\vec E=0$(電荷のない所)とガウスの発散定理の意味。")
     examples("elec", ELEC_EXAMPLES)
+    from topics.fourier_kernels import page_refs
+    page_refs([("nakayama1986", "第1章 静電場(ガウスの法則, 電位), 第5章 静磁場(アンペールの法則), 第6章 電磁誘導。例題と演習問題で練習できる。")])
 
 
 ELEC_EXAMPLES = [

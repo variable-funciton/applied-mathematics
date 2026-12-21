@@ -156,6 +156,8 @@ def tab_integral_theorem():
 
     with st.expander("フーリエ級数との対応"):
         st.markdown(r"""
+    from topics.fourier_kernels import page_refs
+    page_refs([("yano1996", "第3章 §1:フーリエ級数の極限としてのフーリエ積分, §2:ラプラス逆変換公式。")])
 | | フーリエ級数 | フーリエ変換 |
 |---|---|---|
 | 対象 | 周期関数 | 周期のない関数 |

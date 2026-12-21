@@ -216,6 +216,8 @@ def tab_series():
             st.latex(r"1=\frac4\pi\left(1-\frac13+\frac15-\cdots\right)\ \Longrightarrow\ 1-\frac13+\frac15-\cdots=\frac\pi4")
             st.markdown("**答3**")
             st.write("すべての項 $\\sin nx$ が $0$ なので $\\mathbf{0}$。左右の極限の平均 $\\frac{(-1)+1}{2}=0$ に一致する。")
+    from topics.fourier_kernels import page_refs
+    page_refs([("yano1996", "第1章:フーリエ級数とその性質, 偏微分方程式への応用。")])
 
 
 # ---------- 離散フーリエ変換 ----------
