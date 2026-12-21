@@ -523,6 +523,26 @@ def tikz_ellipse(spec):
     return out
 
 
+def _arrowhead(p, d, length, radius, color="#d62728", n=16):
+    """点 p を中心に, 向き d の小さな円錐(矢じり)を Mesh3d で描く。大きさはデータの単位で指定する
+    (go.Cone は画面上の大きさの調整が難しいので使わない)"""
+    p, d = np.asarray(p, float), np.asarray(d, float)
+    d = d / np.linalg.norm(d)
+    a = np.array([1.0, 0, 0]) if abs(d[0]) < 0.9 else np.array([0, 1.0, 0])
+    e1 = np.cross(d, a)
+    e1 /= np.linalg.norm(e1)
+    e2 = np.cross(d, e1)
+    t = np.linspace(0, 2 * np.pi, n, endpoint=False)
+    base = p - d * length / 2
+    ring = base + radius * (np.outer(np.cos(t), e1) + np.outer(np.sin(t), e2))
+    pts = np.vstack([ring, p + d * length / 2, base])      # n: 先端, n+1: 底の中心
+    i = list(range(n)) * 2
+    j = [(m + 1) % n for m in range(n)] * 2
+    k = [n] * n + [n + 1] * n
+    return go.Mesh3d(x=pts[:, 0], y=pts[:, 1], z=pts[:, 2], i=i, j=j, k=k, color=color, opacity=1.0,
+                     flatshading=True, hoverinfo="skip")
+
+
 def plotly3d(spec, height=420):
     k = spec["kind"]
     fig = go.Figure()
@@ -583,8 +603,8 @@ def plotly3d(spec, height=420):
             tt = np.array([0.0, 2 * np.pi / 3, 4 * np.pi / 3])
             X, Y, Z = _orient_xyz(R * np.cos(tt), R * np.sin(tt), 0 * tt, ax)
             U, V, W = _orient_xyz(-np.sin(tt), np.cos(tt), 0 * tt, ax)
-            fig.add_trace(go.Cone(x=X, y=Y, z=Z, u=U, v=V, w=W, sizemode="absolute", sizeref=0.35 * R, anchor="center",
-                                  showscale=False, colorscale=[[0, "#d62728"], [1, "#d62728"]]))
+            for p, d in zip(np.stack([X, Y, Z], 1), np.stack([U, V, W], 1)):
+                fig.add_trace(_arrowhead(p, d, 0.22 * R, 0.08 * R))
     fig.update_layout(height=height, margin=dict(l=0, r=0, t=10, b=0), scene=dict(aspectmode="data"), showlegend=False)
     return fig
 

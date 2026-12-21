@@ -911,11 +911,14 @@ def stokes_parts(rng, plane=None):
     rw = rf"\frac{{\partial F_{iv}}}{{\partial {u}}}-\frac{{\partial F_{iu}}}{{\partial {v}}}"
     k = b1 - a1
     kp = f"({k})" if k < 0 else str(k)
+    mid = (r"\iint_S" + kp + r"\,dS") if surf == "disk" else (r"\iint_D" + kp + r"\," + P["dd"])
     sol = [rf"$\nabla\times\vec F={vtex(list(rot))}$",
-           rf"ストークスの定理より, 面積分は $C$ に沿った線積分 $\displaystyle\int_C\vec F\cdot d\vec r$ に等しい. "
-           rf"$C$ を縁とする円板 $D:\ {circ}\le{R * R},\ {w}=0$($\vec n={P['n']}$)で計算してもよい. "
-           rf"$D$ 上では $(\nabla\times\vec F)\cdot\vec n$ は回転の ${w}$ 成分 ${rw}={b1 - a1}$ なので",
-           rf"$$\iint_S(\nabla\times\vec F)\cdot\vec n\,dS=\iint_D{kp}\,{P['dd']}={kp}\cdot\pi\cdot{R}^2={combo_tex(I)}$$"]
+           (rf"ストークスの定理より, 面積分は $C$ に沿った線積分 $\displaystyle\int_C\vec F\cdot d\vec r$ に等しい. "
+            rf"したがって, 同じ $C$ を縁とする曲面なら(法線の向きを $C$ の向きと右ねじの関係にそろえれば)どれで計算しても同じ値になるので, 半球面を平らな円板 $D:\ {circ}\le{R * R},\ {w}=0$($\vec n={P['n']}$)に張り替えて計算する. "
+            rf"$D$ 上では $(\nabla\times\vec F)\cdot\vec n$ は回転の ${w}$ 成分 ${rw}={b1 - a1}$ なので") if surf == "hemi" else
+           (rf"$S$ は円板なので, $\vec n={P['n']}$ より $(\nabla\times\vec F)\cdot\vec n$ は回転の ${w}$ 成分 ${rw}={b1 - a1}$ で一定である. "
+            rf"よって面積分は「定数 $\times$ 円板の面積」で求まる(ストークスの定理より, これは $C$ に沿った線積分 $\displaystyle\int_C\vec F\cdot d\vec r$ に等しい)."),
+           rf"$$\iint_S(\nabla\times\vec F)\cdot\vec n\,dS={mid}={kp}\cdot\pi\cdot{R}^2={combo_tex(I)}$$"]
     return R, Fl, rot, I, stext, ctext, fig, Ftex, sol, (a1, b1, key)
 
 
