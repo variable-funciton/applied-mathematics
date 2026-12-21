@@ -350,7 +350,8 @@ def tab_transfer():
             st.markdown("**答9**")
             st.latex(r"y=\int_0^te^{-2\tau}d\tau=\frac12(1-e^{-2t})")
     from topics.fourier_kernels import page_refs
-    page_refs([("yano1996", "第2章 §5, §6:単位関数・デルタ関数とその応用(インピーダンスとデルタ応答・単位応答)。")])
+    page_refs([("yano1996", "第2章 §5, §6:単位関数・デルタ関数とその応用(インピーダンスとデルタ応答・単位応答)。"),
+               ("oshita1983", "第5章:伝達関数とブロック線図, 時間応答と周波数応答, 安定判別(Routh・Hurwitz・Nyquist)。")])
 
 
 # ============================================================

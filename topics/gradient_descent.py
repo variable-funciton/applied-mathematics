@@ -297,3 +297,5 @@ def tab_gradient_descent():
     for nm, txt in SCENES:
         st.markdown(f"- **{nm}**:{txt}")
     examples("gd", EXAMPLES)
+    from topics.fourier_kernels import page_refs
+    page_refs([("nakagawa2015", "3.1 節:線形回帰と最小2乗法, 6.2 節:オンライン勾配降下法(勾配降下法を1データずつ行う方法)。")])

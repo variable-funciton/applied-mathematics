@@ -314,6 +314,8 @@ def tab_inverse():
                      r"f(t)=2e^{-t}-e^{-2t}")
             st.markdown("**答4**")
             st.latex(r"\frac{s+1}{(s+1)^2+2^2}\ \Longrightarrow\ f(t)=e^{-t}\cos 2t\quad(\text{第1移動法則})")
+    from topics.fourier_kernels import page_refs
+    page_refs([("oshita1983", "第2章:ラプラス逆変換(有理関数の逆変換, 反転公式)の要項と演習問題。")])
 
 
 # ---------- 微分方程式 ----------
@@ -444,3 +446,5 @@ def tab_ode():
             st.markdown("**答6**")
             st.latex(r"Y(s)=\frac{2}{(s^2+4)^2}\quad(\pm 2i\ \text{が2位の極})")
             st.write("2位の極からは $t e^{\\pm 2it}$ の項が出てくるため。")
+    from topics.fourier_kernels import page_refs
+    page_refs([("oshita1983", "第3章:常微分方程式・連立微分方程式・積分方程式の解法の演習問題。")])
