@@ -79,3 +79,5 @@ def tab_fourier_pde():
             st.markdown("**答1**")
             st.latex(r"\frac{\partial\hat u}{\partial t}=\kappa(i\omega)^2\hat u=-\kappa\omega^2\hat u\ "
                      r"\Rightarrow\ \hat u=\hat f(\omega)e^{-\kappa\omega^2t}")
+    from topics.fourier_kernels import page_refs
+    page_refs([("sano2015", "3.3.2 節:フーリエ変換とその応用, 3.3.3 節:ラプラス変換とその応用(積分変換による偏微分方程式の解法)。")])

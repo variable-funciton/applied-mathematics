@@ -156,8 +156,6 @@ def tab_integral_theorem():
 
     with st.expander("フーリエ級数との対応"):
         st.markdown(r"""
-    from topics.fourier_kernels import page_refs
-    page_refs([("yano1996", "第3章 §1:フーリエ級数の極限としてのフーリエ積分, §2:ラプラス逆変換公式。")])
 | | フーリエ級数 | フーリエ変換 |
 |---|---|---|
 | 対象 | 周期関数 | 周期のない関数 |
@@ -172,6 +170,8 @@ def tab_integral_theorem():
             st.write("矩形パルス $f(t)=1\\ (|t|<1),\\ 0\\ (|t|>1)$ は $t=0$ で連続で, $F(\\omega)=\\dfrac{2\\sin\\omega}{\\omega}$。積分定理を $t=0$ で使うと")
             st.latex(r"f(0)=1=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{2\sin\omega}{\omega}d\omega"
                      r"\ \Rightarrow\ \int_0^\infty\frac{\sin\omega}{\omega}d\omega=\frac\pi2")
+    from topics.fourier_kernels import page_refs
+    page_refs([("yano1996", "第3章 §1:フーリエ級数の極限としてのフーリエ積分, §2:ラプラス逆変換公式。")])
 
 
 # ============================================================

@@ -151,6 +151,7 @@ def tab_newton_potential():
             st.markdown("**答3** $u(0)=-\\frac12\\int_{-1}^1|y|\\,dy=-\\frac12$。$|x|<1$ では $u(x)=-\\frac12\\left(\\frac{(x+1)^2}{2}+\\frac{(1-x)^2}{2}\\right)=-\\frac{x^2+1}{2}$ より $-u^{\\prime\\prime}=1$。")
 
     page_refs([("evans2010", "第2章:ラプラス方程式の基本解とポアソン方程式。"),
+               ("sano2015", "2.4 節:デルタ関数, Green 関数, ラプラス方程式の主要解(基本解)。"),
                ("strauss2008", "第7章:グリーンの公式とグリーン関数。"),
                ("stein1970", "第5章:リースポテンシャルとハーディ・リトルウッド・ソボレフの不等式(発展)。")])
     refs([("Newton's superb theorem: An elementary geometric proof(arXiv:1201.6534)", "https://arxiv.org/pdf/1201.6534", "殻の定理の初等的な証明と歴史(英語)"),
