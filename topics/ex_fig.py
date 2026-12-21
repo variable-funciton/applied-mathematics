@@ -338,21 +338,29 @@ def _runs(flags):
     return out
 
 
-_SV_E, _SV_A = math.radians(20), math.radians(45)    # 縁が yz・zx 平面の図を見る向き(両方の平面が斜めに見える)
-_SV_D = np.array([math.cos(_SV_E) * math.cos(_SV_A), math.cos(_SV_E) * math.sin(_SV_A), math.sin(_SV_E)])
-_SV_X = np.array([-math.sin(_SV_A), math.cos(_SV_A), 0.0])
-_SV_Y = np.cross(_SV_D, _SV_X)
+def _sv_view(ax):
+    """縁のある座標平面が斜めに見える向き(x 軸:方位 40°,y 軸:方位 55°,仰角 25°)。半球のふくらみも横から見える"""
+    e, az = math.radians(25), math.radians(40 if ax == "x" else 55)
+    D = np.array([math.cos(e) * math.cos(az), math.cos(e) * math.sin(az), math.sin(e)])
+    X = np.array([-math.sin(az), math.cos(az), 0.0])
+    return D, X, np.cross(D, X)
 
 
 def _sphere_piece_tikz(spec):
-    """縁が yz 平面・zx 平面にある半球面・円板(正射影で描く。手前の縁は実線,奥は破線)"""
+    """縁が yz 平面・zx 平面にある半球面・円板(正射影で描く。縁のある座標平面を薄く描き,手前の縁は実線,奥は破線)"""
     R, k = spec["R"], spec["kind"]
-    _TV_X, _TV_Y, _TV_D = _SV_X, _SV_Y, _SV_D  # noqa: N806
+    _TV_D, _TV_X, _TV_Y = _sv_view(spec["axis"])  # noqa: N806
     n, e1, e2 = _axis_frame(spec["axis"])
     pr = lambda q: (float(q @ _TV_X), float(q @ _TV_Y))  # noqa: E731
     c2 = lambda q: "({:.3f},{:.3f})".format(*pr(q))  # noqa: E731
     sc = 1.5 / R
     out = [rf"\begin{{tikzpicture}}[scale={sc:.3g}]"]
+    L = 1.45 * R
+    sq = [L * (sx * e1 + sy * e2) for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+    out.append(r"  \fill[gray!18, opacity=0.6] " + " -- ".join(c2(q) for q in sq) + " -- cycle;")
+    out.append(r"  \draw[gray!60] " + " -- ".join(c2(q) for q in sq) + " -- cycle;")
+    pl = {"x": r"yz", "y": r"zx"}[spec["axis"]]
+    out.append(rf"  \node[gray!70!black, anchor=south east, inner sep=1pt] at {c2(sq[2])} {{\scriptsize ${pl}$ 平面}};")
     for i, nm, pos in ((0, "x", "below left"), (1, "y", "right"), (2, "z", "above")):
         out.append(rf"  \draw[->, thick] (0,0) -- {c2(np.eye(3)[i] * 1.6 * R)} node[{pos}] {{${nm}$}};")
     T = np.linspace(0, 2 * np.pi, 145)[:-1]
@@ -380,7 +388,10 @@ def _sphere_piece_tikz(spec):
         out.append(r"  \draw[-latex, very thick, red] " + " -- ".join(c2(q) for q in arc) + ";")
         lab = 1.18 * R * (math.cos(t0) * e1 + math.sin(t0) * e2)
         out.append(rf"  \node at {c2(lab)} {{$C$}};")
-    out.append(rf"  \node[below right] at {c2(R * e1)} {{${R}$}};")
+    # 半径:中心から縁の奥側の点へ細い線を引いて値を書く(C の記号と重ならないように)
+    tr = min(T, key=lambda t: (R * (math.cos(t) * e1 + math.sin(t) * e2)) @ _TV_D)
+    qr = R * (math.cos(tr) * e1 + math.sin(tr) * e2)
+    out.append(rf"  \draw[thin] (0,0) -- {c2(qr)} node[pos=0.6, above, inner sep=1pt] {{\small ${R}$}};")
     out.append(r"\end{tikzpicture}")
     return out
 
