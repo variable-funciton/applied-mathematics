@@ -7,6 +7,12 @@ import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, layout, show, trapz
 
+
+def _fr(P, Q):
+    """B(P, Q)(P, Q は正の整数)の既約分数"""
+    from fractions import Fraction
+    return Fraction(math.factorial(P - 1) * math.factorial(Q - 1), math.factorial(P + Q - 1))
+
 PI = np.pi
 
 
@@ -41,11 +47,11 @@ def gamma_signed(x):
 # 1. ガンマ関数
 # ============================================================
 def tab_gamma():
-    st.info("階乗 n! を、整数でない数にまで広げた関数。積分で定義され、確率・統計(ガンマ分布、カイ2乗分布)や"
+    st.info("階乗 $n!$ を, 整数でない数にまで広げた関数。積分で定義され, 確率・統計(ガンマ分布, カイ2乗分布)や"
             "物理のいろいろな公式に現れる。")
     st.subheader("定義")
     st.latex(r"\Gamma(x)=\int_0^{\infty}t^{x-1}e^{-t}\,dt\qquad(x>0)")
-    st.markdown("$t\\to\\infty$ では $e^{-t}$ が速く 0 に近づき、$t\\to0$ では $x>0$ なら $t^{x-1}$ が積分可能なので、"
+    st.markdown("$t\\to\\infty$ では $e^{-t}$ が速く $0$ に近づき, $t\\to0$ では $x>0$ なら $t^{x-1}$ が積分可能なので, "
                 "広義積分が収束する。")
 
     x = st.slider("x", 0.2, 6.0, 2.5, 0.05, key="sg_x")
@@ -61,8 +67,8 @@ def tab_gamma():
         show(fig)
         m1, m2 = st.columns(2)
         m1.metric("数値積分", f"{val:.6f}")
-        m2.metric("Γ(x)(math.gamma)", f"{math.gamma(x):.6f}")
-        st.caption("被積分関数のピークは t = x − 1 にある(x > 1 のとき)。")
+        m2.metric(r"$\Gamma(x)$(math.gamma)", f"{math.gamma(x):.6f}")
+        st.caption("被積分関数のピークは $t=x-1$ にある($x>1$ のとき)。")
     with cB:
         xs = np.linspace(-4.5, 5.2, 3000)
         g = np.array([gamma_signed(v) for v in xs])
@@ -86,14 +92,14 @@ def tab_gamma():
              r"\Gamma\!\left(\tfrac12\right)=\sqrt\pi")
     with st.expander("漸化式 Γ(x+1) = xΓ(x) の導き方(部分積分)"):
         st.latex(r"\Gamma(x+1)=\int_0^\infty t^{x}e^{-t}dt=\Big[-t^xe^{-t}\Big]_0^\infty+x\int_0^\infty t^{x-1}e^{-t}dt=x\,\Gamma(x)")
-        st.write("$\\Gamma(1)=\\int_0^\\infty e^{-t}dt=1$ と合わせると、$\\Gamma(n+1)=n\\Gamma(n)=\\cdots=n!$。")
-        st.write("負の数へは $\\Gamma(x)=\\dfrac{\\Gamma(x+1)}{x}$ で延長する。x = 0, −1, −2, … では分母が 0 になり、極になる。")
+        st.write("$\\Gamma(1)=\\int_0^\\infty e^{-t}dt=1$ と合わせると, $\\Gamma(n+1)=n\\Gamma(n)=\\cdots=n!$。")
+        st.write("負の数へは $\\Gamma(x)=\\dfrac{\\Gamma(x+1)}{x}$ で延長する。$x=0,-1,-2,\\dots$ では分母が $0$ になり, 極になる。")
     with st.expander("Γ(1/2) = √π の導き方"):
         st.latex(r"\Gamma\!\left(\tfrac12\right)=\int_0^\infty t^{-1/2}e^{-t}dt\ \overset{t=u^2}{=}\ 2\int_0^\infty e^{-u^2}du=\sqrt\pi")
         st.caption("最後はガウス積分 $\\int_{-\\infty}^{\\infty}e^{-u^2}du=\\sqrt\\pi$(「3. ガンマ関数とベータ関数の関係」の節)。")
-        st.write("漸化式と組み合わせると、例えば $\\Gamma(\\frac52)=\\frac32\\cdot\\frac12\\Gamma(\\frac12)=\\frac34\\sqrt\\pi$。")
+        st.write("漸化式と組み合わせると, 例えば $\\Gamma(\\frac52)=\\frac32\\cdot\\frac12\\Gamma(\\frac12)=\\frac34\\sqrt\\pi$。")
 
-    st.subheader("スターリングの公式(n! の近似)")
+    st.subheader("スターリングの公式($n!$ の近似)")
     st.latex(r"n!=\Gamma(n+1)\sim\sqrt{2\pi n}\left(\frac ne\right)^n\qquad(n\to\infty)")
     n = np.arange(1, 31)
     exact = np.array([math.lgamma(k + 1) for k in n])
@@ -102,12 +108,13 @@ def tab_gamma():
     fig = go.Figure(go.Scatter(x=n, y=rel * 100, mode="lines+markers", line=dict(color=C4), name="相対誤差"))
     layout(fig, title="スターリングの公式の相対誤差 [%](約 1/(12n) で 0 に近づく)", xlab="n", height=300, legend=False)
     show(fig)
-    st.caption(f"例:10! = {math.factorial(10):,}、スターリングの近似 ≈ {math.exp(stir[9]):,.0f}(誤差 {rel[9] * 100:.2f}%)")
+    f10, st10 = f"{math.factorial(10):,}".replace(",", "{,}"), f"{math.exp(stir[9]):,.0f}".replace(",", "{,}")
+    st.caption(f"例:$10!={f10}$, スターリングの近似 $\\approx{st10}$(相対誤差 ${rel[9] * 100:.2f}\\ \\%$)")
 
     with st.expander("練習問題"):
         st.markdown("**問1** $\\Gamma(5)$, $\\Gamma\\left(\\frac72\\right)$ を求めよ。")
-        st.markdown("**問2** $\\displaystyle\\int_0^\\infty x^3e^{-2x}dx$ を、ガンマ関数を使って求めよ。")
-        st.markdown("**問3** $a>0$ のとき $\\displaystyle\\int_0^\\infty x^{n}e^{-ax}dx$ を求めよ。")
+        st.markdown("**問2** $\\displaystyle\\int_0^\\infty x^3e^{-2x}dx$ を, ガンマ関数を使って求めよ。")
+        st.markdown("**問3** $a>0$, $n$ は $0$ 以上の整数のとき $\\displaystyle\\int_0^\\infty x^{n}e^{-ax}dx$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_special_107"):
             st.markdown("**答1**")
             st.latex(r"\Gamma(5)=4!=24,\qquad \Gamma\!\left(\tfrac72\right)=\tfrac52\cdot\tfrac32\cdot\tfrac12\sqrt\pi=\tfrac{15}{8}\sqrt\pi")
@@ -121,7 +128,7 @@ def tab_gamma():
 # 2. ベータ関数
 # ============================================================
 def tab_beta():
-    st.info("区間 [0, 1] での積分で定義される2変数の関数。ガンマ関数で表せ、"
+    st.info("区間 $[0,1]$ での積分で定義される2変数の関数。ガンマ関数で表せ, "
             "三角関数のべきの積分(ウォリス積分)や確率(ベータ分布)に現れる。")
     st.subheader("定義")
     st.latex(r"B(p,q)=\int_0^1t^{p-1}(1-t)^{q-1}\,dt\qquad(p>0,\ q>0)")
@@ -141,16 +148,16 @@ def tab_beta():
         layout(fig, title=f"被積分関数(面積 = B({p:g}, {q:g}))", xlab="t", height=360, legend=False,
                yrange=(0, min(max(y.max(), 0.2) * 1.15, 8)))
         show(fig)
-        st.caption("p < 1 なら t = 0 で、q < 1 なら t = 1 で被積分関数が無限大になるが、面積は有限(広義積分が収束)。")
+        st.caption("$p<1$ なら $t=0$ で, $q<1$ なら $t=1$ で被積分関数が無限大になるが, 面積は有限(広義積分が収束)。")
     with cB:
         m1, m2 = st.columns(2)
-        m1.metric("数値積分 B(p, q)", f"{num:.6f}")
-        m2.metric("Γ(p)Γ(q)/Γ(p+q)", f"{ex:.6f}")
+        m1.metric("数値積分 $B(p,q)$", f"{num:.6f}")
+        m2.metric(r"$\dfrac{\Gamma(p)\Gamma(q)}{\Gamma(p+q)}$", f"{ex:.6f}")
         st.latex(r"B(p,q)=\frac{\Gamma(p)\,\Gamma(q)}{\Gamma(p+q)}")
         if abs(p - round(p)) < 1e-9 and abs(q - round(q)) < 1e-9:
             P, Q = int(round(p)), int(round(q))
             st.latex(rf"B({P},{Q})=\frac{{{P - 1}!\,{Q - 1}!}}{{{P + Q - 1}!}}=\frac{{{math.factorial(P - 1) * math.factorial(Q - 1)}}}"
-                     rf"{{{math.factorial(P + Q - 1)}}}")
+                     rf"{{{math.factorial(P + Q - 1)}}}" + (rf"=\frac{{{_fr(P, Q).numerator}}}{{{_fr(P, Q).denominator}}}" if _fr(P, Q).numerator != math.factorial(P - 1) * math.factorial(Q - 1) else ""))
         th = np.linspace(1e-4, PI / 2 - 1e-4, 1200)
         yt = 2 * np.sin(th) ** (2 * p - 1) * np.cos(th) ** (2 * q - 1)
         fig = go.Figure(go.Scatter(x=th, y=np.minimum(yt, 8), mode="lines", fill="tozeroy", line=dict(color=C3),
@@ -169,22 +176,22 @@ def tab_beta():
             st.latex(r"B(3,4)=\frac{2!\,3!}{6!}=\frac{12}{720}=\frac{1}{60}")
             st.markdown("**答2**")
             st.latex(r"B\!\left(\tfrac32,\tfrac32\right)=\frac{\Gamma(\frac32)^2}{\Gamma(3)}=\frac{(\frac12\sqrt\pi)^2}{2}=\frac\pi8")
-            st.caption("(半径 1/2 の半円の面積と同じ。$y=\\sqrt{x(1-x)}$ は中心 (1/2, 0)、半径 1/2 の上半円)")
+            st.caption("(半径 $\\frac12$ の半円の面積と同じ。$y=\\sqrt{x(1-x)}$ は中心 $\\left(\\frac12,0\\right)$, 半径 $\\frac12$ の上半円)")
             st.markdown("**答3**")
             st.latex(r"2p-1=3,\ 2q-1=2\ \Rightarrow\ \frac12B\!\left(2,\tfrac32\right)=\frac12\cdot\frac{\Gamma(2)\Gamma(\frac32)}{\Gamma(\frac72)}"
                      r"=\frac12\cdot\frac{\frac12\sqrt\pi}{\frac{15}{8}\sqrt\pi}=\frac{2}{15}")
 
 
 # ============================================================
-# 3. ガンマ関数とベータ関数の関係(ガウス積分、ウォリス積分)
+# 3. ガンマ関数とベータ関数の関係(ガウス積分, ウォリス積分)
 # ============================================================
 def double_factorial(n):
     return 1 if n <= 0 else n * double_factorial(n - 2)
 
 
 def tab_relation():
-    st.info("2つの積分の積を2重積分に直し、変数変換する、という同じ考え方で、"
-            "ガウス積分と B = ΓΓ/Γ の関係が導ける。")
+    st.info("2つの積分の積を2重積分に直し, 変数変換する, という同じ考え方で, "
+            "ガウス積分と $B(p,q)=\\dfrac{\\Gamma(p)\\Gamma(q)}{\\Gamma(p+q)}$ の関係が導ける。")
     st.subheader("ガウス積分")
     st.latex(r"I=\int_{-\infty}^{\infty}e^{-x^2}dx,\qquad I^2=\iint_{\mathbb R^2}e^{-(x^2+y^2)}dxdy"
              r"=\int_0^{2\pi}\!\!\int_0^\infty e^{-r^2}r\,dr\,d\theta=\pi\quad\Longrightarrow\quad I=\sqrt\pi")
@@ -204,19 +211,19 @@ def tab_relation():
     with cA:
         show(fig)
     with cB:
-        st.metric("円の上の体積 π(1 − e^{−R²})", f"{disk:.6f}")
-        st.metric("正方形の上の体積 (∫_{−R}^{R} e^{−x²}dx)²", f"{sq:.6f}")
-        st.metric("R → ∞ の極限 π", f"{PI:.6f}")
-        st.caption("正方形は円より大きく、半径 √2 R の円より小さい。R → ∞ で両方とも π に近づくので、I² = π。")
+        st.metric(r"円の上の体積 $\pi(1-e^{-R^2})$", f"{disk:.6f}")
+        st.metric(r"正方形の上の体積 $\left(\int_{-R}^{R}e^{-x^2}dx\right)^2$", f"{sq:.6f}")
+        st.metric(r"$R\to\infty$ の極限 $\pi$", f"{PI:.6f}")
+        st.caption("正方形は半径 $R$ の円より大きく, 半径 $\\sqrt2R$ の円より小さい。$R\\to\\infty$ で両方とも $\\pi$ に近づくので, $I^2=\\pi$。")
 
     st.subheader("ベータ関数とガンマ関数の関係")
     st.latex(r"B(p,q)=\frac{\Gamma(p)\,\Gamma(q)}{\Gamma(p+q)}")
     with st.expander("導き方の流れ"):
         st.latex(r"\Gamma(p)\Gamma(q)=\int_0^\infty\!\!\int_0^\infty u^{p-1}v^{q-1}e^{-(u+v)}du\,dv")
-        st.write("$u=x^2,\\ v=y^2$ とおいて極座標 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ に直すと、")
+        st.write("$u=x^2,\\ v=y^2$ とおいて極座標 $x=r\\cos\\theta,\\ y=r\\sin\\theta$ に直すと, ")
         st.latex(r"=4\int_0^{\pi/2}\!\!\int_0^\infty r^{2(p+q)-1}e^{-r^2}\cos^{2p-1}\theta\sin^{2q-1}\theta\,dr\,d\theta"
                  r"=\Gamma(p+q)\cdot B(p,q)")
-        st.caption("r の積分が Γ(p+q)/2、θ の積分が B(p,q)/2 になる(ベータ関数の三角関数型)。")
+        st.caption("$r$ の積分が $\\dfrac{\\Gamma(p+q)}{2}$, $\\theta$ の積分が $\\dfrac{B(p,q)}{2}$ になる(ベータ関数の三角関数型)。")
 
     st.subheader("ウォリス積分")
     st.latex(r"W_n=\int_0^{\pi/2}\sin^n\theta\,d\theta=\frac12B\!\left(\frac{n+1}{2},\frac12\right)"
@@ -224,14 +231,14 @@ def tab_relation():
     n = st.slider("n", 0, 12, 4, key="sr_n")
     th = np.linspace(0, PI / 2, 600)
     num = float(trapz(np.sin(th) ** n, th))
-    frac = f"{double_factorial(n - 1)}/{double_factorial(n)}" if n > 0 else "1"
+    frac = rf"\dfrac{{{double_factorial(n - 1)}}}{{{double_factorial(n)}}}" if n > 0 else "1"
     exact = double_factorial(n - 1) / double_factorial(n) * (PI / 2 if n % 2 == 0 else 1) if n > 0 else PI / 2
     fig = go.Figure(go.Scatter(x=th, y=np.sin(th) ** n, mode="lines", fill="tozeroy", line=dict(color=C1),
                                name=f"sin^{n} θ"))
     fig.update_xaxes(tickvals=[0, PI / 4, PI / 2], ticktext=["0", "π/4", "π/2"])
     layout(fig, title=f"sin^{n} θ と W_{n}", xlab="θ", height=300, legend=False)
     show(fig)
-    st.write(f"W_{n}:数値積分 **{num:.6f}**、公式 ({frac}){'·π/2' if n % 2 == 0 else ''} = **{exact:.6f}**")
+    st.write(f"$W_{{{n}}}$:数値積分 $\\mathbf{{{num:.6f}}}$, 公式 ${frac}{'\\cdot\\dfrac{\\pi}{2}' if n % 2 == 0 else ''}=\\mathbf{{{exact:.6f}}}$")
     st.caption("漸化式 $W_n=\\frac{n-1}{n}W_{n-2}$(部分積分)からも同じ結果が得られる。")
 
 

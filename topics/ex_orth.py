@@ -7,6 +7,26 @@ from fractions import Fraction
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, tex_fr
 from topics.orth_core import POLY, WEIGHTS, expansion, gram_schmidt, inner, norm2, p_add, p_scale, p_tex, p_val, trim, walsh_coefs, walsh_matrix
 
+
+def lincomb(pairs):
+    """[(係数, 記号)] → 「c_0 T_0 + c_1 T_1 + …」の TeX(係数 ±1 は省き, 負の係数は「−」でつなぐ)"""
+    out = ""
+    for c, sym in pairs:
+        c = Fraction(c)
+        if c == 0:
+            continue
+        a = abs(c)
+        co = "" if a == 1 else tex_fr(a)
+        out += ("-" if c < 0 else ("+" if out else "")) + co + sym
+    return out or "0"
+
+
+def base(x):
+    """累乗の底:正の整数ならそのまま, それ以外は括弧でくくる"""
+    x = Fraction(x)
+    return tex_fr(x) if x > 0 and x.denominator == 1 else rf"\left({tex_fr(x)}\right)"
+
+
 F = Fraction
 NAME = {"legendre": ("ルジャンドル多項式", "P"), "chebyshev": ("チェビシェフ多項式", "T"), "hermite": ("エルミート多項式", "H"), "laguerre": ("ラゲール多項式", "L")}
 RECTEX = {
@@ -189,7 +209,7 @@ def g_expand(rng):
     return Problem("直交多項式による展開", "標準",
                    rf"$f(x)={p_tex(f)}$ を{nm}で $f=\sum c_k{s}_k$ と表すとき, $c_{{{n}}}$ を求めよ。ただし ${polys}$ である。",
                    distinct(ok, cands), hints=[r"最高次から順に係数を決めていくと速い(または $c_k=\dfrac{(f,p_k)_w}{(p_k,p_k)_w}$)。"],
-                   solution=[f"$f=" + "+".join(f"\\left({tex_fr(co[k])}\\right){s}_{k}" for k in range(deg + 1) if co[k] != 0) + "$ と表せる"
+                   solution=[f"$f=" + lincomb([(co[k], f"{s}_{k}") for k in range(deg + 1)]) + "$ と表せる"
                              f"(最高次の係数から順に決める)。", rf"よって $c_{{{n}}}={ok}$。"], meta=dict(fam=fam, f=f, n=n, val=val))
 
 
@@ -335,7 +355,7 @@ def guided_walsh(rng):
 # ------------------------------------------------------------
 def cheb_comb(c):
     """チェビシェフ係数 → T_k の和の TeX"""
-    return "+".join(f"\\left({tex_fr(v)}\\right)T_{{{k}}}" for k, v in enumerate(c) if v) or "0"
+    return lincomb([(v, f"T_{{{k}}}") for k, v in enumerate(c)])
 
 
 def from_cheb(c):
@@ -404,7 +424,7 @@ def g_lagcoef(rng):
                    rf"$g(t)=e^{{-{p_tex([a])}t}}$ をラゲール関数 $\ell_k(t)=e^{{-t/2}}L_k(t)$ で $g=\sum c_k\ell_k$ と展開する。"
                    rf"$c_k=\displaystyle\int_0^\infty g\,\ell_k\,dt$ と $\mathcal L[L_k](s)=\dfrac{{(s-1)^k}}{{s^{{k+1}}}}$ を使って $c_{{{n}}}$ を求めよ。",
                    distinct(ok, cands), hints=[r"$c_k=\int_0^\infty L_k(t)e^{-(a+\frac12)t}dt=\mathcal L[L_k]\left(a+\tfrac12\right)$。"],
-                   solution=[rf"$c_k=\mathcal L[L_k]\left({tex_fr(a + h)}\right)=\dfrac{{\left({tex_fr(a - h)}\right)^k}}{{\left({tex_fr(a + h)}\right)^{{k+1}}}}$。", rf"$c_{{{n}}}={ok}$。"],
+                   solution=[rf"$c_k=\mathcal L[L_k]\left({tex_fr(a + h)}\right)=\dfrac{{{base(a - h)}^k}}{{{base(a + h)}^{{k+1}}}}$。", rf"$c_{{{n}}}={ok}$。"],
                    meta=dict(a=a, n=n, val=val))
 
 

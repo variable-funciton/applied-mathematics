@@ -76,7 +76,7 @@ def tab_walsh():
     st.latex(r"\int_0^1w_m(x)w_n(x)\,dx=\begin{cases}0&(m\neq n)\\1&(m=n)\end{cases}")
     st.markdown("これは, 上の行列 $W_N$ の異なる行どうしの内積が $0$ であること $W_NW_N^{\\mathsf T}=NI$ と同じである。"
                 "行の並べ方を変えた $H_{2N}=\\begin{pmatrix}H_N&H_N\\\\H_N&-H_N\\end{pmatrix}$ を**アダマール行列**(シルベスター型)といい, 帰納的に $H_NH_N^{\\mathsf T}=NI$ が示せる。")
-    st.caption(f"確認:$N={N}$ で $W_{{{N}}}W_{{{N}}}^{{\\mathsf T}}={N}I$ は {'成り立つ' if np.array_equal(W @ W.T, N * np.eye(N, dtype=int)) else '成り立たない'}。")
+    st.caption(f"確認:$N={N}$ で $W_{{{N}}}W_{{{N}}}^{{\\mathsf T}}={N}I$ が{'成り立つ' if np.array_equal(W @ W.T, N * np.eye(N, dtype=int)) else '成り立たない'}。")
 
     st.subheader("3. ウォルシュ展開")
     st.latex(r"f(x)\approx\sum_{n=0}^{N-1}c_nw_n(x),\qquad c_n=\int_0^1f(x)w_n(x)\,dx")
@@ -89,7 +89,7 @@ def tab_walsh():
     coef = Wg @ fv / GRID
     S = coef[:K] @ Wg[:K]
     pow2 = K & (K - 1) == 0
-    c[0].latex(", ".join(f"c_{n}\\approx{v:.3f}" for n, v in enumerate(coef[:4])) + r",\ \dots")
+    c[0].latex(", ".join(f"c_{n}\\approx{v + 0.0 if abs(v) >= 5e-4 else 0.0:.3f}" for n, v in enumerate(coef[:4])) + r",\ \dots")
     c[0].metric("2乗平均の誤差", f"{float(np.sqrt(np.mean((fv - S) ** 2))):.4f}")
     if pow2:
         c[0].success(f"項の数 ${K}$ が $2$ の累乗のとき, 和は区間を ${K}$ 等分した各区間での $f$ の平均値になる(ハール関数で展開したのと同じ)。")

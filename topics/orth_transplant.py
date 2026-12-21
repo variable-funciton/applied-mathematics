@@ -174,7 +174,7 @@ def tab_transplant():
     lam = c[0].select_slider("λ", [0.0, 0.25, 0.5, 1.0, 1.5, 2.0], 0.5, key="otp_lam")
     n = c[0].select_slider("n", [1, 2, 4, 8, 16], 4, key="otp_n")
     name = {0.0: "チェビシェフ T_n", 0.5: "ルジャンドル P_n", 1.0: "第2種チェビシェフ U_n"}.get(lam, f"ゲーゲンバウアー(λ = {lam})")
-    c[0].markdown(f"**{name}**")
+    c[0].markdown("**" + {0.0: "チェビシェフ $T_n$", 0.5: "ルジャンドル $P_n$", 1.0: "第2種チェビシェフ $U_n$"}.get(lam, f"ゲーゲンバウアー($\\lambda={lam}$)") + "**")
     t = np.linspace(1e-4, np.pi - 1e-4, 1501)
     fig = go.Figure(go.Scatter(x=t, y=gegen_fn(n, lam, t), name="ψ_n^λ(θ)(正規直交)", line=dict(color=C1, width=3)))
     fig.add_trace(go.Scatter(x=t, y=gegen_asym(n, lam, t), name="√(2/π) cos((n+λ)θ − λπ/2)", line=dict(color=C2, dash="dash")))
@@ -262,7 +262,7 @@ def tab_transplant():
     # ---------------------------------------------------------------- 7
     st.subheader("7. 移植定理:$L^p$ での大きさを比べる")
     st.markdown("**7.1 定理**  超球関数 $\\psi_n^{\\lambda}$ から余弦関数 $\\psi_n^{0}$ への移植 $T:\\sum a_n\\psi_n^{\\lambda}\\mapsto\\sum a_n\\psi_n^0$ を考える。"
-                "アスキーとウェインガー(R. Askey, S. Wainger, 1966)は, $\\lambda\\ge0$, $1<p<\\infty$ のとき")
+                "アスキーとウェインガー(R. Askey, S. Wainger, 1966)は, $0<\\lambda<1$, $1<p<\\infty$ のとき")
     st.latex(r"A\,\Bigl\lVert\sum a_n\psi_n^{\lambda}\Bigr\rVert_{p}\ \le\ \Bigl\lVert\sum a_n\psi_n^{0}\Bigr\rVert_{p}\ \le\ B\,\Bigl\lVert\sum a_n\psi_n^{\lambda}\Bigr\rVert_{p}")
     st.markdown("($A,B$ は $f$ によらない定数)の形の不等式を示した(係数の重みつき $\\ell^p$ 版と, 級数の $L^p$ 版)。"
                 "アスキー(1967)がヤコビ係数に, マッケンハウプト(B. Muckenhoupt, 1986)がヤコビ級数に, **べき重みつきの $L^p$** まで含めて一般化した。"

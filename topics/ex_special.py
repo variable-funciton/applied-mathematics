@@ -20,7 +20,7 @@ FORMULAS = (r"$\Gamma(s+1)=s\Gamma(s)$, $\Gamma(n+1)=n!$, $\Gamma\left(\frac12\r
 
 
 # ------------------------------------------------------------
-# 厳密な値:r·√s·π^{k/2}(r は有理数、s は平方因子なしの整数、k = 0, 1, 2)
+# 厳密な値:r·√s·π^{k/2}(r は有理数, s は平方因子なしの整数, k = 0, 1, 2)
 # ------------------------------------------------------------
 class Num:
     def __init__(self, r, s=1, k=0):
@@ -131,7 +131,7 @@ def value_line(c, p, q):
 
 
 def pick_choices(correct, cands):
-    """正解と、数値が重ならない誤答3つ(足りなければ Retry)"""
+    """正解と, 数値が重ならない誤答3つ(足りなければ Retry)"""
     def big(t):                       # 値の分数は \dfrac で読みやすく(B( , ) の中はそのまま)
         return t if "B" in t else t.replace(r"\frac", r"\dfrac")
     correct = (big(correct[0]), correct[1])
@@ -172,7 +172,7 @@ def g_gamma_half(rng):
     return Problem("ガンマ関数の値", "基本",
                    rf"広義積分 $\displaystyle\int_0^\infty x^{{{fr(F(n, 2))}}}e^{{-x}}dx$ の値を求めよ。",
                    pick_choices((ok.tex(), float(ok)), cands),
-                   hints=[DEFS, r"$\Gamma(s+1)=s\Gamma(s)$ をくり返し使い、最後に $\Gamma\left(\frac12\right)=\sqrt\pi$。"],
+                   hints=[DEFS, r"$\Gamma(s+1)=s\Gamma(s)$ をくり返し使い, 最後に $\Gamma\left(\frac12\right)=\sqrt\pi$。"],
                    solution=sol, meta=dict(f=lambda x: x ** (n / 2) * math.exp(-x), a=0, b=math.inf))
 
 
@@ -204,7 +204,7 @@ def g_gamma_shift(rng):
     return Problem("ガンマ関数(平行移動)", "標準",
                    rf"広義積分 $\displaystyle\int_{a}^\infty {bt}(x-{a})^{{{n}}}e^{{-x}}dx$ の値を求めよ。",
                    pick_choices((et(K), K * math.exp(-a)), cands),
-                   hints=[DEFS, rf"$t=x-{a}$ とおいて、$\int_0^\infty t^ne^{{-t}}dt=n!$ の形にする。"],
+                   hints=[DEFS, rf"$t=x-{a}$ とおいて, $\int_0^\infty t^ne^{{-t}}dt=n!$ の形にする。"],
                    solution=sol, meta=dict(f=lambda x: (x - b) * (x - a) ** n * math.exp(-x), a=a, b=math.inf))
 
 
@@ -323,7 +323,7 @@ def interval_solution(a, b, L, m, r, c):
 
 def g_beta_interval(rng):
     a, b, L, m, r, integral, c = interval_parts(rng)
-    cands = [(ONE, r + 1, m + 1, rf"$x=a+(b-a)t$ と置換すると、${L}$ の累乗と $dx={L}\,dt$ の係数が出る。"),
+    cands = [(ONE, r + 1, m + 1, rf"$x=a+(b-a)t$ と置換すると, ${L}$ の累乗と $dx={L}\,dt$ の係数が出る。"),
              (power_num(L, m + r), r + 1, m + 1, rf"$dx={L}\,dt$ の ${L}$ もかける。"),
              (c, r, m, r"$t^{p-1}(1-t)^{q-1}$ と見比べる。指数に $1$ を足す。"),
              (c, m + 1, r + 1 + 1, "指数と $p,\\ q$ の対応を確かめよう。")]
@@ -352,11 +352,11 @@ def semi_solution(A, n, c, p):
 def g_beta_semi(rng):
     A, n, integral, c, p = semi_parts(rng)
     cands = [(Num((2 * A) ** n), p, p, rf"$dx={2 * A}\,dt$ の ${2 * A}$ もかける。"),
-             (Num(A ** (n + 1)), p, p, rf"$x=-{A}+{2 * A}t$ と置換すると、出てくる係数は ${2 * A}$。"),
+             (Num(A ** (n + 1)), p, p, rf"$x=-{A}+{2 * A}t$ と置換すると, 出てくる係数は ${2 * A}$。"),
              (c, p - 1, p - 1, r"$t^{p-1}(1-t)^{q-1}$ と見比べる。指数に $1$ を足す。"),
              (c, p, p + 1, "2つの指数は等しい($t$ と $1-t$ は対称)。")]
     return beta_problem("ベータ関数で表す(半円型)", "標準", integral, c, p, p, cands,
-                        [rf"$x=-{A}+{2 * A}t$ とおき、${A * A}-x^2$ を $t(1-t)$ で表す。"], semi_solution(A, n, c, p),
+                        [rf"$x=-{A}+{2 * A}t$ とおき, ${A * A}-x^2$ を $t(1-t)$ で表す。"], semi_solution(A, n, c, p),
                         dict(f=lambda x: max(A * A - x * x, 0.0) ** (n / 2), a=-A, b=A))
 
 
@@ -448,7 +448,7 @@ def g_beta_trig(rng):
 
     def ex(e):
         return fr(e) if e.denominator != 1 else str(e)
-    sol = [rf"$\sin^ax\cos^bx$ で $a={ex(a)},\ b={ex(b)}$ とすると、公式 "
+    sol = [rf"$\sin^ax\cos^bx$ で $a={ex(a)},\ b={ex(b)}$ とすると, 公式 "
            r"$\displaystyle\int_0^{\frac\pi2}\sin^ax\cos^bx\,dx=\frac12B\left(\frac{a+1}{2},\frac{b+1}{2}\right)$ より"]
     return beta_problem("ベータ関数で表す(三角関数)", "基本", integral, half, p, q, cands,
                         [r"$\displaystyle\int_0^{\frac\pi2}\sin^ax\cos^bx\,dx=\frac12B\left(\frac{a+1}{2},\frac{b+1}{2}\right)$。"
@@ -502,6 +502,15 @@ COS = {F(1, 6): (F(1, 2), 3), F(1, 4): (F(1, 2), 2), F(1, 3): (F(1, 2), 1), F(2,
 S_CHOICES = list(SIN)
 
 
+def sin_tex(c, m):
+    """sin の値 c√m の TeX(c > 0)"""
+    c = F(c)
+    root = "" if m == 1 else rf"\sqrt{{{m}}}"
+    if c.denominator == 1:
+        return (str(c.numerator) if c.numerator != 1 or not root else "") + root
+    return rf"\dfrac{{{(str(c.numerator) if c.numerator != 1 else '') + root or '1'}}}{{{c.denominator}}}"
+
+
 def rad_pi(c, m):
     """c √m π の TeX(分母は有理化してある形)"""
     c = F(c)
@@ -546,7 +555,7 @@ def g_refl(rng):
                    rf"相補公式 $\Gamma(s)\Gamma(1-s)=\dfrac{{\pi}}{{\sin\pi s}}$ を使って, ${gtex(s_)}{gtex(1 - s_)}$ を求めよ。",
                    pick_choices((rad_pi(*ok), val(ok)), cands),
                    hints=[rf"$s={fr(s_)}$ とする。", rf"$\sin\dfrac{{{s_.numerator if s_.numerator > 1 else ''}\pi}}{{{s_.denominator}}}$ の値を求める。"],
-                   solution=[rf"$s={fr(s_)}$ として $$\Gamma(s)\Gamma(1-s)=\frac{{\pi}}{{\sin\pi s}}=\frac{{\pi}}{{{rad_pi(*SIN[s_]).replace(r'\,\pi', '').replace(r'\pi', '') or '1'}}}={rad_pi(*ok)}$$"],
+                   solution=[rf"$s={fr(s_)}$ として $$\Gamma(s)\Gamma(1-s)=\frac{{\pi}}{{\sin\pi s}}=\frac{{\pi}}{{{sin_tex(*SIN[s_])}}}={rad_pi(*ok)}$$"],
                    meta=dict(s=s_, value=val(ok)))
 
 
