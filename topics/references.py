@@ -10,6 +10,9 @@ import streamlit as st
 # kind: book / article / web    level: 教科書 / 入門 / 発展 / 応用 / 原論文 / 資料
 REFS = {
     "共通": [
+        dict(key="uenohara2015", kind="book", level="入門", authors="植之原裕行, 宮本智之", title="スタンダード 工学系のフーリエ解析・ラプラス変換",
+             publisher="講談社", year=2015, isbn="978-4-06-156540-1",
+             note="フーリエ級数・フーリエ変換, 標本化定理・離散フーリエ変換・FFT, ラプラス変換と z 変換を工学の例で説明する。"),
         dict(key="takato2023", kind="book", level="教科書", authors="高遠節夫 ほか", title="新応用数学 改訂版",
              publisher="大日本図書", year=2023, isbn="978-4-477-03502-4",
              note="高専の応用数学の教科書。ベクトル解析・ラプラス変換・フーリエ解析・複素関数。"),
@@ -22,6 +25,9 @@ REFS = {
              note="フーリエ級数(偏微分方程式への応用まで), ラプラス変換(単位関数・デルタ関数, 積分方程式), フーリエ積分とラプラス逆変換公式。薄くて読みやすい。"),
     ],
     "① ベクトル解析": [
+        dict(key="nagaosa2016", kind="book", level="発展", authors="永長直人", title="微分幾何学とトポロジー(東京大学工学教程 基礎系 数学)",
+             publisher="丸善出版", year=2016, isbn="978-4-621-30067-1",
+             note="曲線と曲面の微分幾何(Gauss–Bonnet の定理), 多様体と微分形式, 多様体上の Stokes の定理, de Rham コホモロジー。"),
         dict(key="toda2019", kind="book", level="入門", authors="戸田盛和", title="ベクトル解析 新装版(理工系の数学入門コース)",
              publisher="岩波書店", year=2019, isbn="978-4-00-029885-8", note="物理の例が豊富な入門書。"),
         dict(key="todawatanabe", kind="book", level="入門", authors="戸田盛和, 渡辺慎介", title="ベクトル解析演習 新装版(理工系の数学入門コース/演習)",
@@ -60,6 +66,15 @@ REFS = {
              publisher="Springer (Undergraduate Texts in Mathematics)", year=1999, note="理論(逆変換の複素積分)と応用(英語)。"),
     ],
     "③ フーリエ解析": [
+        dict(key="kiya1997", kind="book", level="応用", authors="貴家仁志", title="ディジタル信号処理",
+             publisher="昭晃堂", year=1997, isbn="978-4-7856-1194-1",
+             note="サンプリングと量子化, z 変換と伝達関数, 離散時間フーリエ変換とサンプリング定理, FFT と窓関数, ディジタルフィルタ, 画像のフィルタ処理。"),
+        dict(key="niijima2000", kind="book", level="応用", authors="新島耕一", title="ウェーブレット画像解析(Wavelet とその応用シリーズ)",
+             publisher="科学技術出版", year=2000, isbn="978-4-87653-030-4",
+             note="離散ウェーブレット, Daubechies のウェーブレット, 多重解像度解析と Mallat 変換, 画像の分解と復元・圧縮・エッジ抽出。"),
+        dict(key="sakai2007", kind="book", level="応用", authors="酒井幸市", title="改訂版 ディジタル画像処理の基礎と応用 ―基本概念から顔画像認識まで―",
+             publisher="CQ出版", year=2007, isbn="978-4-7898-3095-9",
+             note="標本化と量子化, フーリエ変換による線形画像処理, 直交変換(2次元フーリエ変換・離散コサイン変換), ウェーブレット変換をプログラム(Visual C#・Visual Basic)とともに説明する。初版は 2003 年。"),
         dict(key="oishi2019", kind="book", level="入門", authors="大石進一", title="フーリエ解析 新装版(理工系の数学入門コース)",
              publisher="岩波書店", year=2019, isbn="978-4-00-029888-9", note="フーリエ級数・変換の入門書。"),
         dict(key="nakamura2003", kind="book", level="入門", authors="中村周", title="フーリエ解析(応用数学基礎講座 4)",

@@ -142,6 +142,8 @@ def tab_definition():
             st.markdown("**答2**")
             st.write("$s=a$ なら被積分関数は 1 で $\\int_0^T 1\\,dt=T\\to\\infty$。"
                      "$s<a$ なら $e^{(a-s)T}\\to\\infty$。")
+    from topics.fourier_kernels import page_refs
+    page_refs([("uenohara2015", "第III部(第10章から):ラプラス変換の意義と定義, 例, 性質, z 変換。")])
 
 
 # ---------- 逆変換 ----------

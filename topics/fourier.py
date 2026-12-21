@@ -349,3 +349,5 @@ def tab_transform():
             st.markdown("**答2**")
             st.latex(r"\int f(at)e^{-i\omega t}dt=\frac1a F\!\left(\frac{\omega}{a}\right)")
             st.write("時間で $\\dfrac1a$ 倍に縮めると, 周波数では $a$ 倍に広がる。")
+    from topics.fourier_kernels import page_refs
+    page_refs([("uenohara2015", "第3〜6章:フーリエ変換の定義と基本性質, 畳み込み積分, パーセバルの等式。")])
