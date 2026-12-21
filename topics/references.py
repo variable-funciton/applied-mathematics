@@ -353,7 +353,7 @@ REFS = {
              journal="Pacific J. Math.", volume="16", pages="393–405", year=1966, url="https://msp.org/pjm/1966/16-3/pjm-v16-n3-p02-p.pdf",
              note="超球(ゲーゲンバウアー)係数とフーリエ余弦係数の重みつき ℓ^p での移植定理。"),
         dict(key="askeywainger1966b", kind="article", level="原論文", authors="R. Askey, S. Wainger", title="A transplantation theorem between ultraspherical series",
-             journal="Illinois J. Math.", volume="10", pages="", year=1966, note="超球級数どうしの L^p での移植定理。"),
+             journal="Illinois J. Math.", volume="10", pages="322–344", year=1966, doi="10.1215/ijm/1256055113", note="超球級数どうしの L^p での移植定理($0<\\lambda<1$)。"),
         dict(key="askey1967", kind="article", level="原論文", authors="R. Askey", title="A transplantation theorem for Jacobi coefficients",
              journal="Pacific J. Math.", volume="21", pages="393–404", year=1967, url="https://msp.org/pjm/1967/21-3/pjm-v21-n3-p01-p.pdf",
              note="ヤコビ係数への一般化。"),
