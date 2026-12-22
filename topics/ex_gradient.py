@@ -204,7 +204,7 @@ def g_eta_range(rng):
 
 def range_solution(a, b, p, q):
     M = max(a, b)
-    return [rf"$\nabla f=(2\cdot{a}(x{'-' if p > 0 else '+'}{abs(p)}),\ 2\cdot{b}(y{'-' if q > 0 else '+'}{abs(q)}))$ より".replace("+0)", ")").replace("-0)", ")").replace("(x)", "x").replace("(y)", "y"),
+    return [rf"$\nabla f=({2 * a}(x{'-' if p > 0 else '+'}{abs(p)}),\ {2 * b}(y{'-' if q > 0 else '+'}{abs(q)}))$ より".replace("+0)", ")").replace("-0)", ")").replace("(x)", "x").replace("(y)", "y"),
             rf"$x_{{k+1}}-p=(1-{2 * a}\eta)(x_k-p),\ y_{{k+1}}-q=(1-{2 * b}\eta)(y_k-q)$($p={p},\ q={q}$)。",
             rf"近づく条件は $|1-{2 * a}\eta|<1$ かつ $|1-{2 * b}\eta|<1$, つまり $0<\eta<{tex_fr(F(1, a))}$ かつ $0<\eta<{tex_fr(F(1, b))}$。",
             rf"両方を満たすのは $${range_tex(F(1, M))}$$"]
