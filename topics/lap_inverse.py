@@ -11,6 +11,7 @@ from scipy.special import erfc
 
 from common import C1, C2, C3, C4, GRAY, fmt_c, layout, show, trapz
 from topics.fourier_apps import refs
+from topics import hyperbolic
 from topics.fourier_kernels import page_refs
 
 PI = np.pi
@@ -518,6 +519,7 @@ def tab_branch():
     st.subheader("3. 極が無限個ある場合:フーリエ級数が現れる")
     st.markdown("$0<t<1$ で $1$, $1<t<2$ で $-1$ を繰り返す周期 $2$ の**方形波** $r(t)$ のラプラス変換は")
     st.latex(r"R(s)=\frac{1}{1-e^{-2s}}\int_0^2r(t)e^{-st}\,dt=\frac{(1-e^{-s})^2}{s(1-e^{-2s})}=\frac1s\cdot\frac{1-e^{-s}}{1+e^{-s}}=\frac1s\tanh\frac s2")
+    hyperbolic.note(complex_=True)
     st.markdown("極は $\\cosh\\dfrac s2=0$, つまり $s=\\pm\\omega_n i$, $\\omega_n=(2n-1)\\pi\\ (n=1,2,\\dots)$ で, 虚軸上に無限個並ぶ"
                 "($s=0$ では $\\tanh\\frac s2\\approx\\frac s2$ なので, 極にならない)。分母の微分から")
     st.latex(r"\mathrm{Res}\left(R(s)e^{st},\,\omega_ni\right)=\left[\frac{\sinh\frac s2}{s\cdot\frac12\sinh\frac s2}\,e^{st}\right]_{s=\omega_ni}=\frac{2}{\omega_ni}\,e^{i\omega_nt}")

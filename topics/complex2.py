@@ -6,6 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, arrow, fmt_c, layout, show, trapz
+from topics import hyperbolic
 
 PI = np.pi
 
@@ -216,6 +217,8 @@ def tab_cauchy_riemann():
     y0 = c[2].slider("点の y", -1.5, 1.5, 0.4, 0.1, key="cr2_y")
     f, tex = CRF[name]
     st.latex(tex)
+    if "cosh" in tex:
+        hyperbolic.note(complex_=True)
     h = 1e-5
     with np.errstate(all="ignore"):
         fx = (f(complex(x0 + h, y0)) - f(complex(x0 - h, y0))) / (2 * h)

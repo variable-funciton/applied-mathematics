@@ -10,6 +10,7 @@ from topics.ex_core import ExamItem, Part, Problem, ProblemType, Retry, render, 
 
 T = [.3, .8, 1.4]
 BRI = r"$f(t)=\dfrac{1}{2\pi i}\displaystyle\int_{c-i\infty}^{c+i\infty}F(s)e^{st}\,ds"
+HYP = r"ただし, $\sinh x=\dfrac{e^x-e^{-x}}{2}$, $\cosh x=\dfrac{e^x+e^{-x}}{2}$, $\tanh x=\dfrac{\sinh x}{\cosh x}$ とする。"
 RES = r"$F(s)$ が有理関数で, 分母の次数が分子の次数より大きいとき, $f(t)=\displaystyle\sum_k\mathrm{Res}\left(F(s)e^{st},s_k\right)$($s_k$ は $F(s)$ のすべての極)。"
 
 
@@ -271,7 +272,7 @@ def g_inf(rng):
         sol = [rf"$\cosh{half}=0$ となる極のうち, $s=\pm {cr(k, 'i')}$ を考える。分母 $s\cosh{half}$ の微分は, 極で $s\cdot\dfrac{{\pi}}{{{2 * k}}}\sinh{half}$ になる。",
                rf"$s={cr(k, 'i')}$ では $\sinh\dfrac{{\pi i}}{{2}}=i$ なので, $\mathrm{{Res}}\left(F(s)e^{{st}},{cr(k, 'i')}\right)=\dfrac{{{c}}}{{{cr(k, 'i')}\cdot\frac{{\pi}}{{{2 * k}}}\cdot i}}e^{{{cr(k, 'it')}}}=-\dfrac{{{2 * c}}}{{\pi}}e^{{{cr(k, 'it')}}}$。",
                rf"$s=-{cr(k, 'i')}$ の留数はその共役なので, 和は ${ok[0]}$。"]
-    return Problem("極が無限個ある関数の留数", "標準", rf"$F(s)={Ft}$ の極のうち, $s=\pm {cr(k, 'i')}$ における $F(s)e^{{st}}$ の留数の和を求めよ。",
+    return Problem("極が無限個ある関数の留数", "標準", rf"$F(s)={Ft}$ の極のうち, $s=\pm {cr(k, 'i')}$ における $F(s)e^{{st}}$ の留数の和を求めよ。{HYP}",
                    distinct(ok, cands), hints=[r"$F=\dfrac{N}{D}$ の1位の極 $a$ での留数は $\dfrac{N(a)}{D^{\prime}(a)}e^{at}$。", r"$\cosh(i\theta)=\cos\theta$, $\sinh(i\theta)=i\sin\theta$。"], solution=sol, meta=dict(k=k, kind=kind, c=c))
 
 

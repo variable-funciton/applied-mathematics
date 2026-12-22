@@ -5,6 +5,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, fmt_c, hsv_to_rgb, layout, show, trapz
+from topics import hyperbolic
 
 PI = np.pi
 
@@ -494,6 +495,7 @@ def tab_rect_integral():
     show(fig)
 
     st.subheader("計算の流れ(途中の式を省かずに)")
+    hyperbolic.note(complex_=True)
     if F["uses_s"]:
         rect_detail_exp(s, R)
     else:

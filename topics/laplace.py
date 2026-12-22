@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, fmt_c, layout, show, trapz
+from topics import hyperbolic
 
 def _k(w):
     """係数(1 は書かない)"""
@@ -214,12 +215,14 @@ def tab_inverse():
 | $1$ | $\dfrac1s$ | | $e^{at}$ | $\dfrac{1}{s-a}$ |
 | $t^n$ | $\dfrac{n!}{s^{n+1}}$ | | $t^ne^{at}$ | $\dfrac{n!}{(s-a)^{n+1}}$ |
 | $\sin\omega t$ | $\dfrac{\omega}{s^2+\omega^2}$ | | $\cos\omega t$ | $\dfrac{s}{s^2+\omega^2}$ |
+| $\sinh\omega t$ | $\dfrac{\omega}{s^2-\omega^2}$ | | $\cosh\omega t$ | $\dfrac{s}{s^2-\omega^2}$ |
 | $e^{at}\sin\omega t$ | $\dfrac{\omega}{(s-a)^2+\omega^2}$ | | $e^{at}\cos\omega t$ | $\dfrac{s-a}{(s-a)^2+\omega^2}$ |
 | $f'(t)$ | $sF(s)-f(0)$ | | $f''(t)$ | $s^2F(s)-sf(0)-f'(0)$ |
 | $e^{at}f(t)$ | $F(s-a)$(第1移動法則) | | $f(t-\tau)U(t-\tau)$ | $e^{-\tau s}F(s)$(第2移動法則) |
 | $\displaystyle\int_0^t f(u)\,du$ | $\dfrac{F(s)}{s}$ | | $(f*g)(t)$ | $F(s)G(s)$ |
 """
     )
+    hyperbolic.note()
     st.divider()
     st.subheader("逆変換:部分分数分解(ヘヴィサイドの展開定理)")
     st.write("$F(s)=\\dfrac{N(s)}{D(s)}$ で, 分子の次数が分母の次数より小さく, 分母 $D(s)$ の根 $p_k$ がすべて異なるとき, ")

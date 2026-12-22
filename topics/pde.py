@@ -4,6 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, animate, layout, show, trapz
+from topics import hyperbolic
 
 PI = np.pi
 XS = np.linspace(0, 1, 20001)  # 係数計算用
@@ -233,6 +234,7 @@ def tab_laplace():
     st.latex(r"\frac{\partial^2u}{\partial x^2}+\frac{\partial^2u}{\partial y^2}=0,\qquad "
              r"u(x,b)=g(x),\ \ u=0\ (\text{他の3辺})")
     st.latex(r"u(x,y)=\sum_{n=1}^{\infty}c_n\frac{\sinh n\pi y}{\sinh n\pi b}\sin n\pi x,\qquad c_n=2\int_0^1g(x)\sin n\pi x\,dx")
+    hyperbolic.note()
     c1, c2 = st.columns(2)
     name = c1.selectbox("上の辺の温度 g(x)", list(LAP_TOP), key="pl_g")
     bH = c2.slider("板の高さ b", 0.5, 2.0, 1.0, 0.1, key="pl_b")
