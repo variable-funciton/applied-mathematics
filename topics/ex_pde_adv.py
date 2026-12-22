@@ -116,6 +116,12 @@ def g_re(rng):
 # ------------------------------------------------------------
 # 流体:平行平板の間の流れ(標準)
 # ------------------------------------------------------------
+def _p_mu(c):
+    """c·P/μ を約分して書く"""
+    num_, den = F(c).numerator, F(c).denominator
+    return rf"\frac{{{num_ if num_ != 1 else ''}P}}{{{den if den != 1 else ''}\mu}}"
+
+
 def g_couette(rng):
     h = rng.choice([1, 2])
     U = rng.choice([0, 1, 2])
@@ -129,7 +135,7 @@ def g_couette(rng):
              (num(F(Pm * h * h, 8)) if U else num(F(Pm * h * h, 12)), r"上の板の動き($\frac{U}{h}y$)の分も足す。" if U else "中央の値を求める(平均ではない)。")]
     return Problem("平行平板の間の流れ", "標準",
                    rf"間隔 $h={h}$ の平行な2枚の板の間の定常な流れは $\mu\dfrac{{d^2u}}{{dy^2}}=-P$ をみたす($P=-\dfrac{{dp}}{{dx}}$)。"
-                   rf"下の板は静止 $u(0)=0$, 上の板は $u(h)={U}$ で動き, $\dfrac{{P}}{{\mu}}={Pm}$ のとき, 中央 $y=\dfrac h2$ での流速を求めよ。",
+                   rf"下の板は静止 $u(0)=0$, 上の板は $u(h)={U}${' で動き' if U else '(静止)で'}, $\dfrac{{P}}{{\mu}}={Pm}$ のとき, 中央 $y=\dfrac h2$ での流速を求めよ。",
                    distinct(ok, cands), hints=[r"2回積分して $u=-\frac{P}{2\mu}y^2+c_1y+c_2$, 境界条件で $c_1,c_2$ を決める。",
                                                r"$u(y)=\frac{U}{h}y+\frac{P}{2\mu}y(h-y)$。"],
                    solution=[r"$u(y)=\dfrac{U}{h}y+\dfrac{P}{2\mu}y(h-y)$。",
@@ -179,8 +185,9 @@ def g_prob(rng):
                  (r"\frac{2}{" + str(L) + "}" if L != 2 else r"\frac{1}{2}", r"$A^2\cdot\frac L2=1$ から $A^2$ を出したあと, 平方根をとる。"),
                  (r"\frac{1}{" + str(L) + "}" if L != 1 else r"\frac{1}{2}", r"$\sin^2$ の積分は $\frac L2$。"), ("2", r"$A=\sqrt{\frac2L}$。")]
         n = rng.choice([1, 2, 3])
-        q = rf"長さ $L={L}$ の箱の中の粒子の波動関数 $\varphi(x)=A\sin\dfrac{{{n if n > 1 else ''}\pi x}}{{{L}}}$($0\le x\le{L}$)が $\displaystyle\int_0^{{{L}}}|\varphi|^2dx=1$ をみたす正の定数 $A$ を求めよ。"
-        sol = [rf"$\int_0^{{{L}}}\sin^2\frac{{{n if n > 1 else ''}\pi x}}{{{L}}}dx=\frac{{{L}}}{{2}}$ より $A^2\cdot\frac{{{L}}}{{2}}=1$。", rf"$A=\sqrt{{\frac{{2}}{{{L}}}}}={ok}$。"]
+        arg = rf"{n if n > 1 else ''}\pi x" if L == 1 else rf"\dfrac{{{n if n > 1 else ''}\pi x}}{{{L}}}"     # L = 1 なら分母を書かない
+        q = rf"長さ $L={L}$ の箱の中の粒子の波動関数 $\varphi(x)=A\sin {arg}$($0\le x\le{L}$)が $\displaystyle\int_0^{{{L}}}|\varphi|^2dx=1$ をみたす正の定数 $A$ を求めよ。"
+        sol = [rf"$\int_0^{{{L}}}\sin^2 {arg.replace("dfrac", "frac")}\,dx=\frac{{{L}}}{{2}}$ より $A^2\cdot\frac{{{L}}}{{2}}=1$。", rf"$A=\sqrt{{\frac{{2}}{{{L}}}}}={ok}$。"]
         meta = dict(kind=kind, L=L, n=n)
     else:
         n = rng.choice([1, 2, 3])
@@ -242,7 +249,7 @@ def g_diode(rng):
                    rf"ショックレーの式 $I=I_s\left(e^{{qV/kT}}-1\right)$ で, 順方向の電圧を ${dV}\ \mathrm{{mV}}$ 上げると電流は約何倍になるか"
                    rf"($e^{{qV/kT}}\gg1$, $\dfrac{{kT}}{{q}}\ln10\approx60\ \mathrm{{mV}}$ とする)。",
                    distinct(ok, cands), hints=[r"$e^{q\Delta V/kT}$ 倍。$\Delta V=\frac{kT}{q}\ln10$ なら $e^{\ln10}=10$ 倍。"],
-                   solution=[rf"${dV}\ \mathrm{{mV}}={k}\times60\ \mathrm{{mV}}$ より $10^{{{k}}}$ 倍。"], meta=dict(k=k))
+                   solution=[rf"${dV}\ \mathrm{{mV}}={k}\times60\ \mathrm{{mV}}$ より ${ok}$ 倍。"], meta=dict(k=k))
 
 
 # ------------------------------------------------------------
@@ -266,7 +273,7 @@ def guided_poise(rng):
                     [Part(r"$u(y)$ を求めよ.", rf"u(y)=\frac{{P}}{{2\mu}}y({h}-y)",
                           [r"2回積分して $u=-\dfrac{P}{2\mu}y^2+c_1y+c_2$。", rf"$u(0)=0$ より $c_2=0$, $u({h})=0$ より $c_1=\dfrac{{{hP}}}{{2\mu}}$。"]),
                      Part(r"最大流速と, 断面の平均流速 $\dfrac{1}{h}\displaystyle\int_0^hu\,dy$ を求めよ.",
-                          rf"\text{{最大}}\ \frac{{{h * h}P}}{{8\mu}},\ \text{{平均}}\ \frac{{{h * h}P}}{{12\mu}}" if h > 1 else r"\text{最大}\ \frac{P}{8\mu},\ \text{平均}\ \frac{P}{12\mu}",
+                          rf"\text{{最大}}\ {_p_mu(F(h * h, 8))},\ \text{{平均}}\ {_p_mu(F(h * h, 12))}",
                           [rf"最大は $y=\frac{{{h}}}{{2}}$ で $\dfrac{{P}}{{2\mu}}\cdot\dfrac{{{h * h}}}{{4}}$。",
                            (r"平均は $\displaystyle\int_0^{1}" if h == 1 else rf"平均は $\dfrac{{1}}{{{h}}}\displaystyle\int_0^{{{h}}}") + rf"\frac{{P}}{{2\mu}}y({h}-y)\,dy=\frac{{P}}{{2\mu}}\cdot\frac{{{h * h}}}{{6}}$(最大の $\frac23$)。"])], meta=dict(h=h))
 
