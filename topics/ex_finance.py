@@ -178,13 +178,18 @@ def coefs(sig, r):
     return sig * sig / 2, r - sig * sig / 2
 
 
+def _vx(b):
+    """V_x の項(係数 0 なら書かない)"""
+    return "" if b == 0 else ("+" if b > 0 else "-") + ("" if abs(b) == 1 else tex_fr(abs(b))) + "V_x"
+
+
 def g_logx(rng):
     sig = rng.choice([F(1, 5), F(2, 5), F(1, 2), F(3, 10)])
     r = rng.choice([F(1, 50), F(1, 20), F(1, 10), F(1, 25)])
     a, b = coefs(sig, r)
 
     def eq(a_, b_):
-        return (r"V_t+" + tex_fr(a_) + r"V_{xx}" + ("+" if b_ >= 0 else "-") + tex_fr(abs(b_)) + r"V_x-" + tex_fr(r) + "V=0")
+        return (r"V_t+" + tex_fr(a_) + r"V_{xx}" + _vx(b_) + "-" + tex_fr(r) + "V=0")
     ok = eq(a, b)
     cands = [(eq(a, r), r"$S^2V_{SS}=V_{xx}-V_x$ なので, $V_x$ の係数は $r-\dfrac{\sigma^2}{2}$。"),
              (eq(a, r + a), r"$S^2V_{SS}=V_{xx}-V_x$:$-V_x$ の符号に注意。"),
@@ -227,7 +232,7 @@ def guided_logx(rng):
                     [Part(r"$V_S$ と $V_{SS}$ を $V_x$, $V_{xx}$ と $S$ で表し, $SV_S$, $S^2V_{SS}$ を求めよ.", r"SV_S=V_x,\ S^2V_{SS}=V_{xx}-V_x",
                           [r"$V_S=V_x\dfrac{dx}{dS}=\dfrac1SV_x$。", r"$V_{SS}=-\dfrac{1}{S^2}V_x+\dfrac1SV_{xx}\cdot\dfrac1S=\dfrac{1}{S^2}(V_{xx}-V_x)$。"]),
                      Part(r"$V$ が $x$, $t$ についてみたす方程式を求めよ.",
-                          r"V_t+" + tex_fr(a) + r"V_{xx}" + ("+" if b >= 0 else "-") + tex_fr(abs(b)) + r"V_x-" + tex_fr(r) + "V=0",
+                          r"V_t+" + tex_fr(a) + r"V_{xx}" + _vx(b) + "-" + tex_fr(r) + "V=0",
                           [r"$\dfrac12\sigma^2(V_{xx}-V_x)+rV_x-rV$ を整理する。", rf"$\dfrac12\sigma^2={tex_fr(a)}$, $r-\dfrac12\sigma^2={tex_fr(b)}$。"])],
                     meta=dict(sig=sig, r=r, a=a, b=b))
 
