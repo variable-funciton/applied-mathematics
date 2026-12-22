@@ -40,13 +40,13 @@ def g_cos(rng):
     cos, sin = rf"\cos {th}", rf"\sin {th}"
     kind = rng.choice(["d", "dd", "hil", "abs", "shift"])
     if kind == "d":
-        mt, ok, sol = r"i\omega", k_(-w0, sin), rf"$\frac12\{{i{w0}e^{{{ith}}}+(-i{w0})e^{{-{ith}}}\}}=-{w0}\sin {th}$(微分 $f'$ と同じ)"
+        mt, ok, sol = r"i\omega", k_(-w0, sin), rf"$\frac12\{{{w0 if w0 != 1 else ''}ie^{{{ith}}}-{w0 if w0 != 1 else ''}ie^{{-{ith}}}\}}={k_(-w0, sin)}$(微分 $f'$ と同じ)"
         cands = [(k_(w0, sin), r"$\frac12(i\omega_0e^{i\omega_0t}-i\omega_0e^{-i\omega_0t})=-\omega_0\sin\omega_0t$。符号に注意。"),
                  (k_(-w0, cos), r"$i$ がかかると $\cos$ が $\sin$ に変わる。"),
                  (k_(-1, sin), r"$m(\omega_0)=i\omega_0$ の $\omega_0$ をかけ忘れていないか。"),
                  (k_(w0, cos), r"$i\omega$ は微分:$(\cos\omega_0t)'=-\omega_0\sin\omega_0t$。")]
     elif kind == "dd":
-        mt, ok, sol = r"-\omega^2", k_(-w0 * w0, cos), rf"$m(\pm{w0})=-{w0 * w0}$ なので $-{w0 * w0}\cos {th}$(2階微分 $f''$)"
+        mt, ok, sol = r"-\omega^2", k_(-w0 * w0, cos), rf"$m(\pm{w0})=-{w0 * w0}$ なので ${k_(-w0 * w0, cos)}$(2階微分 $f''$)"
         cands = [(k_(w0 * w0, cos), r"$m(\omega_0)=-\omega_0^2$ は負。"), (k_(-w0 * w0, sin), r"$m$ は実数なので $\cos$ のまま。"),
                  (k_(-w0, cos), r"$\omega_0^2$ をかける。"), (k_(-2 * w0, cos), r"$m(\omega_0)=-\omega_0^2$ を確かめよう。")]
     elif kind == "hil":
