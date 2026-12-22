@@ -83,6 +83,54 @@ def pole_trace(poles, name="極", color=C2):
                       marker=dict(symbol="x", size=12, color=color, line=dict(width=3)))
 
 
+def arc_table(ex, c, t, Rs=(5, 10, 20, 50, 100)):
+    """半円の積分の大きさと, 2通りの見積もり(どれも 1/(2π) を掛けた値)"""
+    rows = []
+    for R in Rs:
+        _, arc, _, th = closed_parts(ex, c, float(R), t)
+        m = float(np.max(np.abs(ex["F"](c + R * np.exp(1j * th)))))
+        rows.append((R, m, abs(arc), m * R / 2 * np.exp(c * t), m * np.exp(c * t) / (2 * abs(t))))
+    return rows
+
+
+def jordan_steps():
+    """半円の積分が 0 に近づくこと(ジョルダンの補題)の説明"""
+    st.markdown("半円の上での $|F(s)|$ の最大値を $M_R$ とし, $M_R\\to0\\ (R\\to\\infty)$ とする。"
+                "たとえば $F(s)=\\dfrac{1}{s+1}$ なら, $M_R$ はおよそ $\\dfrac1R$ である。")
+    st.markdown("**これだけでは足りない**  半円の長さは $\\pi R$ で, $R$ とともに伸びる。左側で $|e^{st}|\\le e^{ct}$ であることだけを使うと")
+    st.latex(r"\left|\int_{\text{半円}}F(s)e^{st}\,ds\right|\le M_R\cdot e^{ct}\cdot\pi R")
+    st.markdown("となるが, $M_R\\approx\\dfrac1R$ のとき右辺は $\\pi e^{ct}$ くらいのままで, $0$ に近づかない。"
+                "そこで, **$e^{st}$ が半円の上でどれだけ小さくなるか**まで使う。")
+    st.markdown("**手順1:$|e^{st}|$ を角で表す**  半円の上端から測った角を $\\varphi$ とし, $s=c+Re^{i\\left(\\frac\\pi2+\\varphi\\right)}\\ (0\\le\\varphi\\le\\pi)$ と置く。"
+                "$\\mathrm{Re}\\,s=c-R\\sin\\varphi$, $|ds|=R\\,d\\varphi$ なので")
+    st.latex(r"|e^{st}|=e^{t\,\mathrm{Re}\,s}=e^{ct}e^{-Rt\sin\varphi}\ \Longrightarrow\ "
+             r"\left|\int_{\text{半円}}F(s)e^{st}\,ds\right|\le M_Re^{ct}\int_0^\pi e^{-Rt\sin\varphi}R\,d\varphi=2M_Re^{ct}R\int_0^{\pi/2}e^{-Rt\sin\varphi}\,d\varphi")
+    st.caption("最後の等号は, $\\sin\\varphi$ のグラフが $\\varphi=\\dfrac\\pi2$ について左右対称だから。")
+    st.markdown("**手順2:$\\sin\\varphi$ を直線で下からおさえる**  $0\\le\\varphi\\le\\dfrac\\pi2$ で $\\sin\\varphi$ のグラフは上に凸なので, 両端を結ぶ直線より上にある(左の図)。")
+    st.latex(r"\sin\varphi\ge\frac{2}{\pi}\varphi\ \Longrightarrow\ e^{-Rt\sin\varphi}\le e^{-2Rt\varphi/\pi}")
+    st.markdown("**手順3:積分する**  右辺はそのまま積分できる。")
+    st.latex(r"R\int_0^{\pi/2}e^{-2Rt\varphi/\pi}\,d\varphi=R\cdot\frac{\pi}{2Rt}\left(1-e^{-Rt}\right)\le\frac{\pi}{2t}")
+    st.markdown("長さから出てきた $R$ が, 積分から出てくる $\\dfrac1R$ と**打ち消し合う**。よって")
+    st.latex(r"\boxed{\ \left|\int_{\text{半円}}F(s)e^{st}\,ds\right|\le\frac{\pi e^{ct}}{t}\,M_R\ \to\ 0\quad(R\to\infty,\ t>0)\ }")
+    st.markdown("これを**ジョルダンの補題**という。$t<0$ のときも, 右の半円で同じ計算をすると $\\dfrac{\\pi e^{ct}}{|t|}M_R$ でおさえられる。")
+    x = st.slider("Rt の値", 1, 60, 8, key="bw_jd")
+    ph = np.linspace(0, PI / 2, 301)
+    cA, cB = st.columns(2)
+    with cA:
+        fig = go.Figure(go.Scatter(x=ph, y=np.sin(ph), mode="lines", line=dict(color=C1, width=3), name="sin φ"))
+        fig.add_trace(go.Scatter(x=ph, y=2 * ph / PI, mode="lines", line=dict(color=C2, width=2, dash="dash"), name="直線 2φ/π"))
+        layout(fig, title="sin φ は直線より上にある", xlab="φ", height=320)
+        show(fig)
+    with cB:
+        fig = go.Figure(go.Scatter(x=ph, y=np.exp(-x * np.sin(ph)), mode="lines", fill="tozeroy", fillcolor="rgba(31,119,180,0.15)",
+                                   line=dict(color=C1, width=3), name="exp(−Rt sin φ)"))
+        fig.add_trace(go.Scatter(x=ph, y=np.exp(-2 * x * ph / PI), mode="lines", line=dict(color=C2, width=2, dash="dash"), name="exp(−2Rtφ/π)"))
+        layout(fig, title="半円の上での e^{st} の大きさ(e^{ct} で割った値)", xlab="φ", height=320, yrange=(0, 1.02))
+        show(fig)
+    st.caption("右の図:$R$ を大きくすると, $e^{st}$ が小さくならずに残るのは, 縦線とのつなぎ目($\\varphi=0$)のすぐ近くだけになる。"
+               "その角の幅は $\\dfrac{1}{Rt}$ くらいなので, 弧の長さにすると $\\dfrac1t$ くらいで, $R$ が大きくなっても伸びない。")
+
+
 def tab_bromwich():
     st.info("変換表や部分分数分解を使わずに, $F(s)$ から $f(t)$ を直接求める公式がある。"
             "複素平面の縦の直線に沿う積分(**ブロムウィッチ積分**)で, 値は**留数の和**になる。"
@@ -147,7 +195,9 @@ def tab_bromwich():
     st.markdown("- $t>0$:$|e^{st}|=e^{t\\,\\mathrm{Re}\\,s}$ は左側で小さい。**左**に閉じる(反時計回り)。\n"
                 "- $t<0$:右側で小さい。**右**に閉じる(時計回り)。右側に特異点はないので, 値は $0$。")
     st.latex(r"\frac{1}{2\pi i}\int_{c-iR}^{c+iR}F(s)e^{st}\,ds+\frac{1}{2\pi i}\int_{\text{半円}}F(s)e^{st}\,ds=\sum_{\text{内部の極}}\mathrm{Res}\left(F(s)e^{st},\,s_k\right)")
-    st.markdown("半円の上で $|F(s)|$ の最大値が $R\\to\\infty$ のとき $0$ に近づけば, 半円の積分も $0$ に近づく(**ジョルダンの補題**)。よって $t>0$ で")
+    st.markdown("あとは, 半円の積分が $0$ に近づくことを示せばよい。")
+    jordan_steps()
+    st.markdown("よって, $R\\to\\infty$ とすると縦線の積分だけが残り, $t>0$ で")
     st.latex(r"\boxed{\ f(t)=\sum_{k}\mathrm{Res}\left(F(s)e^{st},\,s_k\right)\ }\qquad(s_k\ \text{は}\ F(s)\ \text{のすべての特異点})")
     k = st.columns(3)
     name3 = k[0].selectbox("F(s)", list(EX), index=2, key="bw_ex3")
@@ -174,6 +224,11 @@ def tab_bromwich():
         st.write(f"正しい値は $f({t0:g})={ftrue:.5f}$。$R$ を大きくすると半円の積分が $0$ に近づき, 縦線の積分だけでこの値になる。")
     if t0 > 0 and len([1 for p, _, _ in ex3["poles"] if abs(p - c3) < R]) < len(ex3["poles"]):
         st.caption("いまの $R$ では, 半円の外に残っている極がある。")
+    st.markdown("**半円の積分の大きさと見積もり**(上で選んだ $F(s)$ と $t$。どれも $\\dfrac{1}{2\\pi}$ を掛けた値)")
+    st.dataframe([{"R": r_, "|F(s)| の最大値 M_R": f"{m:.2e}", "実際の大きさ": f"{a:.2e}", "長さだけの見積もり": f"{b1:.2e}", "ジョルダンの見積もり": f"{b2:.2e}"}
+                  for r_, m, a, b1, b2 in arc_table(ex3, c3, t0)], hide_index=True, width="stretch")
+    st.caption("分母と分子の次数の差が $1$ の $F(s)$(たとえば $\\dfrac{1}{s+1}$)では, 長さだけの見積もりは $0$ に近づかないが, ジョルダンの見積もりは $0$ に近づく。"
+               "次数の差が $2$ 以上なら, 長さだけの見積もりでも足りる。")
 
     # ---------- 4. 計算の手順 ----------
     st.subheader("4. 計算の手順と例")
@@ -381,7 +436,8 @@ def tab_branch():
     st.markdown("$\\sqrt s$ は, 原点のまわりを1周すると符号が変わる。そこで負の実軸に切り込みを入れ, $-\\pi<\\arg s<\\pi$ の範囲で考える。"
                 "閉曲線は切り込みを横切れないので, 切り込みの上側と下側, 原点のまわりの小さな円を通る形(**鍵穴形**)にする。")
     st.markdown("**例** $F(s)=\\dfrac{1}{\\sqrt s}$。閉曲線の内部に特異点はないので, 積分の合計は $0$ である。各部分を調べる。")
-    st.markdown("- **大きな円弧**(半径 $R$):$|F(s)|=\\dfrac{1}{\\sqrt R}\\to0$ なので, $t>0$ のとき $0$ に近づく。\n"
+    st.markdown("- **大きな円弧**(半径 $R$):円弧の上で $|F(s)|=\\dfrac{1}{\\sqrt R}\\to0$。虚軸より左の部分は, ジョルダンの補題(発展1の 3.)と同じ計算で $0$ に近づく。"
+                "虚軸と縦線の間に残る上下の短い弧は, 長さがそれぞれ $\\dfrac{\\pi c}{2}$ 以下で伸びず, そこでは $|e^{st}|\\le e^{ct}$ なので, やはり $0$ に近づく($t>0$)。\n"
                 "- **小さな円**(半径 $\\varepsilon$):長さ $2\\pi\\varepsilon$, 大きさ $\\dfrac{1}{\\sqrt\\varepsilon}$ 程度なので, $0$ に近づく。\n"
                 "- **切り込みの上側**:$s=re^{i\\pi}=-r$, $\\sqrt s=i\\sqrt r$, $ds=-dr$, $r$ は $\\infty\\to0$。\n"
                 "- **切り込みの下側**:$s=re^{-i\\pi}=-r$, $\\sqrt s=-i\\sqrt r$, $ds=-dr$, $r$ は $0\\to\\infty$。")
