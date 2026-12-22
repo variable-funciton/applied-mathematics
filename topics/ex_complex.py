@@ -530,7 +530,7 @@ def g_trig(rng):
     y = ("-" if sg < 0 else "") + rf"\log {m}"
     z = add("" if k == 0 else ang(k), ("-" if sg < 0 else "") + rf"i\log {m}")
     return Problem("三角関数の値", "標準", rf"$\{fn}\left({z}\right)$ の値を求めよ。", distinct(ok, cands),
-                   hints=[r"加法定理と $\cos(iy)=\cosh y$, $\sin(iy)=i\sinh y$ を使う。", rf"$\{fn}(x+iy)={form}$。"],
+                   hints=[r"加法定理と $\cos(iy)=\cosh y$, $\sin(iy)=i\sinh y$ を使う。ただし $\cosh y=\dfrac{e^y+e^{-y}}{2}$, $\sinh y=\dfrac{e^y-e^{-y}}{2}$。", rf"$\{fn}(x+iy)={form}$。"],
                    solution=[rf"$x={ang(k)}$, $y={y}$ とする。$\cosh y=\dfrac12\left({m}+\dfrac1{m}\right)={tex_fr(ch)}$, "
                              rf"$\sinh y={'-' if sg < 0 else ''}\dfrac12\left({m}-\dfrac1{m}\right)={tex_fr(sh)}$。",
                              rf"$\{fn}(x+iy)={form}$ に代入すると, 値は ${ok[0]}$。"], meta=dict(fn=fn, k=k, m=m, sg=sg))

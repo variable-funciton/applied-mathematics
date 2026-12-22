@@ -10,6 +10,7 @@ from scipy.special import erfc
 
 from common import C1, C2, C3, C4, GRAY, animate, layout, show
 from topics.fourier_apps import refs
+from topics import hyperbolic
 from topics.vec_apps import examples
 
 PI = np.pi
@@ -41,6 +42,7 @@ def tab_mech():
     st.subheader("動かして確かめる:ピンフィンの温度分布")
     st.latex(r"kA\,\theta^{\prime\prime}-hP\,\theta=0\ \Longrightarrow\ \theta^{\prime\prime}=m^2\theta,\quad m=\sqrt{\frac{hP}{kA}}=\sqrt{\frac{4h}{kd}}\ (\text{直径 }d\text{ の丸棒})")
     st.latex(r"\frac{\theta(x)}{\theta_0}=\frac{\cosh m(L-x)}{\cosh mL}\ (\text{先端は断熱}),\qquad \text{フィン効率}\ \eta=\frac{\tanh mL}{mL}")
+    hyperbolic.note()
     c = st.columns(4)
     mat = c[0].selectbox("材料", list(MATERIALS), index=1, key="pa_mat")
     h = c[1].slider("熱伝達率 h [W/(m²·K)]", 5, 200, 25, 5, key="pa_h")
