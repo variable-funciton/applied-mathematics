@@ -9,7 +9,7 @@ import zipfile
 
 import streamlit as st
 
-from topics import ex_control, ex_ztrans, ex_complex
+from topics import ex_control, ex_ztrans, ex_complex, ex_bromwich
 from topics import ex_ch1, ex_ch2, ex_ch3, ex_dft, ex_fourier, ex_gradient, ex_lp, ex_hilbert, ex_multiplier, ex_wavelet, ex_wavelet_image, ex_laplace, ex_finance, ex_distribution, ex_orth, ex_lode, ex_newton, ex_pde_adv, ex_pde_sep, ex_pfrac, ex_rodrigues, ex_special
 from topics import admin_security as sec
 from topics.ex_core import CLASS_LINE, NENDO, PREAMBLE, Retry, build, exam_item_from_problem, md_to_tex, punct, rng_for
@@ -27,6 +27,7 @@ CHAPTERS = [
     ("ラプラス変換 第2章 0. 線形微分方程式の解(準備)", ex_lode.REGISTRY),
     ("ラプラス変換 第2章 応用", ex_laplace.REGISTRY2),
     ("ラプラス変換 第2章 3+. 制御への応用", ex_control.REGISTRY),
+    ("ラプラス変換 発展 逆変換と複素積分", ex_bromwich.REGISTRY),
     ("フーリエ解析 第1章 フーリエ級数", ex_fourier.REGISTRY),
     ("フーリエ解析 第3章 離散フーリエ変換", ex_dft.REGISTRY),
     ("フーリエ解析 第3章 5+. z 変換", ex_ztrans.REGISTRY),
@@ -47,7 +48,7 @@ CHAPTERS = [
 ]
 GUIDED_NAMES = {**getattr(ex_ch1, "GUIDED_NAMES", {}), **ex_ch2.GUIDED_NAMES, **ex_ch3.GUIDED_NAMES,
                 **ex_laplace.GUIDED_NAMES, **ex_special.GUIDED_NAMES,
-                **ex_rodrigues.GUIDED_NAMES, **ex_gradient.GUIDED_NAMES, **ex_fourier.GUIDED_NAMES, **ex_wavelet.GUIDED_NAMES, **ex_dft.GUIDED_NAMES, **ex_multiplier.GUIDED_NAMES, **ex_lp.GUIDED_NAMES, **ex_wavelet_image.GUIDED_NAMES, **ex_pde_sep.GUIDED_NAMES, **ex_lode.GUIDED_NAMES, **ex_pfrac.GUIDED_NAMES, **ex_pde_adv.GUIDED_NAMES, **ex_newton.GUIDED_NAMES, **ex_finance.GUIDED_NAMES, **ex_distribution.GUIDED_NAMES, **ex_orth.GUIDED_NAMES, **ex_hilbert.GUIDED_NAMES, **ex_control.GUIDED_NAMES, **ex_ztrans.GUIDED_NAMES, **ex_complex.GUIDED_NAMES}
+                **ex_rodrigues.GUIDED_NAMES, **ex_gradient.GUIDED_NAMES, **ex_fourier.GUIDED_NAMES, **ex_wavelet.GUIDED_NAMES, **ex_dft.GUIDED_NAMES, **ex_multiplier.GUIDED_NAMES, **ex_lp.GUIDED_NAMES, **ex_wavelet_image.GUIDED_NAMES, **ex_pde_sep.GUIDED_NAMES, **ex_lode.GUIDED_NAMES, **ex_pfrac.GUIDED_NAMES, **ex_pde_adv.GUIDED_NAMES, **ex_newton.GUIDED_NAMES, **ex_finance.GUIDED_NAMES, **ex_distribution.GUIDED_NAMES, **ex_orth.GUIDED_NAMES, **ex_hilbert.GUIDED_NAMES, **ex_control.GUIDED_NAMES, **ex_ztrans.GUIDED_NAMES, **ex_complex.GUIDED_NAMES, **ex_bromwich.GUIDED_NAMES}
 
 
 def catalog():

@@ -1406,54 +1406,6 @@ def four_sol(a, m, kind, res, ans):
             rf"{'実部' if kind == 'cos' else '虚部'}をとって, 求める値は ${ans}$。"]
 
 
-def g_invlap(rng):
-    p, q = rng.choice([0, 1, 2, 3]), rng.choice([-3, -2, -1, 1, 2, 3, 4])
-    q = abs(q) if p == 0 else q
-    cs = [G(q), G(p)]
-    T = [.3, .8, 1.4]
-
-    def E(a, c, t1=0):
-        """(c + t1 t) e^{at}"""
-        e = ex(a, "t")
-        if t1 == 0:
-            return cr(c, e) if e else tex_fr(c)
-        if c == 0:
-            return cr(t1, "t" + e)
-        return par(add(cr(c), cr(t1, "t"))) + e if e else add(cr(c), cr(t1, "t"))
-    if rng.random() < .65:
-        a, b = rng.sample([-4, -3, -2, -1, 0, 1, 2], 2)
-        A, B = (res_poly(cs, x, y, 1).re for x, y in ((a, b), (b, a)))
-        if A == 0 or B == 0:
-            raise Retry
-        den = "".join(sorted([lp(a, "s"), lp(b, "s")], key=lambda s: s.startswith("(")))
-
-        def f(c1, k1, c2, k2):
-            return add(E(k1, c1), E(k2, c2)), [float(c1) * math.exp(k1 * t) + float(c2) * math.exp(k2 * t) for t in T]
-        ok = f(A, a, B, b)
-        cands = [(*f(A, -a, B, -b), r"極 $s=a$ に対応するのは $e^{at}$。指数の符号が逆。"), (*f(B, a, A, b), r"留数と極の対応が入れかわっている。"), (*f(A, a, -B, b), r"2つ目の留数の符号を確かめる。"),
-                 (*f(-A, a, B, b), r"1つ目の留数の符号を確かめる。"), (*f(peval(cs, a).re, a, peval(cs, b).re, b), r"留数を求めるとき, 残りの因子の値で割るのを忘れている。")]
-        s1 = [rf"極は $s={a}$, $s={b}$(どちらも1位)。",
-              rf"$\mathrm{{Res}}\left(F(s)e^{{st}},{a}\right)={E(a, A)}$, $\mathrm{{Res}}\left(F(s)e^{{st}},{b}\right)={E(b, B)}$。", rf"留数の和をとって $f(t)={ok[0]}$。"]
-    else:
-        a = rng.choice([-3, -2, -1, 1, 2])
-        t1 = F(p * a + q)
-        if t1 == 0:
-            raise Retry
-        den = lp(a, "s", 2)
-
-        def f(k, c, d):
-            return E(k, F(c), F(d)), [(float(c) + float(d) * t) * math.exp(k * t) for t in T]
-        ok = f(a, p, t1)
-        cands = [(*f(-a, p, t1), r"極 $s=a$ に対応するのは $e^{at}$。指数の符号が逆。"), (*f(a, t1, 0), r"2位の極では, $e^{st}$ も含めて $s$ で微分するので, $t$ のつく項が現れる。"), (*f(a, p, q), rf"$t$ の係数は, 分子に $s={a}$ を代入した値。"),
-                 (*f(a, p, -t1), r"$t$ のつく項の符号を確かめる。"), (*f(a, 0, t1), r"積の微分で, 分子を微分した項を忘れている。"), (*f(a, p, t1 / 2), r"$\dfrac{1}{(m-1)!}$ は $m=2$ のとき $1$。"), (*f(a, p + 1, t1), r"分子の微分を確かめる。")]
-        N = poly(cs, "s")
-        s1 = [rf"極は $s={a}$(2位)。$\mathrm{{Res}}\left(F(s)e^{{st}},{a}\right)=\displaystyle\lim_{{s\to {a}}}\frac{{d}}{{ds}}\left\{{{par(N) if p else cr(q, ' ').strip()}e^{{st}}\right\}}$。",
-              rf"$=\displaystyle\lim_{{s\to {a}}}\left\{{{p}+{par(N)}t\right\}}e^{{st}}={ok[0]}$。" if p else rf"$=\displaystyle\lim_{{s\to {a}}}{cr(q, 't')}e^{{st}}={ok[0]}$。", rf"よって $f(t)={ok[0]}$。"]
-    ft = frac(poly(cs, "s"), den)
-    return Problem("留数による逆ラプラス変換", "標準", rf"$F(s)={ft}$ の逆ラプラス変換 $f(t)\ (t>0)$ を, $F(s)e^{{st}}$ の留数の和として求めよ。", distinct(ok, cands),
-                   hints=[r"$F(s)$ が有理関数で, 分母の次数が分子の次数より大きいとき, $f(t)=\displaystyle\sum_k\mathrm{Res}\left(F(s)e^{st},s_k\right)$($s_k$ は $F(s)$ のすべての極)。"], solution=s1, meta=dict(cs=cs))
-
-
 # ---------- 第2章 誘導問題 ----------
 def guided_line(rng):
     a, b = rng.choice([1, 2, 3, 4]), rng.choice([1, 2, 3, 4])
@@ -1585,7 +1537,6 @@ REGISTRY2 = [
     ProblemType("cx_rtrig", "実積分(三角関数の有理式)", "標準", g_rtrig, guided=guided_rtrig),
     ProblemType("cx_rrat", "実積分(有理関数)", "標準", g_rrat, guided=guided_rrat),
     ProblemType("cx_rfour", "実積分(フーリエ型)", "標準", g_rfour, guided=guided_rfour),
-    ProblemType("cx_invlap", "留数による逆ラプラス変換", "標準", g_invlap),
 ]
 GUIDED_NAMES = {
     "cx_holo": "コーシー・リーマンの関係式 → 導関数", "cx_root": "極形式 → n 乗根", "cx_harm": "調和関数の相手 v → 正則関数 f(z)",
