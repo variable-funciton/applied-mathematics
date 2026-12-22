@@ -65,19 +65,19 @@ def block_diagram(G="G(s)", H="H(s)", left="R(s)", right="Y(s)", feedback=True, 
     fig = go.Figure()
     box = dict(type="rect", line=dict(color=C1, width=2), fillcolor="rgba(31,119,180,0.08)")
     fig.add_shape(x0=3.2, x1=5.8, y0=-0.5, y1=0.5, **box)
-    fig.add_annotation(x=4.5, y=0, text=G, showarrow=False, font=dict(size=16))
+    fig.add_annotation(x=4.5, y=0, text=G, showarrow=False, font=dict(size=18))
     arrows = [((0.3, 0), (1.6, 0)), ((2.4, 0), (3.2, 0)), ((5.8, 0), (8.6, 0))]
     if feedback:
         fig.add_shape(type="circle", x0=1.6, x1=2.4, y0=-0.4, y1=0.4, line=dict(color="black", width=1.5))
-        fig.add_annotation(x=1.75, y=0.55, text="+", showarrow=False, font=dict(size=14))
-        fig.add_annotation(x=1.75, y=-0.6, text="−", showarrow=False, font=dict(size=16))
+        fig.add_annotation(x=1.35, y=0.45, text="<b>+</b>", showarrow=False, font=dict(size=18))
+        fig.add_annotation(x=1.65, y=-0.95, text="<b>−</b>", showarrow=False, font=dict(size=22))
         fig.add_shape(x0=3.2, x1=5.8, y0=-2.2, y1=-1.2, **box)
-        fig.add_annotation(x=4.5, y=-1.7, text=H, showarrow=False, font=dict(size=16))
+        fig.add_annotation(x=4.5, y=-1.7, text=H, showarrow=False, font=dict(size=18))
         fig.add_shape(type="line", x0=7.2, x1=7.2, y0=0, y1=-1.7, line=dict(color="black"))
         fig.add_shape(type="line", x0=7.2, x1=5.8, y0=-1.7, y1=-1.7, line=dict(color="black"))
         fig.add_shape(type="line", x0=3.2, x1=2.0, y0=-1.7, y1=-1.7, line=dict(color="black"))
         arrows.append(((2.0, -1.7), (2.0, -0.4)))
-        fig.add_annotation(x=2.75, y=0.35, text="E(s)", showarrow=False, font=dict(size=12, color=GRAY))
+        fig.add_annotation(x=2.8, y=0.35, text="E(s)", showarrow=False, font=dict(size=14, color=GRAY))
         fig.add_annotation(x=7.2, y=0, text="●", showarrow=False, font=dict(size=9))
     else:
         arrows[0] = ((0.3, 0), (3.2, 0))
@@ -85,11 +85,11 @@ def block_diagram(G="G(s)", H="H(s)", left="R(s)", right="Y(s)", feedback=True, 
     for (x0, y0), (x1, y1) in arrows:
         fig.add_annotation(x=x1, y=y1, ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y",
                            showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=1.5, text="")
-    fig.add_annotation(x=0.3, y=0.35, text=left, showarrow=False, xanchor="left")
-    fig.add_annotation(x=8.6, y=0.35, text=right, showarrow=False, xanchor="right")
+    fig.add_annotation(x=0.3, y=0.4, text=left, showarrow=False, xanchor="left", font=dict(size=15))
+    fig.add_annotation(x=8.6, y=0.4, text=right, showarrow=False, xanchor="right", font=dict(size=15))
     fig.update_xaxes(visible=False, range=[0, 9])
     fig.update_yaxes(visible=False, range=[-2.6, 1.0], scaleanchor="x")
-    layout(fig, title=title, height=230 if feedback else 140, legend=False)
+    layout(fig, title=title, height=300 if feedback else 170, legend=False)
     return fig
 
 
@@ -130,8 +130,8 @@ def tab_response():
     st.markdown("ステップ入力 $u(t)$(ラプラス変換は $\\dfrac1s$)を入れたときの出力を**ステップ応答**(**インディシャル応答**)という。")
     st.latex(r"\text{1次遅れ系}\ G(s)=\frac{K}{Ts+1}:\quad y(t)=K\left(1-e^{-t/T}\right)")
     st.latex(r"\text{2次系}\ G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\ (0<\zeta<1):\quad "
-             r"y(t)=1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right),\ "
-             r"\omega_d=\omega_n\sqrt{1-\zeta^2},\ \cos\varphi=\zeta")
+             r"y(t)=1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right)")
+    st.latex(r"\text{ただし}\quad \omega_d=\omega_n\sqrt{1-\zeta^2},\qquad \cos\varphi=\zeta\quad(0<\varphi<\tfrac{\pi}{2})")
     c = st.columns(4)
     K = c[0].slider("K(1次遅れ)", 0.5, 3.0, 1.0, 0.5, key="cr_K")
     T = c[1].slider("T(時定数)", 0.2, 3.0, 1.0, 0.1, key="cr_T")
@@ -322,16 +322,20 @@ def tab_freq_stability():
 
     st.markdown("**表し方**")
     st.markdown("- **ベクトル軌跡**:$\\omega$ を $0$ から $\\infty$ まで動かしたときの $G(i\\omega)$ を複素平面に描く。\n"
-                "- **ボード線図**:横軸を $\\log_{10}\\omega$ にとり, ゲインをデシベル $20\\log_{10}|G(i\\omega)|\\ [\\mathrm{dB}]$ で, 位相を度で描く。"
+                "- **ボード線図**:横軸を $\\omega$ の対数目盛($0.01,\\ 0.1,\\ 1,\\ 10,\\ \\dots$ が等間隔)にとり, ゲインをデシベル $20\\log_{10}|G(i\\omega)|\\ [\\mathrm{dB}]$ で, 位相を度で描く。"
                 "直列結合 $G_1G_2$ では, ゲイン(dB)も位相も**足し算**になる。")
 
     c = st.columns(5)
     sysname = c[0].radio("伝達関数", list(SYSTEMS), key="cf_sys")
     kind = SYSTEMS[sysname]
-    K = c[1].slider("K", 0.5, 10.0, 1.0 if kind == "lag" else 2.0, 0.5, key=f"cf_K_{kind}", disabled=kind == "second")
-    T = c[2].slider("T", 0.2, 3.0, 1.0, 0.1, key="cf_T", disabled=kind != "lag")
-    z = c[3].slider("ζ", 0.05, 1.5, 0.3, 0.05, key="cf_z", disabled=kind != "second")
-    wn = c[4].slider("ωₙ", 0.5, 4.0, 1.0, 0.5, key="cf_wn", disabled=kind != "second")
+    K, T, z, wn = 1.0, 1.0, 0.3, 1.0          # 選んだ伝達関数で使うものだけスライダーを出す
+    if kind in ("lag", "loop"):
+        K = c[1].slider("K", 0.5, 10.0, 1.0 if kind == "lag" else 2.0, 0.5, key=f"cf_K_{kind}")
+    if kind == "lag":
+        T = c[2].slider("T", 0.2, 3.0, 1.0, 0.1, key="cf_T")
+    if kind == "second":
+        z = c[1].slider("ζ", 0.05, 1.5, 0.3, 0.05, key="cf_z")
+        wn = c[2].slider("ωₙ", 0.5, 4.0, 1.0, 0.5, key="cf_wn")
     lw = st.slider("入力の角周波数 log₁₀ω", -1.5, 1.5, 0.0, 0.05, key="cf_lw")
     w0 = 10 ** lw
     if kind == "lag":
@@ -361,8 +365,9 @@ def tab_freq_stability():
             fig.add_trace(go.Scatter(x=[-1], y=[0], mode="markers", marker=dict(color="red", size=11, symbol="x"), name="点 −1"))
         else:
             fig.add_trace(go.Scatter(x=Gw.real, y=Gw.imag, mode="lines", line=dict(color=C1, width=2.5), name="G(iω)"))
-        fig.add_trace(go.Scatter(x=[0, G0.real], y=[0, G0.imag], mode="lines+markers", line=dict(color=C2, width=2),
-                                 marker=dict(size=[0, 10]), name=f"ω = {w0:.3g}"))
+        if kind != "loop" or w0 >= 0.3:
+            fig.add_trace(go.Scatter(x=[0, G0.real], y=[0, G0.imag], mode="lines+markers", line=dict(color=C2, width=2),
+                                     marker=dict(size=[0, 10]), name=f"ω = {w0:.3g}"))
         layout(fig, title="ベクトル軌跡", xlab="Re", ylab="Im", height=380, equal=True)
         if kind == "loop":
             fig.update_xaxes(range=[-max(2.0, K / 3), 0.5])
@@ -376,13 +381,16 @@ def tab_freq_stability():
             asym = np.where(w < 1 / T, 20 * np.log10(K), 20 * np.log10(K) - 20 * np.log10(w * T))
             fg.add_trace(go.Scatter(x=w, y=asym, mode="lines", line=dict(color=GRAY, dash="dash"), name="漸近線"))
         fg.update_xaxes(type="log")
-        layout(fg, title="ボード線図(ゲイン)", xlab="ω", ylab="dB", height=185)
+        layout(fg, title="ボード線図(ゲイン)", xlab="ω", ylab="dB", height=280)
         show(fg)
         fp = go.Figure()
         fp.add_trace(go.Scatter(x=w, y=phase, mode="lines", line=dict(color=C3, width=2.5), name="位相 [°]"))
         fp.add_trace(go.Scatter(x=[w0], y=[ph], mode="markers", marker=dict(color=C2, size=10), name=f"ω = {w0:.3g}"))
+        if kind != "lag":
+            fp.add_hline(y=-180, line=dict(color=GRAY, dash="dash"), annotation_text="−180°",
+                         annotation_position="bottom right")
         fp.update_xaxes(type="log")
-        layout(fp, title="ボード線図(位相)", xlab="ω", ylab="°", height=185)
+        layout(fp, title="ボード線図(位相)", xlab="ω", ylab="位相 [°]", height=280)
         show(fp)
 
     if kind != "loop":
@@ -396,6 +404,11 @@ def tab_freq_stability():
                                 name="|G| sin(ωt + ∠G)"))
         layout(ft, title="入力と出力(はじめのずれが消えると, 点線と重なる)", xlab="t", height=300)
         show(ft)
+    if kind == "loop":
+        st.caption("この $G(s)$ は原点に極(積分要素)をもつので, 上の定理の仮定(極の実部がすべて負)をみたさない。"
+                   "正弦波を入れても出力は正弦波だけにはならない(一定の値のずれが残る)ので, 入出力のグラフは描いていない。"
+                   "ここでの $G(i\\omega)$ は, 後の「4. ナイキストの判定」で閉ループの安定性を調べるために使う。"
+                   + ("ベクトル軌跡は $\\omega\\ge0.3$ の部分だけを描いている($\\omega$ が小さいと図の外に出る)。" if w0 < 0.3 else ""))
     if kind == "lag":
         st.caption("1次遅れ系のベクトル軌跡は, 中心 $\\left(\\frac K2,0\\right)$, 半径 $\\frac K2$ の円の下半分になる"
                    "($G=X+iY$ とおくと $X^2+Y^2=KX$)。折点角周波数 $\\omega=\\frac1T$ で, ゲインは最大値の $\\frac{1}{\\sqrt2}$ 倍($-3\\ \\mathrm{dB}$), "
@@ -417,7 +430,8 @@ def tab_freq_stability():
     st.subheader("3. ラウス・フルビッツの安定判別法")
     st.markdown("**ラウス表** 1行目に $a_0,a_2,a_4,\\dots$, 2行目に $a_1,a_3,a_5,\\dots$ を並べ, 3行目からは, すぐ上の2行から")
     st.latex(r"b_k=\frac{a_1a_{2k}-a_0a_{2k+1}}{a_1}\quad(\text{たすき掛けを }a_1\text{ で割る})")
-    st.markdown("のように作る。**左端の列(ラウス数列)がすべて正なら安定**で, 符号が変わる回数が, 実部が正の根の個数に等しい。")
+    st.markdown("のように作る。**左端の列(ラウス数列)がすべて正なら安定**で, 符号が変わる回数が, 実部が正の根の個数に等しい"
+                "(左端の列に $0$ が現れないとき。$0$ が現れる場合は虚軸上や原点に対称な根があり, 別の扱いが必要になる)。")
     st.markdown("**フルビッツの判定**(同じ内容を行列式で書いたもの)2次・3次では次のようになる。")
     st.latex(r"s^2+a_1s+a_2:\ a_1>0,\ a_2>0\qquad\qquad s^3+a_1s^2+a_2s+a_3:\ a_1>0,\ a_3>0,\ a_1a_2>a_3")
     with st.expander("3次の条件の導き方(ラウス表)"):
@@ -446,10 +460,9 @@ def tab_freq_stability():
         layout(fig, title="特性方程式の根(緑は左半平面)", xlab="Re", ylab="Im", height=340, xrange=(-4, 1.5), yrange=(-3, 3))
         show(fig)
     with c2:
-        labels = ["s³", "s²", "s¹", "s⁰"]
-        rows = "\n".join(f"| ${lab.replace('³', '^3').replace('²', '^2').replace('¹', '^1').replace('⁰', '^0')}$ | "
-                         + " | ".join(f"${v:.3g}$" for v in r[:2]) + " |" for lab, r in zip(labels, rt))
-        st.markdown("**ラウス表**\n\n| | | |\n|---|---|---|\n" + rows)
+        body = r"\\ ".join(rf"s^{3 - i} & {r[0]:.3g} & " + (f"{r[1]:.3g}" if i < 3 else "") for i, r in enumerate(rt))
+        st.markdown("**ラウス表**")
+        st.latex(r"\begin{array}{c|cc}" + body + r"\end{array}")
         st.markdown("左端の列:" + ", ".join(f"${v:.3g}$" for v in first))
         if changes == 0 and Kc < 6:
             st.success(f"符号の変化 $0$ 回:安定($K={Kc:g}<6$)。")
