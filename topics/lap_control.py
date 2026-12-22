@@ -115,8 +115,8 @@ def tab_response():
                 "| 丸 ○ と $+$, $-$ | 入ってくる信号を符号つきで足す(**加え合わせ点**) |\n"
                 "| 黒丸 ● | 同じ信号を2つに分ける(**引き出し点**) |")
     st.markdown("**等価変換**(箱をまとめる規則)")
-    st.latex(r"\text{直列}:\ G_1G_2,\qquad \text{並列}:\ G_1\pm G_2,\qquad "
-             r"\text{フィードバック(負帰還)}:\ \frac{Y(s)}{R(s)}=\frac{G(s)}{1+G(s)H(s)}")
+    st.latex(r"\text{直列}:\ G_1G_2,\qquad \text{並列}:\ G_1\pm G_2")
+    st.latex(r"\text{フィードバック(負帰還)}:\ \frac{Y(s)}{R(s)}=\frac{G(s)}{1+G(s)H(s)}")
     show(block_diagram(title="フィードバック結合(負帰還)"))
     with st.expander("フィードバック結合の式の導き方"):
         st.markdown("加え合わせ点の出力(偏差)を $E(s)$ とすると, 図から次の2式が読める。")
@@ -169,8 +169,10 @@ def tab_response():
     st.warning("最終値定理は, **$sF(s)$ の極がすべて左半平面(実部が負)にあるとき**に限って使える。"
                "この条件がないと, $f(t)$ が収束しないのに $\\lim_{s\\to0}sF(s)$ だけが求まってしまう。")
     st.markdown("**条件をみたさない例**")
-    st.latex(r"f(t)=\sin t:\ sF(s)=\frac{s}{s^2+1}\to0\ (s\to0)\ \text{だが, } \sin t\ \text{は収束しない(極 } \pm i \text{ が虚軸上)}")
-    st.latex(r"f(t)=e^{t}:\ sF(s)=\frac{s}{s-1}\to0\ (s\to0)\ \text{だが, } e^{t}\to\infty\ \text{(極 } 1 \text{ が右半平面)}")
+    st.latex(r"f(t)=\sin t:\quad sF(s)=\frac{s}{s^2+1}\to0\ (s\to0)")
+    st.markdown("だが, $\\sin t$ は収束しない(極 $\\pm i$ が虚軸上)。")
+    st.latex(r"f(t)=e^{t}:\quad sF(s)=\frac{s}{s-1}\to0\ (s\to0)")
+    st.markdown("だが, $e^{t}\\to\\infty$(極 $1$ が右半平面)。")
     with st.expander("なぜ成り立つか(微分法則から)"):
         st.markdown("微分法則 $\\mathcal L[f^{\\prime}]=sF(s)-f(0)$ の左辺は $\\displaystyle\\int_0^\\infty f^{\\prime}(t)e^{-st}dt$ である。")
         st.markdown("- $s\\to\\infty$ とすると $e^{-st}\\to0$ なので左辺 $\\to0$。よって $sF(s)\\to f(+0)$(初期値定理)。\n"
@@ -183,8 +185,8 @@ def tab_response():
     st.subheader("4. フィードバック制御と定常偏差")
     st.markdown("制御対象 $G(s)$ の前に比例ゲイン $K$ を置き, 出力を目標値 $R(s)$ にもどして比べる(単位フィードバック, $H=1$)。"
                 "目標値と出力の差 $e(t)=r(t)-y(t)$ が**偏差**で, その最終値が**定常偏差**である。")
-    st.latex(r"\frac{Y}{R}=\frac{KG}{1+KG},\qquad E=R-Y=\frac{1}{1+KG}R,\qquad "
-             r"e_\infty=\lim_{s\to0}s\cdot\frac{1}{1+KG(s)}\cdot\frac1s=\lim_{s\to0}\frac{1}{1+KG(s)}")
+    st.latex(r"\frac{Y}{R}=\frac{KG}{1+KG},\qquad E=R-Y=\frac{1}{1+KG}R")
+    st.latex(r"e_\infty=\lim_{s\to0}s\cdot\frac{1}{1+KG(s)}\cdot\frac1s=\lim_{s\to0}\frac{1}{1+KG(s)}")
     c = st.columns(3)
     pl = c[0].radio("制御対象 G(s)", list(PLANTS), key="cr_plant")
     Kp = c[1].slider("比例ゲイン K", 0.5, 10.0, 2.0, 0.5, key="cr_Kp")
@@ -433,7 +435,8 @@ def tab_freq_stability():
     st.markdown("のように作る。**左端の列(ラウス数列)がすべて正なら安定**で, 符号が変わる回数が, 実部が正の根の個数に等しい"
                 "(左端の列に $0$ が現れないとき。$0$ が現れる場合は虚軸上や原点に対称な根があり, 別の扱いが必要になる)。")
     st.markdown("**フルビッツの判定**(同じ内容を行列式で書いたもの)2次・3次では次のようになる。")
-    st.latex(r"s^2+a_1s+a_2:\ a_1>0,\ a_2>0\qquad\qquad s^3+a_1s^2+a_2s+a_3:\ a_1>0,\ a_3>0,\ a_1a_2>a_3")
+    st.latex(r"s^2+a_1s+a_2:\quad a_1>0,\ a_2>0")
+    st.latex(r"s^3+a_1s^2+a_2s+a_3:\quad a_1>0,\ a_3>0,\ a_1a_2>a_3")
     with st.expander("3次の条件の導き方(ラウス表)"):
         st.latex(r"\begin{array}{c|cc} s^3 & 1 & a_2\\ s^2 & a_1 & a_3\\ s^1 & \dfrac{a_1a_2-a_3}{a_1} & 0\\ s^0 & a_3 & \end{array}")
         st.markdown("左端の列 $1,\\ a_1,\\ \\dfrac{a_1a_2-a_3}{a_1},\\ a_3$ がすべて正であることが条件で, "
