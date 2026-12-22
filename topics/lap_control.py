@@ -65,19 +65,19 @@ def block_diagram(G="G(s)", H="H(s)", left="R(s)", right="Y(s)", feedback=True, 
     fig = go.Figure()
     box = dict(type="rect", line=dict(color=C1, width=2), fillcolor="rgba(31,119,180,0.08)")
     fig.add_shape(x0=3.2, x1=5.8, y0=-0.5, y1=0.5, **box)
-    fig.add_annotation(x=4.5, y=0, text=G, showarrow=False, font=dict(size=16))
+    fig.add_annotation(x=4.5, y=0, text=G, showarrow=False, font=dict(size=18))
     arrows = [((0.3, 0), (1.6, 0)), ((2.4, 0), (3.2, 0)), ((5.8, 0), (8.6, 0))]
     if feedback:
         fig.add_shape(type="circle", x0=1.6, x1=2.4, y0=-0.4, y1=0.4, line=dict(color="black", width=1.5))
-        fig.add_annotation(x=1.75, y=0.55, text="+", showarrow=False, font=dict(size=14))
-        fig.add_annotation(x=1.75, y=-0.6, text="−", showarrow=False, font=dict(size=16))
+        fig.add_annotation(x=1.35, y=0.45, text="<b>+</b>", showarrow=False, font=dict(size=18))
+        fig.add_annotation(x=1.65, y=-0.95, text="<b>−</b>", showarrow=False, font=dict(size=22))
         fig.add_shape(x0=3.2, x1=5.8, y0=-2.2, y1=-1.2, **box)
-        fig.add_annotation(x=4.5, y=-1.7, text=H, showarrow=False, font=dict(size=16))
+        fig.add_annotation(x=4.5, y=-1.7, text=H, showarrow=False, font=dict(size=18))
         fig.add_shape(type="line", x0=7.2, x1=7.2, y0=0, y1=-1.7, line=dict(color="black"))
         fig.add_shape(type="line", x0=7.2, x1=5.8, y0=-1.7, y1=-1.7, line=dict(color="black"))
         fig.add_shape(type="line", x0=3.2, x1=2.0, y0=-1.7, y1=-1.7, line=dict(color="black"))
         arrows.append(((2.0, -1.7), (2.0, -0.4)))
-        fig.add_annotation(x=2.75, y=0.35, text="E(s)", showarrow=False, font=dict(size=12, color=GRAY))
+        fig.add_annotation(x=2.8, y=0.35, text="E(s)", showarrow=False, font=dict(size=14, color=GRAY))
         fig.add_annotation(x=7.2, y=0, text="●", showarrow=False, font=dict(size=9))
     else:
         arrows[0] = ((0.3, 0), (3.2, 0))
@@ -85,11 +85,11 @@ def block_diagram(G="G(s)", H="H(s)", left="R(s)", right="Y(s)", feedback=True, 
     for (x0, y0), (x1, y1) in arrows:
         fig.add_annotation(x=x1, y=y1, ax=x0, ay=y0, xref="x", yref="y", axref="x", ayref="y",
                            showarrow=True, arrowhead=2, arrowsize=1.2, arrowwidth=1.5, text="")
-    fig.add_annotation(x=0.3, y=0.35, text=left, showarrow=False, xanchor="left")
-    fig.add_annotation(x=8.6, y=0.35, text=right, showarrow=False, xanchor="right")
+    fig.add_annotation(x=0.3, y=0.4, text=left, showarrow=False, xanchor="left", font=dict(size=15))
+    fig.add_annotation(x=8.6, y=0.4, text=right, showarrow=False, xanchor="right", font=dict(size=15))
     fig.update_xaxes(visible=False, range=[0, 9])
     fig.update_yaxes(visible=False, range=[-2.6, 1.0], scaleanchor="x")
-    layout(fig, title=title, height=230 if feedback else 140, legend=False)
+    layout(fig, title=title, height=300 if feedback else 170, legend=False)
     return fig
 
 
@@ -361,8 +361,9 @@ def tab_freq_stability():
             fig.add_trace(go.Scatter(x=[-1], y=[0], mode="markers", marker=dict(color="red", size=11, symbol="x"), name="点 −1"))
         else:
             fig.add_trace(go.Scatter(x=Gw.real, y=Gw.imag, mode="lines", line=dict(color=C1, width=2.5), name="G(iω)"))
-        fig.add_trace(go.Scatter(x=[0, G0.real], y=[0, G0.imag], mode="lines+markers", line=dict(color=C2, width=2),
-                                 marker=dict(size=[0, 10]), name=f"ω = {w0:.3g}"))
+        if kind != "loop" or w0 >= 0.3:
+            fig.add_trace(go.Scatter(x=[0, G0.real], y=[0, G0.imag], mode="lines+markers", line=dict(color=C2, width=2),
+                                     marker=dict(size=[0, 10]), name=f"ω = {w0:.3g}"))
         layout(fig, title="ベクトル軌跡", xlab="Re", ylab="Im", height=380, equal=True)
         if kind == "loop":
             fig.update_xaxes(range=[-max(2.0, K / 3), 0.5])
@@ -376,13 +377,13 @@ def tab_freq_stability():
             asym = np.where(w < 1 / T, 20 * np.log10(K), 20 * np.log10(K) - 20 * np.log10(w * T))
             fg.add_trace(go.Scatter(x=w, y=asym, mode="lines", line=dict(color=GRAY, dash="dash"), name="漸近線"))
         fg.update_xaxes(type="log")
-        layout(fg, title="ボード線図(ゲイン)", xlab="ω", ylab="dB", height=185)
+        layout(fg, title="ボード線図(ゲイン)", xlab="ω", ylab="dB", height=280)
         show(fg)
         fp = go.Figure()
         fp.add_trace(go.Scatter(x=w, y=phase, mode="lines", line=dict(color=C3, width=2.5), name="位相 [°]"))
         fp.add_trace(go.Scatter(x=[w0], y=[ph], mode="markers", marker=dict(color=C2, size=10), name=f"ω = {w0:.3g}"))
         fp.update_xaxes(type="log")
-        layout(fp, title="ボード線図(位相)", xlab="ω", ylab="°", height=185)
+        layout(fp, title="ボード線図(位相)", xlab="ω", ylab="位相 [°]", height=280)
         show(fp)
 
     if kind != "loop":
@@ -396,6 +397,11 @@ def tab_freq_stability():
                                 name="|G| sin(ωt + ∠G)"))
         layout(ft, title="入力と出力(はじめのずれが消えると, 点線と重なる)", xlab="t", height=300)
         show(ft)
+    if kind == "loop":
+        st.caption("この $G(s)$ は原点に極(積分要素)をもつので, 上の定理の仮定(極の実部がすべて負)をみたさない。"
+                   "正弦波を入れても出力は正弦波だけにはならない(一定の値のずれが残る)ので, 入出力のグラフは描いていない。"
+                   "ここでの $G(i\\omega)$ は, 後の「4. ナイキストの判定」で閉ループの安定性を調べるために使う。"
+                   + ("ベクトル軌跡は $\\omega\\ge0.3$ の部分だけを描いている($\\omega$ が小さいと図の外に出る)。" if w0 < 0.3 else ""))
     if kind == "lag":
         st.caption("1次遅れ系のベクトル軌跡は, 中心 $\\left(\\frac K2,0\\right)$, 半径 $\\frac K2$ の円の下半分になる"
                    "($G=X+iY$ とおくと $X^2+Y^2=KX$)。折点角周波数 $\\omega=\\frac1T$ で, ゲインは最大値の $\\frac{1}{\\sqrt2}$ 倍($-3\\ \\mathrm{dB}$), "
@@ -446,10 +452,9 @@ def tab_freq_stability():
         layout(fig, title="特性方程式の根(緑は左半平面)", xlab="Re", ylab="Im", height=340, xrange=(-4, 1.5), yrange=(-3, 3))
         show(fig)
     with c2:
-        labels = ["s³", "s²", "s¹", "s⁰"]
-        rows = "\n".join(f"| ${lab.replace('³', '^3').replace('²', '^2').replace('¹', '^1').replace('⁰', '^0')}$ | "
-                         + " | ".join(f"${v:.3g}$" for v in r[:2]) + " |" for lab, r in zip(labels, rt))
-        st.markdown("**ラウス表**\n\n| | | |\n|---|---|---|\n" + rows)
+        body = r"\\ ".join(rf"s^{3 - i} & {r[0]:.3g} & {r[1]:.3g}" for i, r in enumerate(rt))
+        st.markdown("**ラウス表**")
+        st.latex(r"\begin{array}{c|cc}" + body + r"\end{array}")
         st.markdown("左端の列:" + ", ".join(f"${v:.3g}$" for v in first))
         if changes == 0 and Kc < 6:
             st.success(f"符号の変化 $0$ 回:安定($K={Kc:g}<6$)。")
