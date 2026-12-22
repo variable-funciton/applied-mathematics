@@ -91,7 +91,7 @@ def tab_ztrans():
     st.latex(r"X(z)=\frac{z}{(z-1)\left(z-\frac12\right)}:\quad \frac{X(z)}{z}=\frac{2}{z-1}-\frac{2}{z-\frac12}"
              r"\ \Rightarrow\ x_n=2-2\left(\frac12\right)^n")
     st.caption("確かめ:$x_0=0=\\lim_{z\\to\\infty}X(z)$, $\\lim x_n=2=\\lim_{z\\to1}(z-1)X(z)=\\dfrac{1}{1-\\frac12}$。")
-    st.markdown("**差分方程式** 漸化式の両辺を z 変換すると, $X(z)$ の1次方程式になる(ラプラス変換で微分方程式を解くのと同じ流れ)。")
+    st.markdown("**差分方程式** 漸化式の両辺を z 変換すると, $Y(z)$ の1次方程式になる(ラプラス変換で微分方程式を解くのと同じ流れ)。")
     st.latex(r"y_n-\frac12y_{n-1}=1\ (n\ge0),\ y_{-1}=0\ \Rightarrow\ \left(1-\frac12z^{-1}\right)Y(z)=\frac{z}{z-1}"
              r"\ \Rightarrow\ Y(z)=\frac{z^2}{(z-1)\left(z-\frac12\right)}")
     st.latex(r"\frac{Y(z)}{z}=\frac{2}{z-1}-\frac{1}{z-\frac12}\ \Rightarrow\ y_n=2-\left(\frac12\right)^n")
@@ -146,18 +146,20 @@ def tab_ztrans():
                                      marker=dict(symbol="circle-open", size=12, color=C3, line=dict(width=2))))
         fig.add_trace(go.Scatter(x=poles.real, y=poles.imag, mode="markers", name="極",
                                  marker=dict(symbol="x", size=12, color=C2 if not stable else C1)))
-        layout(fig, title="z 平面の極と零点", xlab="Re z", ylab="Im z", height=360, equal=True, xrange=(-1.4, 1.4), yrange=(-1.4, 1.4))
+        st.markdown("**$z$ 平面の極と零点**")
+        layout(fig, xlab="Re z", ylab="Im z", height=360, equal=True, xrange=(-1.4, 1.4), yrange=(-1.4, 1.4))
         show(fig)
     with c2:
         w, Hw = signal.freqz(b, aa, worN=512)
         fig = go.Figure(go.Scatter(x=w / PI, y=np.abs(Hw), mode="lines", line=dict(color=C1, width=2.5), name="|H(e^{iω})|"))
-        layout(fig, title="ゲイン |H(e^{iω})|", xlab="ω / π(1 がナイキスト周波数)", height=360)
+        st.markdown("**ゲイン** $|H(e^{i\\omega})|$")
+        layout(fig, xlab="ω / π(1 がナイキスト周波数)", height=360, legend=False)
         show(fig)
     if kind == "ma":
         st.caption(f"移動平均は FIR フィルタで, 極は原点だけ(つねに安定)。零点は単位円上の $z=e^{{2\\pi ik/{N}}}$($k=1,\\dots,{N - 1}$)で, "
                    f"$\\omega=\\dfrac{{2\\pi k}}{{{N}}}$ の成分を完全に消す。高い周波数を弱める**低域通過フィルタ**である。")
     elif kind == "exp":
-        st.caption(("$a>0$ なら低域通過, $a<0$ なら高い周波数を強めるフィルタになる。" if a != 0 else "")
+        st.caption(("$a>0$ なら低域通過, $a<0$ なら高い周波数を強めるフィルタになる。" if abs(a) > 1e-9 else "")
                    + "極は $z=a$ だけで, $|a|<1$ なので安定。$a$ を $1$ に近づけるほど, なめらかになるが反応が遅くなる"
                    "(連続時間の1次遅れ系 $\\dfrac{1}{Ts+1}$ に当たる)。")
     else:
@@ -173,7 +175,8 @@ def tab_ztrans():
     imp[0] = 1
     h = signal.lfilter(b, aa, imp)
     fig = stem(nn, np.clip(h, -5, 5), "インパルス応答 h_n", C1)
-    layout(fig, title="インパルス応答 h_n(±5 で切って表示)", xlab="n", height=280)
+    st.markdown("**インパルス応答** $h_n$($\\pm5$ を超える値は切って表示)")
+    layout(fig, xlab="n", height=280, legend=False)
     show(fig)
 
     st.markdown("**雑音の入ったデータに使う**")
@@ -188,8 +191,21 @@ def tab_ztrans():
     fig.add_trace(go.Scatter(x=m, y=np.clip(out, -5, 5), mode="lines", line=dict(color=C2, width=2.5), name="フィルタの出力"))
     layout(fig, xlab="n", height=320)
     show(fig)
-    st.caption("周期 $50$ の正弦波の角周波数は $\\omega=\\dfrac{2\\pi}{50}=0.04\\pi$。低域通過フィルタでは雑音(高い周波数の成分)が弱まり, "
-               "出力は少し遅れて現れる(位相の遅れ)。")
+    note = "周期 $50$ の正弦波の角周波数は $\\omega=\\dfrac{2\\pi}{50}=0.04\\pi$。"
+    if kind == "res" and not stable:
+        note += "このフィルタは不安定なので, 出力は意味のある信号にならない。"
+    elif kind == "res":
+        g0 = abs(signal.freqz(b, aa, worN=[0.04 * PI])[1][0])
+        note += (f"このフィルタが強く通すのは $\\omega\\approx{th / PI:.2f}\\pi$ の付近で, $\\omega=0.04\\pi$ でのゲインは約 ${g0:.2f}$ である。"
+                 "$\\theta$ が $0.04\\pi$ から離れていると, もとの正弦波はほとんど通らず, $\\theta$ の付近の雑音だけが残る。"
+                 "$\\theta$ を $0.05\\pi$ にすると正弦波が取り出される。")
+    elif kind == "exp" and a < -1e-9:
+        note += "$a<0$ では高い周波数が強められるので, 雑音はかえって大きくなる。"
+    elif kind == "exp" and abs(a) < 1e-9:
+        note += "$a=0$ では $y_n=x_n$ なので, 出力は入力と同じである。"
+    else:
+        note += "低域通過フィルタなので雑音(高い周波数の成分)が弱まり, 出力は少し遅れて現れる(位相の遅れ)。"
+    st.caption(note)
 
     # ---------- 5. 学科別の例 ----------
     st.subheader("5. 学科別の例")
