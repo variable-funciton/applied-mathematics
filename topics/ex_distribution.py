@@ -120,7 +120,8 @@ def g_jump(rng):
     base, dl = deriv_tex(p, q, a, J)
     ok = base + dl
     _, dl_neg = deriv_tex(p, q, a, -J)
-    dl_slope = rf"+{tex_fr(F(pder(q)[0] - pder(p)[0]))}\delta({shift(a)})" if pder(q)[0] - pder(p)[0] > 0 else rf"-{tex_fr(F(abs(pder(q)[0] - pder(p)[0]) or 1))}\delta({shift(a)})"
+    ds = pder(q)[0] - pder(p)[0]                      # 傾きの差(係数 1 は書かない。正解と同じ式になったら distinct が除く)
+    dl_slope = rf"{'+' if ds > 0 else '-'}{'' if abs(ds) in (0, 1) else tex_fr(F(abs(ds)))}\delta({shift(a)})"
     cands = [(base + dl_neg, "とびの大きさは「右の値 − 左の値」。"), (base, "とびのところで, 超関数の微分にはデルタ関数が現れる。"),
              (base + dl_slope, "デルタ関数の係数は傾きの差ではなく, 関数の値のとび。"),
              (base + rf"{'+' if J > 0 else '-'}{'' if abs(J) == 1 else tex_fr(abs(J))}\delta(x)", r"とびの位置 $x=a$ にデルタ関数を置く。")]
@@ -144,7 +145,7 @@ def g_kink(rng):
         val = 2 * F(c)
         hint = r"$|x|^{\prime}=\mathrm{sgn}\,x=2H(x)-1$。"
     else:
-        ft = rf"{cs}({shift(a)})H({shift(a)})"
+        ft = rf"{cs}{f'({shift(a)})' if a else 'x'}H({shift(a)})"
         val = F(c)
         hint = r"$(xH(x))^{\prime}=H(x)$($x\,\delta(x)=0\cdot\delta(x)=0$)。"
 
@@ -215,13 +216,13 @@ def guided_heaviside(rng):
     c = rng.choice([1, 2, 3])
     cc = "" if c == 1 else str(c)
     return ExamItem("ヘヴィサイド関数とランプ関数の微分",
-                    rf"$H(x)$ をヘヴィサイド関数($x<0$ で $0$, $x>0$ で $1$)とし, $r(x)={cc}({shift(a)})H({shift(a)})$ とする. "
+                    rf"$H(x)$ をヘヴィサイド関数($x<0$ で $0$, $x>0$ で $1$)とし, $r(x)={cc}{f'({shift(a)})' if a else 'x'}H({shift(a)})$ とする. "
                     r"超関数の微分は, 遠くで $0$ になるなめらかな関数 $\varphi$ に対して $\langle T^{\prime},\varphi\rangle=-\langle T,\varphi^{\prime}\rangle$ で定める. 次の問いに答えよ.",
                     [Part(rf"$\langle H^{{\prime}}({shift(a)}),\varphi\rangle=-\displaystyle\int_{{{a}}}^{{\infty}}\varphi^{{\prime}}(x)\,dx$ を計算し, $H^{{\prime}}({shift(a)})$ を求めよ.",
                           rf"\varphi({a}),\ H^{{\prime}}({shift(a)})=\delta({shift(a)})",
                           [rf"$-\int_{{{a}}}^{{\infty}}\varphi^{{\prime}}dx=-\bigl[\varphi\bigr]_{{{a}}}^{{\infty}}=\varphi({a})$($\varphi$ は遠くで $0$)。", rf"よって $H^{{\prime}}({shift(a)})=\delta({shift(a)})$。"]),
                      Part(r"$r^{\prime}$ と $r^{\prime\prime}$ を求めよ.", rf"r^{{\prime}}={cc}H({shift(a)}),\ r^{{\prime\prime}}={cc}\delta({shift(a)})",
-                          [rf"$x>{a}$ では $r={cc}({shift(a)})$ で傾き ${c}$, $x<{a}$ では $0$。$r$ は連続なのでとびはなく $r^{{\prime}}={cc}H({shift(a)})$。",
+                          [rf"$x>{a}$ では $r={cc}{f'({shift(a)})' if a else 'x'}$ で傾き ${c}$, $x<{a}$ では $0$。$r$ は連続なのでとびはなく $r^{{\prime}}={cc}H({shift(a)})$。",
                            rf"(1) より $r^{{\prime\prime}}={cc}\delta({shift(a)})$。"])], meta=dict(a=a, c=c))
 
 

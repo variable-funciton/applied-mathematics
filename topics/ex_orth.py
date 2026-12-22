@@ -235,11 +235,12 @@ def g_moment(rng):
              (with_const(-val, const) if val else with_const(1, const), "符号を確かめよう。" if val else "直交性を使う。"),
              (with_const(val * 2, const) if val else with_const(2, const), "モーメントの値を確かめよう。")]
     a, b = BOUNDS[fam]
+    wtex = "" if fam == "legendre" else rf"\,{wtex}"     # 重み 1 は書かない
     mom = {"legendre": r"\int_{-1}^1x^{m}dx=\dfrac{2}{m+1}\ (m\ \text{偶数})", "chebyshev": r"\int_{-1}^1\dfrac{x^{2j}}{\sqrt{1-x^2}}dx=\pi\dfrac{(2j-1)!!}{(2j)!!}",
            "hermite": r"\int_{-\infty}^{\infty}x^{2j}e^{-x^2}dx=\sqrt\pi\dfrac{(2j-1)!!}{2^j}", "laguerre": r"\int_0^\infty x^me^{-x}dx=m!"}[fam]
     return Problem("重みつきの積分", "標準",
-                   rf"${s}_{{{n}}}(x)={p_tex(POLY[fam](n))}$({nm})のとき, $\displaystyle\int_{{{a}}}^{{{b}}}x^{{{k}}}{s}_{{{n}}}(x)\,{wtex}\,dx$ を求めよ。"
-                   if k > 1 else rf"${s}_{{{n}}}(x)={p_tex(POLY[fam](n))}$({nm})のとき, $\displaystyle\int_{{{a}}}^{{{b}}}{'x' if k == 1 else ''}{s}_{{{n}}}(x)\,{wtex}\,dx$ を求めよ。",
+                   rf"${s}_{{{n}}}(x)={p_tex(POLY[fam](n))}$({nm})のとき, $\displaystyle\int_{{{a}}}^{{{b}}}x^{{{k}}}{s}_{{{n}}}(x){wtex}\,dx$ を求めよ。"
+                   if k > 1 else rf"${s}_{{{n}}}(x)={p_tex(POLY[fam](n))}$({nm})のとき, $\displaystyle\int_{{{a}}}^{{{b}}}{'x' if k == 1 else ''}{s}_{{{n}}}(x){wtex}\,dx$ を求めよ。",
                    distinct(ok, cands), hints=[rf"${mom}$ を使う。", rf"$k<n$ なら, $x^k$ は ${s}_0,\dots,{s}_k$ で表せるので直交性から $0$。"],
                    solution=[rf"展開して ${mom}$ を使うと ${ok}$。" + ("(直交性から $0$ になることもわかる。)" if val == 0 else "")],
                    meta=dict(fam=fam, n=n, k=k, val=val))
@@ -421,7 +422,7 @@ def g_lagcoef(rng):
              (tex_fr((h - a) ** n / (a + h) ** (n + 1)), "符号:$\\mathcal L[L_n](s)=\\dfrac{(s-1)^n}{s^{n+1}}$。"), (tex_fr(1 / (a + h)), "これは $c_0$。"),
              (tex_fr((a + h) ** n / (a - h) ** (n + 1)) if a != h else "1", "分子と分母が逆。")]
     return Problem("ラゲール関数による展開の係数", "基本",
-                   rf"$g(t)=e^{{-{p_tex([a])}t}}$ をラゲール関数 $\ell_k(t)=e^{{-t/2}}L_k(t)$ で $g=\sum c_k\ell_k$ と展開する。"
+                   rf"$g(t)=e^{{-{p_tex([a]) if a != 1 else ''}t}}$ をラゲール関数 $\ell_k(t)=e^{{-t/2}}L_k(t)$ で $g=\sum c_k\ell_k$ と展開する。"
                    rf"$c_k=\displaystyle\int_0^\infty g\,\ell_k\,dt$ と $\mathcal L[L_k](s)=\dfrac{{(s-1)^k}}{{s^{{k+1}}}}$ を使って $c_{{{n}}}$ を求めよ。",
                    distinct(ok, cands), hints=[r"$c_k=\int_0^\infty L_k(t)e^{-(a+\frac12)t}dt=\mathcal L[L_k]\left(a+\tfrac12\right)$。"],
                    solution=[rf"$c_k=\mathcal L[L_k]\left({tex_fr(a + h)}\right)=\dfrac{{{base(a - h)}^k}}{{{base(a + h)}^{{k+1}}}}$。", rf"$c_{{{n}}}={ok}$。"],
