@@ -130,8 +130,8 @@ def tab_response():
     st.markdown("ステップ入力 $u(t)$(ラプラス変換は $\\dfrac1s$)を入れたときの出力を**ステップ応答**(**インディシャル応答**)という。")
     st.latex(r"\text{1次遅れ系}\ G(s)=\frac{K}{Ts+1}:\quad y(t)=K\left(1-e^{-t/T}\right)")
     st.latex(r"\text{2次系}\ G(s)=\frac{\omega_n^2}{s^2+2\zeta\omega_n s+\omega_n^2}\ (0<\zeta<1):\quad "
-             r"y(t)=1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right),\ "
-             r"\omega_d=\omega_n\sqrt{1-\zeta^2},\ \cos\varphi=\zeta")
+             r"y(t)=1-\frac{e^{-\zeta\omega_n t}}{\sqrt{1-\zeta^2}}\sin\left(\omega_d t+\varphi\right)")
+    st.latex(r"\text{ただし}\quad \omega_d=\omega_n\sqrt{1-\zeta^2},\qquad \cos\varphi=\zeta\quad(0<\varphi<\tfrac{\pi}{2})")
     c = st.columns(4)
     K = c[0].slider("K(1次遅れ)", 0.5, 3.0, 1.0, 0.5, key="cr_K")
     T = c[1].slider("T(時定数)", 0.2, 3.0, 1.0, 0.1, key="cr_T")
@@ -322,16 +322,20 @@ def tab_freq_stability():
 
     st.markdown("**表し方**")
     st.markdown("- **ベクトル軌跡**:$\\omega$ を $0$ から $\\infty$ まで動かしたときの $G(i\\omega)$ を複素平面に描く。\n"
-                "- **ボード線図**:横軸を $\\log_{10}\\omega$ にとり, ゲインをデシベル $20\\log_{10}|G(i\\omega)|\\ [\\mathrm{dB}]$ で, 位相を度で描く。"
+                "- **ボード線図**:横軸を $\\omega$ の対数目盛($0.01,\\ 0.1,\\ 1,\\ 10,\\ \\dots$ が等間隔)にとり, ゲインをデシベル $20\\log_{10}|G(i\\omega)|\\ [\\mathrm{dB}]$ で, 位相を度で描く。"
                 "直列結合 $G_1G_2$ では, ゲイン(dB)も位相も**足し算**になる。")
 
     c = st.columns(5)
     sysname = c[0].radio("伝達関数", list(SYSTEMS), key="cf_sys")
     kind = SYSTEMS[sysname]
-    K = c[1].slider("K", 0.5, 10.0, 1.0 if kind == "lag" else 2.0, 0.5, key=f"cf_K_{kind}", disabled=kind == "second")
-    T = c[2].slider("T", 0.2, 3.0, 1.0, 0.1, key="cf_T", disabled=kind != "lag")
-    z = c[3].slider("ζ", 0.05, 1.5, 0.3, 0.05, key="cf_z", disabled=kind != "second")
-    wn = c[4].slider("ωₙ", 0.5, 4.0, 1.0, 0.5, key="cf_wn", disabled=kind != "second")
+    K, T, z, wn = 1.0, 1.0, 0.3, 1.0          # 選んだ伝達関数で使うものだけスライダーを出す
+    if kind in ("lag", "loop"):
+        K = c[1].slider("K", 0.5, 10.0, 1.0 if kind == "lag" else 2.0, 0.5, key=f"cf_K_{kind}")
+    if kind == "lag":
+        T = c[2].slider("T", 0.2, 3.0, 1.0, 0.1, key="cf_T")
+    if kind == "second":
+        z = c[1].slider("ζ", 0.05, 1.5, 0.3, 0.05, key="cf_z")
+        wn = c[2].slider("ωₙ", 0.5, 4.0, 1.0, 0.5, key="cf_wn")
     lw = st.slider("入力の角周波数 log₁₀ω", -1.5, 1.5, 0.0, 0.05, key="cf_lw")
     w0 = 10 ** lw
     if kind == "lag":
@@ -382,6 +386,9 @@ def tab_freq_stability():
         fp = go.Figure()
         fp.add_trace(go.Scatter(x=w, y=phase, mode="lines", line=dict(color=C3, width=2.5), name="位相 [°]"))
         fp.add_trace(go.Scatter(x=[w0], y=[ph], mode="markers", marker=dict(color=C2, size=10), name=f"ω = {w0:.3g}"))
+        if kind != "lag":
+            fp.add_hline(y=-180, line=dict(color=GRAY, dash="dash"), annotation_text="−180°",
+                         annotation_position="bottom right")
         fp.update_xaxes(type="log")
         layout(fp, title="ボード線図(位相)", xlab="ω", ylab="位相 [°]", height=280)
         show(fp)
@@ -423,7 +430,8 @@ def tab_freq_stability():
     st.subheader("3. ラウス・フルビッツの安定判別法")
     st.markdown("**ラウス表** 1行目に $a_0,a_2,a_4,\\dots$, 2行目に $a_1,a_3,a_5,\\dots$ を並べ, 3行目からは, すぐ上の2行から")
     st.latex(r"b_k=\frac{a_1a_{2k}-a_0a_{2k+1}}{a_1}\quad(\text{たすき掛けを }a_1\text{ で割る})")
-    st.markdown("のように作る。**左端の列(ラウス数列)がすべて正なら安定**で, 符号が変わる回数が, 実部が正の根の個数に等しい。")
+    st.markdown("のように作る。**左端の列(ラウス数列)がすべて正なら安定**で, 符号が変わる回数が, 実部が正の根の個数に等しい"
+                "(左端の列に $0$ が現れないとき。$0$ が現れる場合は虚軸上や原点に対称な根があり, 別の扱いが必要になる)。")
     st.markdown("**フルビッツの判定**(同じ内容を行列式で書いたもの)2次・3次では次のようになる。")
     st.latex(r"s^2+a_1s+a_2:\ a_1>0,\ a_2>0\qquad\qquad s^3+a_1s^2+a_2s+a_3:\ a_1>0,\ a_3>0,\ a_1a_2>a_3")
     with st.expander("3次の条件の導き方(ラウス表)"):
@@ -452,7 +460,7 @@ def tab_freq_stability():
         layout(fig, title="特性方程式の根(緑は左半平面)", xlab="Re", ylab="Im", height=340, xrange=(-4, 1.5), yrange=(-3, 3))
         show(fig)
     with c2:
-        body = r"\\ ".join(rf"s^{3 - i} & {r[0]:.3g} & {r[1]:.3g}" for i, r in enumerate(rt))
+        body = r"\\ ".join(rf"s^{3 - i} & {r[0]:.3g} & " + (f"{r[1]:.3g}" if i < 3 else "") for i, r in enumerate(rt))
         st.markdown("**ラウス表**")
         st.latex(r"\begin{array}{c|cc}" + body + r"\end{array}")
         st.markdown("左端の列:" + ", ".join(f"${v:.3g}$" for v in first))
