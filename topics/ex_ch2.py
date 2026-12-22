@@ -389,6 +389,12 @@ def _sh(c):
     return "" if c == 0 else (f"-{c}" if c > 0 else f"+{-c}")
 
 
+def _shifted(c, v, q, first):
+    """c(v − q) を和の1項として(係数の 1 と, q = 0 のときの括弧は省略)"""
+    sign = "-" if c < 0 else ("" if first else "+")
+    return sign + ("" if abs(c) == 1 else str(abs(c))) + (f"({v}{_sh(q)})" if q else v)
+
+
 def plane_tex(n, d):
     k = 0
     for x in list(n) + [d]:
@@ -425,8 +431,7 @@ def g_level_plane(rng):
         hints=[r"曲面 $F(x,y,z)=k$ の点 $\mathrm P$ での法線ベクトルは $\nabla F(\mathrm P)$(勾配は等位面に垂直)。",
                r"接平面:$\nabla F(\mathrm P)\cdot(x-x_0,\ y-y_0,\ z-z_0)=0$。"],
         solution=[rf"$F(x,y,z)={Ftex}$ とおく。"] + steps +
-                 [rf"$${g[0]}(x{_sh(P[0])})" + "".join(("+" if c > 0 else "-") + str(abs(c)) + f"({v}{_sh(q)})"
-                                                     for c, v, q in zip(g[1:], "yz", P[1:])) + "=0$$",
+                 ["$$" + "".join(_shifted(c, v, q, k == 0) for k, (c, v, q) in enumerate(zip(g, "xyz", P))) + "=0$$",
                   rf"$$\therefore\ {plane_tex(g, dot(g, P))}$$"],
         meta=dict(F=Fterms, P=P, k=k))
 

@@ -76,7 +76,7 @@ def _comp_t0(rng):
         (rf"{A}\sin t", rf"{A}\cos t", str(a), "0", rf"-{A}\cos t", str(-a)),
         (rf"{A}\cos t", rf"-{A}\sin t", "0", str(a), rf"{A}\sin t", "0"),
         (f"e^{{{kt}}}", coef(k, f"e^{{{kt}}}"), str(k), "1", f"e^{{{kt}}}", "1"),
-        (rf"t^2+{a}t", rf"2t+{a}", str(a), "0", rf"2t", "0"),
+        (rf"t^2+{a if a != 1 else ''}t", rf"2t+{a}", str(a), "0", rf"2t", "0"),
         (str(a), "0", "0", str(a), str(a), str(a)),
     ])
 
@@ -287,7 +287,7 @@ def g_surfarea(rng):
         cross = vec([rf"{AC}\cos u", rf"{AC}\sin u", "0"])
         S = rf"{2 * a * c * h}\pi"
         wc = vec([rf"-{AC}\cos u", rf"-{AC}\sin u", "0"])
-        wS = [rf"{a * c * h}\pi", str(2 * a * c * h), rf"{2 * a * a * c * c * h}\pi" if a * c > 1 else rf"{4 * h}\pi"]
+        wS = [rf"{a * c * h if a * c * h != 1 else ''}\pi", str(2 * a * c * h), rf"{2 * a * a * c * c * h}\pi" if a * c > 1 else rf"{4 * h}\pi"]
         wW = [r"$u$ の範囲は $0\le u\le 2\pi$。$\int_0^{2\pi}du=2\pi$ を確かめよう。",
               r"$\int_0^{2\pi}du=2\pi$ の $\pi$ を忘れていないか。",
               r"大きさは $\sqrt{(ac\cos u)^2+(ac\sin u)^2}=ac$(2乗のままにしない)。" if a * c > 1
@@ -302,7 +302,7 @@ def g_surfarea(rng):
         cross = vec([r"2v\cos u", r"2v\sin u", "0"])
         S = rf"{2 * (v2 * v2 - v1 * v1)}\pi"
         wc = vec([r"-2v\cos u", r"-2v\sin u", "0"])
-        wS = [rf"{v2 * v2 - v1 * v1}\pi", rf"{2 * (v2 - v1)}\pi", rf"{4 * (v2 * v2 - v1 * v1)}\pi"]
+        wS = [rf"{v2 * v2 - v1 * v1 if v2 * v2 - v1 * v1 != 1 else ''}\pi", rf"{2 * (v2 - v1)}\pi", rf"{4 * (v2 * v2 - v1 * v1)}\pi"]
         wW = [r"$u$ の範囲は $0\le u\le 2\pi$。$\int_0^{2\pi}du=2\pi$ を確かめよう。",
               r"大きさ $2v$ は $v$ を含むので, $v$ で積分する($\int 2v\,dv=v^2$)。",
               r"$\int 2v\,dv=v^2$($2v^2$ ではない)。"]

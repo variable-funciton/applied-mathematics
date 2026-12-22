@@ -193,7 +193,7 @@ def g_vector_line(rng):
         g = [F(s * al * a * a), F(be * b * b)]
         sol = [rf"$\dfrac{{d\vec r}}{{dt}}=\left({coef_tex(-a, SIN_T)},\ {coef_tex(a, COS_T)},\ {b}\right)$",
                rf"曲線上では $\vec F=\left({coef_tex(-s * al * a, SIN_T)},\ {coef_tex(s * al * a, COS_T)},\ {coef_tex(be * b, 't')}\right)$",
-               rf"$$\vec F\cdot\frac{{d\vec r}}{{dt}}={s * al * a * a}(\sin^2t+\cos^2t)+{be * b * b}t={tpoly_tex(g)}$$",
+               rf"$$\vec F\cdot\frac{{d\vec r}}{{dt}}={coef_tex(s * al * a * a, '(\\sin^2t+\\cos^2t)')}{'+' if be > 0 else ''}{coef_tex(be * b * b, 't') if be else ''}={tpoly_tex(g)}$$",
                rf"$$\int_C\vec F\cdot d\vec r=\int_0^{{{T}}}\left({tpoly_tex(g)}\right)dt={tex_fr(I)}$$"]
         fn = lambda t: (a * math.cos(t), a * math.sin(t), b * t)  # noqa: E731
         meta = dict(fam=fam, a=a, b=b, al=al, be=be, s=s, T=T)
