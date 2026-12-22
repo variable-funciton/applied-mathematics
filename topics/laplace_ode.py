@@ -185,14 +185,14 @@ def particular(a, b, kind, c, k=1, w=1):
         if P != 0:
             A = c / P
             return (lambda t: float(A) * np.exp(float(k) * t)), (lambda t: float(A * k) * np.exp(float(k) * t)), ssum([(A, e_t(k) or "")]), \
-                rf"$y_p=Ae^{{{fr(k)}t}}$ とおくと $A(k^2+ak+b)=c$。"
+                rf"$y_p=A{e_t(k)}$ とおくと $A(k^2+ak+b)=c$。"
         if dP != 0:
             A = c / dP
             return (lambda t: float(A) * t * np.exp(float(k) * t)), (lambda t: float(A) * (1 + float(k) * t) * np.exp(float(k) * t)), \
-                ssum([(A, "t" + e_t(k))]), rf"$k={fr(k)}$ が特性根(単根)なので $y_p=Ate^{{{fr(k)}t}}$ とおく(共鳴)。"
+                ssum([(A, "t" + e_t(k))]), rf"$k={fr(k)}$ が特性根(単根)なので $y_p=At{e_t(k)}$ とおく(共鳴)。"
         A = c / 2
         return (lambda t: float(A) * t ** 2 * np.exp(float(k) * t)), (lambda t: float(A) * (2 * t + float(k) * t ** 2) * np.exp(float(k) * t)), \
-            ssum([(A, "t^2" + e_t(k))]), rf"$k={fr(k)}$ が重解なので $y_p=At^2e^{{{fr(k)}t}}$ とおく。"
+            ssum([(A, "t^2" + e_t(k))]), rf"$k={fr(k)}$ が重解なので $y_p=At^2{e_t(k)}$ とおく。"
     # cos / sin:複素数 e^{iωt} で考える。P(iω) = (b − ω²) + i aω
     w = F(w)
     re, im = b - w * w, a * w

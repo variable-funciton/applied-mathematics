@@ -11,7 +11,7 @@ from fractions import Fraction
 
 import numpy as np
 
-from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, tex_fr
+from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, term_key, tex_fr
 
 F = Fraction
 
@@ -342,6 +342,18 @@ def g_tfun(rng):
 # ============================================================
 # 第1章 基本4:逆変換(部分分数)
 # ============================================================
+def pick4(cands):
+    """先頭(正解)から順に, 項の順番だけが違う同じ式を除いて4つ選ぶ(5つ目からは補充用)。
+    はじめの4つに同じ TeX があれば作り直す(セット番号と問題の対応を保つため, この条件は変えない)"""
+    if len({c.tex for c in cands[:4]}) < 4:
+        raise Retry
+    out = []
+    for c in cands:
+        if len(out) < 4 and all(term_key(c.tex) != term_key(o.tex) for o in out):
+            out.append(c)
+    return out
+
+
 def pf_parts(rng):
     r1, r2 = rng.sample([-4, -3, -2, -1, 1, 2, 3], 2)
     A, B = rng.choice([-3, -2, -1, 1, 2, 3, 4]), rng.choice([-3, -2, -1, 1, 2, 3])
@@ -363,11 +375,13 @@ def g_inv_pf(rng):
     choices = [Choice(ok, True, value=val(A, r1, B, r2)),
                Choice(signed_sum([(A, expt(-r1)), (B, expt(-r2))]), why="$\\frac{1}{s-a}$ の逆変換は $e^{at}$。指数の符号を確かめよう。", value=val(A, -r1, B, -r2)),
                Choice(signed_sum([(B, expt(r1)), (A, expt(r2))]), why="部分分数の係数の対応を確かめよう($s=a$ を代入して求める)。", value=val(B, r1, A, r2)),
-               Choice(signed_sum([(A, expt(r1)), (-B, expt(r2))]), why="部分分数の係数の符号を確かめよう。", value=val(A, r1, -B, r2))]
+               Choice(signed_sum([(A, expt(r1)), (-B, expt(r2))]), why="部分分数の係数の符号を確かめよう。", value=val(A, r1, -B, r2)),
+               Choice(signed_sum([(-A, expt(r1)), (B, expt(r2))]), why="部分分数の係数の符号を確かめよう。", value=val(-A, r1, B, r2)),
+               Choice(signed_sum([(-A, expt(r1)), (-B, expt(r2))]), why="全体の符号が逆。$s$ に数を1つ代入して, もとの式と比べよう。", value=val(-A, r1, -B, r2))]
     return Problem(
         "逆ラプラス変換(部分分数)", "基本",
         rf"$F(s)=\dfrac{{{num}}}{{{den}}}$ の逆ラプラス変換 $f(t)=\mathcal L^{{-1}}[F(s)]$ を求めよ。",
-        choices,
+        pick4(choices),
         hints=[r"$\dfrac{ps+q}{(s-a)(s-b)}=\dfrac{A}{s-a}+\dfrac{B}{s-b}$ と部分分数に分ける。",
                r"$A$ は両辺に $(s-a)$ をかけて $s=a$ を代入すると求まる。$\mathcal L^{-1}\left[\frac{1}{s-a}\right]=e^{at}$。"],
         solution=[rf"$$F(s)={frac_sum([(A, '', sh(r1)), (B, '', sh(r2))])}$$",
@@ -468,11 +482,13 @@ def g_ode(rng):
                Choice(signed_sum([(A, expt(-r1)), (B, expt(-r2))]), why="$Y(s)$ の分母 $(s-a)$ から $e^{at}$ が出る。符号を確かめよう。", value=val(A, -r1, B, -r2)),
                Choice(signed_sum([(B, expt(r1)), (A, expt(r2))]), why="部分分数の係数を確かめよう。$y(0),\\ y'(0)$ を代入して検算できる。", value=val(B, r1, A, r2)),
                Choice(signed_sum([(A0, expt(r1)), (B0, expt(r2))]), why="$\\mathcal L[y'']=s^2Y-sy(0)-y'(0)$。$y'(0)$ の項を落としていないか。",
-                      value=val(float(A0), r1, float(B0), r2))]
+                      value=val(float(A0), r1, float(B0), r2)),
+               Choice(signed_sum([(A, expt(r1)), (-B, expt(r2))]), why="部分分数の係数の符号を確かめよう。$y(0),\\ y'(0)$ を代入して検算できる。", value=val(A, r1, -B, r2)),
+               Choice(signed_sum([(-A, expt(r1)), (B, expt(r2))]), why="部分分数の係数の符号を確かめよう。$y(0),\\ y'(0)$ を代入して検算できる。", value=val(-A, r1, B, r2))]
     return Problem(
         "ラプラス変換による微分方程式の解法", "標準",
         rf"微分方程式 ${eq},\ y(0)={y0},\ y'(0)={v0}$ を, ラプラス変換を用いて解け。",
-        choices,
+        pick4(choices),
         hints=[r"$\mathcal L[y']=sY-y(0),\ \mathcal L[y'']=s^2Y-sy(0)-y'(0)$ で, 微分方程式を $Y(s)$ の方程式にする。",
                r"$Y(s)$ を部分分数に分けて逆変換する。最後に $y(0),\ y'(0)$ で検算しよう。"],
         solution=ode_solution(r1, r2, A, B, y0, v0, p, q, char, numY),

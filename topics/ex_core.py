@@ -125,6 +125,19 @@ def tex_root(n):
     return (str(k) if k != 1 else "") + rf"\sqrt{{{m}}}"
 
 
+def term_key(tex):
+    """式を項に分けて並べかえた見出し。項の順番だけが違う同じ式(a+b と b+a)を見つけるために使う"""
+    terms, cur, depth = [], "", 0
+    for i, ch in enumerate(tex):
+        depth += (ch in "({[") - (ch in ")}]")
+        if ch in "+-" and depth == 0 and cur.strip():
+            terms.append(cur)
+            cur = ""
+        cur += ch
+    terms.append(cur)
+    return tuple(sorted(t.strip().removeprefix("+").replace(" ", "").replace("C_1", "C").replace("C_2", "C") for t in terms))
+
+
 def tex_fr(x):
     """分数(Fraction / int)"""
     x = Fraction(x)

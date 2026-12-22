@@ -4,7 +4,7 @@
 """
 from fractions import Fraction
 
-from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render
+from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, term_key
 from topics.partial_fraction import e_t, fr, frac_term, from_roots, lin, pmul, ptex, pval, ssum
 
 
@@ -15,10 +15,14 @@ def par(r):
 F = Fraction
 
 
-def distinct(ok, cands):
+def distinct(ok, cands, extra=()):
+    """cands の TeX が3つそろわないときは作り直す(セット番号と問題の対応を保つため, この条件は変えない)。
+    項の順番だけが違う同じ式は除き, 足りない分を extra で補う"""
+    if len({ok, *(t for t, _ in cands)}) < 4:
+        raise Retry
     choices = [Choice(ok, True, value=ok)]
-    for t, why in cands:
-        if all(c.tex != t for c in choices) and len(choices) < 4:
+    for t, why in [*cands, *extra]:
+        if all(term_key(c.tex) != term_key(t) for c in choices) and len(choices) < 4:
             choices.append(Choice(t, why=why, value=t))
     if len(choices) < 4:
         raise Retry
@@ -86,9 +90,11 @@ def g_inv3(rng):
     cands = [(ssum([(c, ex(-p)) for c, p in zip(cs, rts)]), r"$\mathcal L^{-1}\left[\frac{1}{s-p}\right]=e^{pt}$。指数の符号に注意。"),
              (ssum([(c, ex(p)) for c, p in zip(cs[1:] + cs[:1], rts)]), "係数と分母の対応を確かめよう。"),
              (ssum([(c if i else -c, ex(p)) for i, (c, p) in enumerate(zip(cs, rts))]), r"残りの因数 $(p_k-p_j)$ の符号に注意。")]
+    extra = [(ssum([(-c, ex(p)) for c, p in zip(cs, rts)]), "全体の符号が逆。$s$ に数を1つ代入して, もとの式と比べよう。"),
+             (ssum([(-c if i == 1 else c, ex(p)) for i, (c, p) in enumerate(zip(cs, rts))]), r"残りの因数 $(p_k-p_j)$ の符号に注意。")]
     return Problem("逆ラプラス変換(3つの因数)", "標準",
                    rf"$F(s)=\dfrac{{{ptex(N)}}}{{{den3(rts)}}}$ の逆ラプラス変換を求めよ。",
-                   distinct(ok, cands), hints=[r"隠蔽法:$\frac{1}{s-p}$ の係数は $\left[(s-p)F(s)\right]_{s=p}$。",
+                   distinct(ok, cands, extra), hints=[r"隠蔽法:$\frac{1}{s-p}$ の係数は $\left[(s-p)F(s)\right]_{s=p}$。",
                                                r"展開定理:$\mathcal L^{-1}\left[\frac{N(s)}{D(s)}\right]=\sum\frac{N(p_k)}{D^{\prime}(p_k)}e^{p_kt}$。"],
                    solution=[rf"$F(s)={pf3(cs, rts)}$(隠蔽法)。", rf"$f(t)={ok}$。"], meta=dict(rts=rts, cs=cs))
 
