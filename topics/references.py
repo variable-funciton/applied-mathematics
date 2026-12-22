@@ -2,6 +2,7 @@
 
 書誌情報(出版社・年・ISBN)は 2026 年 11 月に国立国会図書館サーチ・CiNii・出版社のページなどで確認した。
 ISBN は確認できたものだけ載せている。
+④ の yano1993, aoki1982, shimada1991 は, 本の奥付で確認した。
 """
 import re
 
@@ -266,6 +267,12 @@ REFS = {
     "④ 複素関数": [
         dict(key="omote2019", kind="book", level="入門", authors="表実", title="複素関数 新装版(理工系の数学入門コース)",
              publisher="岩波書店", year=2019, isbn="978-4-00-029887-2", note="工学系向けの入門書。"),
+        dict(key="yano1993", kind="book", level="入門", authors="矢野健太郎, 石原繁", title="基礎解析学(改訂版)",
+             publisher="裳華房", year=1993, isbn="978-4-7853-1079-0", note="微分方程式, ベクトル解析, 複素変数の関数, フーリエ級数・ラプラス変換を1冊で学べる。複素関数は留数の応用と等角写像まで。"),
+        dict(key="aoki1982", kind="book", level="発展", authors="青木利夫, 樋口禎一, 布川護, 金丸忠義, 瀧島都夫, 吉永悦男", title="演習・複素関数論",
+             publisher="培風館", year=1982, isbn="978-4-563-00167-4", note="複素数から等角写像・解析接続まで, 例題と問題に解答をつけた演習書。"),
+        dict(key="shimada1991", kind="book", level="発展", authors="島田三郎", title="詳説演習 関数論",
+             publisher="培風館", year=1991, isbn="978-4-563-00213-8", note="例題を中心とした演習書。留数による実積分の計算例が多い。"),
         dict(key="jimbo2024", kind="book", level="発展", authors="神保道夫", title="複素関数入門 新装版(現代数学への入門)",
              publisher="岩波書店", year=2024, isbn="978-4-00-029926-8", note="数学的にていねいな入門書。"),
         dict(key="ahlfors1979", kind="book", level="発展", authors="L. V. Ahlfors", title="Complex Analysis, 3rd ed.",

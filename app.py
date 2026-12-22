@@ -3,7 +3,7 @@ import streamlit as st
 st.set_page_config(page_title="応用数学ラボ", page_icon="∮", layout="wide")
 
 from topics import ex_ch1, ex_ch2, ex_ch3, ex_laplace, ex_special, gamma_adv, admin, lap_sim, pde_sim, special, wind  # noqa: E402
-from topics import lap_control, ex_control, ztrans, ex_ztrans  # noqa: E402
+from topics import lap_control, ex_control, ztrans, ex_ztrans, ex_complex  # noqa: E402
 from topics import ex_fourier, ex_gradient, fourier3, fourier_adv, fourier_apps, fourier_kernels, references, wavelet, ex_wavelet, wavelet_image, ex_wavelet_image, radon, dft, ex_dft, hilbert, ex_hilbert, multiplier, ex_multiplier, lp_spaces, ex_lp, pde_sep, ex_pde_sep, laplace_ode, ex_lode, partial_fraction, ex_pfrac, pde_intro, pde_apps, pde_adv, ex_pde_adv, newton_potential, ex_newton, finance, ex_finance, distribution, ex_distribution, l2_distribution, orth_intro, orth_poly, orth_walsh, orth_summary, orth_transplant, ex_orth, ex_rodrigues, gradient_descent, rodrigues, vec_apps  # noqa: E402
 from topics import (complex2 as c2, complex_fn as cf, fourier, fourier2 as f2, laplace,  # noqa: E402
                     laplace2 as l2, other, pde, pde2 as p2, vec_functions as vf, vec_integrals as vi, vector)
@@ -135,6 +135,7 @@ CURRICULUM = {
             ("4. 正則関数", c2.tab_holomorphic),
             ("5. コーシー・リーマンの関係式", c2.tab_cauchy_riemann),
             ("6. 逆関数", c2.tab_inverse_fn),
+            ("演習(第1章)", ex_complex.tab1),
         ],
         "第2章 積分": [
             ("1. 複素積分", c2.tab_complex_integral),
@@ -144,6 +145,7 @@ CURRICULUM = {
             ("5. 留数と留数定理", cf.tab_residue),
             ("5+. 実積分への応用", cf.tab_real_integral),
             ("5++. 実積分への応用(長方形の積分路)", cf.tab_rect_integral),
+            ("演習(第2章)", ex_complex.tab2),
         ],
     },
     "⑤ 偏微分方程式": {
