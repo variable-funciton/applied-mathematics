@@ -105,6 +105,7 @@ class Coef:
         num = ("" if a.numerator == 1 else str(a.numerator)) + PATS[self.pat][0]
         if self.q < 0:
             num += r"\pi" if self.q == -1 else rf"\pi^{{{-self.q}}}"
+        num = num[2:-2] if num.startswith(r"\{") and num.endswith(r"\}") else num      # 分子がこれだけなら { } は不要
         den = ("" if a.denominator == 1 else str(a.denominator)) + ("n" if self.p == 1 else f"n^{{{self.p}}}")
         if self.q > 0:
             den += r"\pi" if self.q == 1 else rf"\pi^{{{self.q}}}"

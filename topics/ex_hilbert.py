@@ -178,7 +178,7 @@ def g_causal(rng):
                    rf"実部が $X(\omega)=\dfrac{{{c * a}}}{{\omega^2+{a * a}}}$ のとき, $Y({w0})$ を求めよ。ただし $\mathcal H\!\left[\dfrac{{a}}{{\omega^2+a^2}}\right]=\dfrac{{\omega}}{{\omega^2+a^2}}$($a>0$)である。",
                    distinct(ok, cands), hints=[rf"$X={c}\cdot\dfrac{{{a}}}{{\omega^2+{a * a}}}$ と見る($a={a}$)。"],
                    solution=[rf"$\mathcal H[X]=\dfrac{{{c}\omega}}{{\omega^2+{a * a}}}$ より $Y(\omega)=-\dfrac{{{c}\omega}}{{\omega^2+{a * a}}}$。", rf"$Y({w0})={ok}$。"
-                             rf"($h(t)={c}e^{{-{a if a != 1 else ''}t}}$($t\ge0$)の系で, $H(\omega)=\dfrac{{{c}}}{{{a}+i\omega}}$。)"], meta=dict(a=a, c=c, w0=w0, val=val))
+                             rf"($h(t)={c if c != 1 else ''}e^{{-{a if a != 1 else ''}t}}$($t\ge0$)の系で, $H(\omega)=\dfrac{{{c}}}{{{a}+i\omega}}$。)"], meta=dict(a=a, c=c, w0=w0, val=val))
 
 
 # ------------------------------------------------------------
