@@ -50,7 +50,7 @@ def term(c, base, e="n", first=False):
         return s + tex_fr(a)
     if a == 1:
         return s + p
-    return s + tex_fr(a) + p
+    return s + tex_fr(a) + (r"\cdot " if p[0].isdigit() else "") + p      # 4・2^n が 42^n に見えないように
 
 
 def seq(*terms):
@@ -153,7 +153,7 @@ def g_diff(rng):
     return Problem("差分方程式を z 変換で解く", "標準",
                    rf"差分方程式 $y_n={tex_fr(a)}y_{{n-1}}+{c}\ (n\ge0)$, $y_{{-1}}=0$ の解 $y_n$ を求めよ。",
                    distinct(ok, cands), hints=[DEF, r"$\mathcal Z[y_{n-1}]=z^{-1}Y(z)$($y_{-1}=0$ のとき), $\mathcal Z[1]=\dfrac{z}{z-1}$。"],
-                   solution=[rf"両辺を z 変換して $\left(1-{tex_fr(a)}z^{{-1}}\right)Y(z)=\dfrac{{{c}z}}{{z-1}}$, よって $Y(z)=\dfrac{{{c}z^2}}{{(z-1)({zlin(a)})}}$。",
+                   solution=[rf"両辺を z 変換して $\left(1-{tex_fr(a)}z^{{-1}}\right)Y(z)=\dfrac{{{coef(c)}z}}{{z-1}}$, よって $Y(z)=\dfrac{{{coef(c)}z^2}}{{(z-1)({zlin(a)})}}$。",
                              rf"$\dfrac{{Y(z)}}{{z}}=\dfrac{{{tex_fr(A)}}}{{z-1}}{term(-B, 1)}\cdot\dfrac{{1}}{{{zlin(a)}}}$ より $y_n={ok}$。",
                              rf"確かめ:$y_0={tex_fr(A - B)}={c}$。"],
                    meta=dict(a=a, c=c, A=A, B=B))
@@ -169,10 +169,10 @@ def g_final(rng):
              ("0", r"$0$ は初期値 $x_0=\lim_{z\to\infty}X(z)$。"),
              (tex_fr(F(k) / (a - 1)), r"符号を確かめる。")]
     return Problem("最終値の公式", "基本",
-                   rf"$X(z)=\dfrac{{{k}z}}{{(z-1)({zlin(a)})}}$ のとき, $\displaystyle\lim_{{n\to\infty}}x_n$ を求めよ。",
+                   rf"$X(z)=\dfrac{{{coef(k)}z}}{{(z-1)({zlin(a)})}}$ のとき, $\displaystyle\lim_{{n\to\infty}}x_n$ を求めよ。",
                    distinct(ok, cands), hints=[r"最終値:$\displaystyle\lim_{n\to\infty}x_n=\lim_{z\to1}(z-1)X(z)$($(z-1)X(z)$ の極が単位円の内部にあるとき)。"],
-                   solution=[rf"$(z-1)X(z)=\dfrac{{{k}z}}{{{zlin(a)}}}$ の極は $z={tex_fr(a)}$ で, $\left|{tex_fr(a)}\right|<1$ なので公式が使える。",
-                             rf"$\displaystyle\lim_{{z\to1}}\frac{{{k}z}}{{{zlin(a)}}}={ok}$。"],
+                   solution=[rf"$(z-1)X(z)=\dfrac{{{coef(k)}z}}{{{zlin(a)}}}$ の極は $z={tex_fr(a)}$ で, $\left|{tex_fr(a)}\right|<1$ なので公式が使える。",
+                             rf"$\displaystyle\lim_{{z\to1}}\frac{{{coef(k)}z}}{{{zlin(a)}}}={ok}$。"],
                    meta=dict(a=a, k=k, ans=ans))
 
 
@@ -248,17 +248,18 @@ def g_gain(rng):
 def g_tf(rng):
     a = rng.choice(BASES)
     b = rng.choice([1, 2, 3])
-    c = rng.choice([1, 2, -1, 3])
+    c = rng.choice([v for v in (1, 2, -1, 3) if v != b])      # b = c だと b + cz と bz + c が同じ式になる
+    cs = ('+' if c > 0 else '-') + ('' if abs(c) == 1 else str(abs(c)))
     num = f"{coef(b)}z{'+' if c > 0 else '-'}{abs(c)}"
     ok = frac(num, zlin(a))
     cands = [(frac(num, zlin(-a)), r"$y_n-ay_{n-1}$ を z 変換すると $(1-az^{-1})Y$:極は $z=a$。"),
-             (frac(f"{b}{'+' if c > 0 else '-'}{'' if abs(c) == 1 else abs(c)}z", zlin(a)), r"$x_{n-1}$ は $z^{-1}X$:分母・分子に $z$ を掛けると, 係数 $" + str(b) + r"$ の方に $z$ がつく。"),
+             (frac(f"{b}{cs}z", zlin(a)), r"$x_{n-1}$ は $z^{-1}X$:分母・分子に $z$ を掛けると, 係数 $" + str(b) + r"$ の方に $z$ がつく。"),
              (frac(num, f"1{'-' if a > 0 else '+'}{tex_fr(abs(a))}z"), r"分母・分子に $z$ を掛けるとき, 分母は $z-a$ になる。")]
     return Problem("差分方程式から伝達関数", "基本",
-                   rf"差分方程式 $y_n={tex_fr(a)}y_{{n-1}}+{b}x_n{'+' if c > 0 else '-'}{abs(c)}x_{{n-1}}$ の伝達関数 $H(z)=\dfrac{{Y(z)}}{{X(z)}}$ を求めよ(初期値は $0$)。",
+                   rf"差分方程式 $y_n={tex_fr(a)}y_{{n-1}}+{coef(b)}x_n{cs}x_{{n-1}}$ の伝達関数 $H(z)=\dfrac{{Y(z)}}{{X(z)}}$ を求めよ(初期値は $0$)。",
                    distinct(ok, cands), hints=[r"遅れ:$\mathcal Z[x_{n-1}]=z^{-1}X(z)$。"],
-                   solution=[rf"z 変換して $Y={tex_fr(a)}z^{{-1}}Y+{b}X{'+' if c > 0 else '-'}{abs(c)}z^{{-1}}X$。",
-                             rf"$H(z)=\dfrac{{{b}{'+' if c > 0 else '-'}{abs(c)}z^{{-1}}}}{{1{term(-a, 1)}z^{{-1}}}}={ok}$(分母・分子に $z$ を掛けた)。"],
+                   solution=[rf"z 変換して $Y={tex_fr(a)}z^{{-1}}Y+{coef(b)}X{cs}z^{{-1}}X$。",
+                             rf"$H(z)=\dfrac{{{b}{cs}z^{{-1}}}}{{1{term(-a, 1)}z^{{-1}}}}={ok}$(分母・分子に $z$ を掛けた)。"],
                    meta=dict(a=a, b=b, c=c))
 
 
@@ -273,12 +274,12 @@ def guided_diff(rng):
         except Retry:
             continue
     a, c, A, B = (p.meta[k] for k in ("a", "c", "A", "B"))
-    Y = frac(f"{c}z^2", f"(z-1)({zlin(a)})")
+    Y = frac(f"{coef(c)}z^2", f"(z-1)({zlin(a)})")
     ans = seq((A, 1, "n"), (-B, a, "n"))
     return ExamItem("差分方程式と z 変換",
                     rf"差分方程式 $y_n={tex_fr(a)}y_{{n-1}}+{c}\ (n\ge0)$, $y_{{-1}}=0$ について, 次の問いに答えよ. ただし $\mathcal Z[y_n]=Y(z)$ とする.",
                     [Part(r"両辺を z 変換して, $Y(z)$ を求めよ.", f"Y(z)={Y}",
-                          [rf"$\mathcal Z[y_{{n-1}}]=z^{{-1}}Y(z)$, $\mathcal Z[{c}]=\dfrac{{{c}z}}{{z-1}}$ より $\left(1-{tex_fr(a)}z^{{-1}}\right)Y(z)=\dfrac{{{c}z}}{{z-1}}$。",
+                          [rf"$\mathcal Z[y_{{n-1}}]=z^{{-1}}Y(z)$, $\mathcal Z[{c}]=\dfrac{{{coef(c)}z}}{{z-1}}$ より $\left(1-{tex_fr(a)}z^{{-1}}\right)Y(z)=\dfrac{{{coef(c)}z}}{{z-1}}$。",
                            rf"分母・分子に $z$ を掛けて $Y(z)={Y}$。"]),
                      Part(r"$Y(z)$ の逆 z 変換を求めて, $y_n$ を求めよ.", f"y_n={ans}",
                           [rf"$\dfrac{{Y(z)}}{{z}}=\dfrac{{{tex_fr(A)}}}{{z-1}}{term(-B, 1)}\cdot\dfrac{{1}}{{{zlin(a)}}}$。",
@@ -292,7 +293,7 @@ def guided_inv(rng):
         if a != b:
             break
     k = rng.choice([1, 2, 3])
-    X = frac(f"{k}z", f"({zlin(a)})({zlin(b)})")
+    X = frac(f"{coef(k)}z", f"({zlin(a)})({zlin(b)})")
     C = F(k) / (a - b)
     ans = seq((C, a, "n"), (-C, b, "n"))
     return ExamItem("逆 z 変換とシステムの安定性",
