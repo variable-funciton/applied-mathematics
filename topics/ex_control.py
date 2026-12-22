@@ -182,7 +182,7 @@ def g_error(rng):
              (tex_fr(F(1, K * A)), r"$\lim_{s\to0}\dfrac{1}{1+KG(s)}$ の分母の $1$ を忘れている。"),
              ("0", r"制御対象に積分要素 $\dfrac1s$ がないので, ステップ入力の定常偏差は $0$ にならない。"),
              (tex_fr(F(1, 1 + K)), r"$G(0)$ を掛け忘れている。$\lim_{s\to0}KG(s)=KG(0)$。")]
-    G = frac(A, f"{T}s+1")
+    G = frac(A, f"{'' if T == 1 else T}s+1")
     return Problem("定常偏差", "基本",
                    rf"制御対象 $G(s)={G}$ を比例ゲイン $K={K}$ で単位フィードバック制御する. 目標値をステップ入力 $r(t)=1$ としたときの定常偏差 $e_\infty$ を求めよ.",
                    distinct(ok, cands),
@@ -325,8 +325,8 @@ def g_inverse(rng):
                    rf"ある系にステップ入力 $r(t)=1$($t\ge0$)を加えたところ, 出力が $y(t)={ya}\left(1-e^{{-{'' if a == 1 else a}t}}\right)$ となった. この系の伝達関数 $G(s)$ を求めよ(初期値はすべて $0$).",
                    distinct(ok, cands),
                    hints=[r"$R(s)=\dfrac1s$ なので $G(s)=\dfrac{Y(s)}{R(s)}=sY(s)$。",
-                          rf"$Y(s)={A}\left(\dfrac1s-\dfrac{{1}}{{{lin(a)}}}\right)$ を通分する。"],
-                   solution=[rf"$Y(s)={A}\left(\dfrac1s-\dfrac{{1}}{{{lin(a)}}}\right)=\dfrac{{{A * a}}}{{s\left({lin(a)}\right)}}$。",
+                          rf"$Y(s)={ya}\left(\dfrac1s-\dfrac{{1}}{{{lin(a)}}}\right)$ を通分する。"],
+                   solution=[rf"$Y(s)={ya}\left(\dfrac1s-\dfrac{{1}}{{{lin(a)}}}\right)=\dfrac{{{A * a}}}{{s\left({lin(a)}\right)}}$。",
                              rf"$G(s)=sY(s)={ok}$(確かめ:$G(0)={A}$ はステップ応答の最終値と一致)。"],
                    meta=dict(A=A, a=a))
 

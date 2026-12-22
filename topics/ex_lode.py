@@ -4,16 +4,20 @@
 """
 from fractions import Fraction
 
-from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render
+from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, term_key
 from topics.laplace_ode import char_roots, e_t, fr, general_tex, particular, ssum, trig
 
 F = Fraction
 
 
-def distinct(ok, cands):
+def distinct(ok, cands, extra=()):
+    """cands の TeX が3つそろわないときは作り直す(セット番号と問題の対応を保つため, この条件は変えない)。
+    項の順番だけが違う同じ式は除き, 足りない分を extra で補う"""
+    if len({ok, *(t for t, _ in cands)}) < 4:
+        raise Retry
     choices = [Choice(ok, True, value=ok)]
-    for t, why in cands:
-        if all(c.tex != t for c in choices) and len(choices) < 4:
+    for t, why in [*cands, *extra]:
+        if all(term_key(c.tex) != term_key(t) for c in choices) and len(choices) < 4:
             choices.append(Choice(t, why=why, value=t))
     if len(choices) < 4:
         raise Retry
@@ -51,14 +55,15 @@ def g_first(rng):
         ftex = ssum([(c, ex(k))])
     yp = ex(k)
     ok = ssum([(y0 - K, ex(-a)), (K, yp)])
-    cands = [(ssum([(y0 - K, ex(a)), (K, yp)]), r"斉次方程式 $y^{\prime}+ay=0$ の解は $e^{-at}$。"),
+    cands = [(ssum([(y0 - K, ex(a)), (K, yp)] if k != a else [(y0, ex(a))]), r"斉次方程式 $y^{\prime}+ay=0$ の解は $e^{-at}$。"),
              (ssum([(y0, ex(-a)), (K, yp)]), r"$y=Ce^{-at}+y_p$ に $t=0$ を代入して $C$ を決める:$C=y(0)-y_p(0)$。"),
              (ssum([(y0 + K, ex(-a)), (-K, yp)]), "特殊解の符号を確かめよう(代入して検算)。"),
              (ssum([(y0 - F(c, a), ex(-a)), (F(c, a), yp)]) if kind == "exp" else ssum([(y0 + K, ex(-a)), (-K, "")]),
               r"$y_p=Ae^{kt}$ を代入すると $(k+a)A=c$。" if kind == "exp" else r"$y_p=A$ を代入すると $aA=c$。")]
+    extra = [(ssum([(K - y0, ex(-a)), (K, yp)]), r"$C=y(0)-y_p(0)$ の引き算の順序に注意。")]
     return Problem("1階線形微分方程式", "基本",
                    rf"微分方程式 ${eq1(a)}={ftex}$, $y(0)={y0}$ を解け。",
-                   distinct(ok, cands), hints=[r"$y^{\prime}+ay=f(t)$ の一般解は $y=Ce^{-at}+y_p$($y_p$ は特殊解)。",
+                   distinct(ok, cands, extra), hints=[r"$y^{\prime}+ay=f(t)$ の一般解は $y=Ce^{-at}+y_p$($y_p$ は特殊解)。",
                                                r"右辺が定数なら $y_p=A$, $ce^{kt}$ なら $y_p=Ae^{kt}$ とおいて代入する。"],
                    solution=[rf"斉次方程式の解は $C{ex(-a)}$。特殊解は $y_p={ssum([(K, yp)])}$。",
                              rf"$y(0)=C{'+' if K > 0 else ''}{K}={y0}$ より $C={y0 - K}$。$y={ok}$。"],
@@ -90,23 +95,26 @@ def cs_tex(p, q):
 def g_char(rng):
     kind, a, b, r = char_case(rng)
     ok = general_tex(char_roots(a, b))
+    extra = []
     if kind == "real":
         r1, r2 = r
         cands = [(rf"C_1{ex(-r1)}+C_2{ex(-r2)}", r"特性方程式の解 $\lambda$ をそのまま指数に使う($y=e^{\lambda t}$)。符号に注意。"),
                  (rf"(C_1+C_2t){ex(r1)}", "異なる2つの実数解なので $t$ は掛からない。"),
                  (rf"C_1{ex(r1 + r2)}+C_2{ex(r1 * r2)}", r"根と係数を取り違えていないか:$\lambda^2+a\lambda+b=0$ を解く。")]
+        extra = [(cs_tex(0, abs(r1)), r"$\cos,\ \sin$ が出るのは特性方程式の解が虚数のとき。ここでは異なる2つの実数解。")]
     elif kind == "double":
         (rr,) = r
         cands = [(rf"(C_1+C_2t){ex(-rr)}", "符号に注意。"), (rf"C_1{ex(rr)}+C_2{ex(-rr)}", r"重解なので2つ目の解は $te^{\lambda t}$。"),
                  (rf"(C_1+C_2t^2){ex(rr)}", r"重解のとき2つ目の解は $te^{\lambda t}$。")]
     else:
         p, q = r
-        cands = [(cs_tex(q, p) if p != 0 else cs_tex(q, 1), r"$\lambda=p\pm qi$ なら $e^{pt}(\cos qt,\ \sin qt)$:実部が指数, 虚部が角振動数。"),
+        cands = [(cs_tex(q, abs(p)) if p not in (0, -q) else cs_tex(q, q + 1 if p else 1), r"$\lambda=p\pm qi$ なら $e^{pt}(\cos qt,\ \sin qt)$:実部が指数, 虚部が角振動数。"),
                  (cs_tex(-p, q) if p != 0 else rf"C_1{ex(q)}+C_2{ex(-q)}", "符号に注意。" if p != 0 else r"虚数解 $\pm qi$ からは $\cos qt,\ \sin qt$ が出る。"),
                  (rf"C_1{ex(p + q)}+C_2{ex(p - q)}", r"虚数解なので $e^{(p\pm qi)t}=e^{pt}(\cos qt\pm i\sin qt)$ を使う。")]
+        extra = [(rf"(C_1+C_2t){ex(p if p != 0 else q)}", "$t$ が掛かるのは重解のとき。ここでは虚数解。")]
     return Problem("斉次方程式の一般解", "基本",
                    rf"微分方程式 ${eq2(a, b)}=0$ の一般解を求めよ($C_1,C_2$ は任意定数)。",
-                   distinct(ok, cands), hints=[r"$y=e^{\lambda t}$ を代入して特性方程式 $\lambda^2+a\lambda+b=0$ を作る。",
+                   distinct(ok, cands, extra), hints=[r"$y=e^{\lambda t}$ を代入して特性方程式 $\lambda^2+a\lambda+b=0$ を作る。",
                                                "異なる実数解・重解・虚数解で一般解の形が変わる。"],
                    solution=[rf"特性方程式 ${ssum([(1, r'\lambda^2'), (a, r'\lambda'), (b, '')])}=0$ を解くと " + root_text(kind, r) + "。",
                              rf"一般解は $y={ok}$。"],
@@ -243,9 +251,10 @@ def g_ivp(rng):
              (ssum([(C1, ex(-r1)), (C2, ex(-r2)), (K, "")]), "特性根の符号に注意。"),
              (ssum([(C2, ex(r1)), (C1, ex(r2)), (K, "")]), r"$C_1,C_2$ の対応を確かめよう($y(0),\ y^{\prime}(0)$ を代入して検算)。"),
              (ssum([(C1 + 2 * K, ex(r1)), (C2 - K, ex(r2)), (-K, "")]), r"特殊解 $y_p=A$ は $bA=c$ から。")]
+    extra = [(ssum([(C1, ex(r1)), (C2, ex(r2)), (-K, "")]), r"特殊解 $y_p=A$ の符号を確かめよう($bA=c$)。")]
     return Problem("初期値問題", "標準",
                    rf"微分方程式 ${eq2(a, b)}={c}$, $y(0)={y0}$, $y^{{\prime}}(0)={v0}$ を解け。",
-                   distinct(ok, cands), hints=[r"一般解 $y=C_1y_1+C_2y_2+y_p$。右辺が定数なので $y_p=A$(定数)。",
+                   distinct(ok, cands, extra), hints=[r"一般解 $y=C_1y_1+C_2y_2+y_p$。右辺が定数なので $y_p=A$(定数)。",
                                                r"$y(0)$, $y^{\prime}(0)$ を代入して $C_1,C_2$ の連立方程式を解く。"],
                    solution=ivp_sol(r1, r2, a, b, K, c, C1, C2, y0, v0), meta=dict(r=(r1, r2), a=a, b=b, c=c, y0=y0, v0=v0, C=(C1, C2, K)))
 
