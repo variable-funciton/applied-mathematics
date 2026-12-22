@@ -185,7 +185,7 @@ def g_gamma_shift(rng):
         raise Retry
 
     def et(k):
-        return rf"\frac{{{k}}}{{e^{{{a}}}}}" if k > 0 else rf"-\frac{{{-k}}}{{e^{{{a}}}}}"
+        return rf"\frac{{{k}}}{{{pw('e', a)}}}" if k > 0 else rf"-\frac{{{-k}}}{{{pw('e', a)}}}"
     d = a - b
     xb = "x" if b == 0 else (f"x-{b}" if b > 0 else f"x+{-b}")
     tb = "t" if b == 0 else (f"t-{b}" if b > 0 else f"t+{-b}")
@@ -196,10 +196,11 @@ def g_gamma_shift(rng):
               r"$\int_0^\infty t^ne^{-t}dt=\Gamma(n+1)=n!$。$(n-1)!$ ではない。"),
              (et(-K), -K * math.exp(-a), "符号を確かめよう。")]
     sgn = "+" if d >= 0 else "-"
+    ad = "" if abs(d) == 1 else abs(d)                 # 係数 1 は書かない
     bt = rf"(x{'-' if b > 0 else '+'}{abs(b)})" if b else "x"
     sol = [rf"$t=x-{a}$ とおくと $x={a}$ で $t=0$, $dx=dt$, ${xb}=t{sgn}{abs(d)}$, $e^{{-x}}=e^{{-{a}}}e^{{-t}}$。",
-           rf"$$\int_{a}^\infty {bt}(x-{a})^{{{n}}}e^{{-x}}dx=e^{{-{a}}}\int_0^\infty\left(t^{{{n + 1}}}{sgn}{abs(d)}t^{{{n}}}\right)e^{{-t}}dt"
-           rf"=e^{{-{a}}}\left(\Gamma({n + 2}){sgn}{abs(d)}\Gamma({n + 1})\right)$$",
+           rf"$$\int_{a}^\infty {bt}(x-{a})^{{{n}}}e^{{-x}}dx=e^{{-{a}}}\int_0^\infty\left(t^{{{n + 1}}}{sgn}{ad}t^{{{n}}}\right)e^{{-t}}dt"
+           rf"=e^{{-{a}}}\left(\Gamma({n + 2}){sgn}{ad}\Gamma({n + 1})\right)$$",
            rf"$$=e^{{-{a}}}\left({math.factorial(n + 1)}{sgn}{abs(d) * math.factorial(n)}\right)={et(K)}$$"]
     return Problem("ガンマ関数(平行移動)", "標準",
                    rf"広義積分 $\displaystyle\int_{a}^\infty {bt}(x-{a})^{{{n}}}e^{{-x}}dx$ の値を求めよ。",
@@ -308,7 +309,7 @@ def interval_parts(rng):
     xa = rf"(x{'-' if a > 0 else '+'}{abs(a)})" if a else "x"
     sq = rf"\sqrt{{x{'-' if a > 0 else '+'}{abs(a)}}}" if a else r"\sqrt{x}"
     rt = (sq if k == 1 else rf"{sq}^{{{k}}}") if k % 2 else (xa if k == 2 else rf"{xa}^{{{k // 2}}}")
-    integral = rf"\int_{{{a}}}^{{{b}}}({b}-x)^{{{m}}}{rt}\,dx"
+    integral = rf"\int_{{{a}}}^{{{b}}}{pw(f'({b}-x)' if b else '(-x)', m)}{rt}\,dx"
     c = power_num(L, m + r + 1)
     return a, b, L, m, r, integral, c
 
@@ -316,8 +317,8 @@ def interval_parts(rng):
 def interval_solution(a, b, L, m, r, c):
     sub = (f"{a}+{L}t" if a else f"{L}t").replace("+-", "-")
     xa = "x" if a == 0 else (f"x-{a}" if a > 0 else f"x+{-a}")
-    return [rf"$x={sub}$ とおくと $dx={L}\,dt$, ${xa}={L}t$, ${b}-x={L}(1-t)$, $x:{a}\to{b}$ で $t:0\to1$。",
-            rf"$$I=\int_0^1({L}(1-t))^{{{m}}}({L}t)^{{{fr(r)}}}\cdot{L}\,dt={L}^{{{fr(m + r + 1)}}}\int_0^1t^{{{fr(r)}}}(1-t)^{{{m}}}dt"
+    return [rf"$x={sub}$ とおくと $dx={L}\,dt$, ${xa}={L}t$, ${b if b else ''}-x={L}(1-t)$, $x:{a}\to{b}$ で $t:0\to1$。",
+            rf"$$I=\int_0^1{pw(rf'\left({L}(1-t)\right)', m)}{pw(f'({L}t)', r)}\cdot{L}\,dt={L}^{{{fr(m + r + 1)}}}\int_0^1{pw('t', r)}{pw('(1-t)', m)}\,dt"
             rf"={L}^{{{fr(m + r + 1)}}}{btex(r + 1, m + 1)}$$"]
 
 
@@ -398,7 +399,7 @@ def logbeta_parts(rng):
         raise Retry
     lg = r"\log x"
     rt = (rf"\sqrt{{{lg}}}" if k == 1 else rf"\sqrt{{{lg}}}^{{{k}}}") if k % 2 else (lg if k == 2 else rf"({lg})^{{{k // 2}}}")
-    integral = rf"\int_1^e\frac{{(1-\log x)^{{{m}}}{rt}}}{{x}}dx"
+    integral = rf"\int_1^e\frac{{{pw(r'(1-\log x)', m)}{rt}}}{{x}}dx"
     return m, r, integral
 
 
