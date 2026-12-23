@@ -7,6 +7,7 @@ import cmath
 import math
 from fractions import Fraction as F
 
+from topics import ex_book
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, sqrt_parts, tex_fr, tex_frac_root, tex_root
 
 
@@ -1543,6 +1544,9 @@ GUIDED_NAMES = {
     "cx_line": "線分に沿う積分 → 折れ線に沿う積分", "cx_laurent": "ローラン展開 → 留数と複素積分", "cx_resint": "2つの極の留数 → 複素積分",
     "cx_rtrig": "単位円の複素積分に直す → 三角関数の積分", "cx_rrat": "2位の極の留数 → 有理関数の実積分", "cx_rfour": "留数 → フーリエ型の実積分",
 }
+
+
+REGISTRY1 = REGISTRY1 + ex_book.CX1   # 応用の題材(ex_book.py)
 
 
 def tab1():

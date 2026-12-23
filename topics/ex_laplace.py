@@ -11,6 +11,7 @@ from fractions import Fraction
 
 import numpy as np
 
+from topics import ex_book
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, term_key, tex_fr
 
 F = Fraction
@@ -648,6 +649,9 @@ REGISTRY2 = [
 ]
 GUIDED_NAMES = {"lp_inv_pf": "部分分数 → 逆ラプラス変換", "lp_ode": "Y(s) → 微分方程式の解",
                 "lp_tf": "伝達関数 → インパルス応答"}
+
+
+REGISTRY2 = REGISTRY2 + ex_book.LAP2   # 応用の題材(ex_book.py)
 
 
 def tab1():
