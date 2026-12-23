@@ -65,7 +65,8 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
 
 ## 7. 実装上の注意
 
-- Python 3.13 で動かしている(Streamlit Community Cloud)。
+- Python 3.14 で動かしている(Streamlit Community Cloud。2026年12月にログで確認)。
+- `app.py` の先頭の `import pandas` は消さない(直接は使っていないが, 裏での読み込みと図の描画が重なるとエラーになるため)。
 - 依存は `requirements.txt`(streamlit, numpy, pandas, plotly, scipy)だけ。新しいパッケージが必要なときは, 先に管理者に相談する
   (Pillow は Streamlit に含まれる。PyWavelets などは入れずに numpy で実装した)。LaTeX は `packages.txt`。
 - 選んだ節だけを計算する。重い計算は `st.cache_data` に入れる。演習の1問ごとの更新は `st.fragment`(`ex_core.problem_block`)。

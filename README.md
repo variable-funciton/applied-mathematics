@@ -50,7 +50,7 @@
 
 ## 技術情報
 
-- **言語**:Python(Streamlit Community Cloud では Python 3.13 で動かしています)
+- **言語**:Python(Streamlit Community Cloud では Python 3.14 で動かしています)
 - **ライブラリ**(`requirements.txt`):Streamlit(画面), NumPy・SciPy(数値計算), pandas(表), Plotly(グラフ)。QR コードの作成(`qr.py`)は外部ライブラリを使わずに実装しています。
 - **LaTeX**(任意):演習の PDF をサーバーで作るときに uplatex と dvipdfmx を使います。Community Cloud では `packages.txt` に書いたパッケージがデプロイ時に入ります。LaTeX がない環境では, 代わりに印刷用の HTML(数式は KaTeX)を出します。
 

@@ -1,3 +1,6 @@
+# pandas は図(Plotly)と表(Streamlit)が裏で使う。読み込みの途中で図を描くと
+# 「partially initialized module 'pandas'」のエラーになるので, 最初に読み終えておく。
+import pandas  # noqa: F401
 import streamlit as st
 
 st.set_page_config(page_title="応用数学ラボ", page_icon="∮", layout="wide")
