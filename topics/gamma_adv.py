@@ -143,11 +143,11 @@ def tab_sin_product():
         if st.toggle("解答・解説を表示", key="pr_sp_basel"):
             st.markdown("**答1** 偶数番目の和は $\\sum\\frac1{(2n)^2}=\\frac14\\cdot\\frac{\\pi^2}{6}$ なので, "
                         "$\\frac{\\pi^2}{6}-\\frac{\\pi^2}{24}=\\frac{\\pi^2}{8}$(4. の $\\cos$ の無限積の結果と一致)。")
-            st.markdown("**答2** (奇数番目の和)$-$(偶数番目の和)$=\\frac{\\pi^2}{8}-\\frac{\\pi^2}{24}=\\frac{\\pi^2}{12}$。")
+            st.markdown("**答2** 絶対収束するので, 項の順序を変えてよい。(奇数番目の和)$-$(偶数番目の和)$=\\frac{\\pi^2}{8}-\\frac{\\pi^2}{24}=\\frac{\\pi^2}{12}$。")
             st.markdown("**答3** $n=1$ の因数を除くと $\\displaystyle\\prod_{n=2}^\\infty\\left(1-\\frac{s^2}{n^2}\\right)=\\frac{\\sin\\pi s}{\\pi s(1-s^2)}$。"
                         "$s\\to1$ でロピタルの定理を使うと $\\dfrac{\\pi\\cos\\pi s}{\\pi(1-3s^2)}\\to\\dfrac{-\\pi}{-2\\pi}=\\dfrac12$。"
                         "($\\left(1-\\frac1{n^2}\\right)=\\frac{(n-1)(n+1)}{n\\cdot n}$ の積が打ち消し合うことからも $\\frac12$ とわかる。)")
-            st.markdown("**答4** $\\sin\\frac\\pi6=\\frac\\pi6\\displaystyle\\prod\\left(1-\\frac1{36n^2}\\right)$ より, $\\dfrac{1/2}{\\pi/6}=\\dfrac3\\pi$。")
+            st.markdown("**答4** $s^2=\\frac1{36}$ なので $\\sin\\frac\\pi6=\\frac\\pi6\\displaystyle\\prod\\left(1-\\frac1{36n^2}\\right)$ より, $\\dfrac{1/2}{\\pi/6}=\\dfrac3\\pi$。")
 
     from topics.fourier_apps import refs
     from topics.fourier_kernels import page_refs
@@ -302,12 +302,12 @@ def tab_abel():
         st.markdown("**問3** $\\displaystyle\\int_0^x\\frac{\\varphi(t)}{\\sqrt{x-t}}\\,dt=1$ を解け。")
         st.markdown("**問4** $\\displaystyle\\int_0^x\\frac{\\varphi(t)}{\\sqrt{x-t}}\\,dt=x^2$ を解け。")
         if st.toggle("解答・解説を表示", key="pr_sp_abel"):
-            st.markdown("**答1** $\\dfrac{\\Gamma(3)}{\\Gamma(7/2)}x^{5/2}$。$\\Gamma\\left(\\frac72\\right)=\\frac52\\cdot\\frac32\\cdot\\frac12\\sqrt\\pi=\\frac{15}{8}\\sqrt\\pi$ より $\\dfrac{16}{15\\sqrt\\pi}x^{5/2}$。")
+            st.markdown("**答1** 2. の公式で $k=2$, $\\alpha=\\frac12$ とすると $\\dfrac{\\Gamma(3)}{\\Gamma(7/2)}x^{5/2}$。$\\Gamma\\left(\\frac72\\right)=\\frac52\\cdot\\frac32\\cdot\\frac12\\sqrt\\pi=\\frac{15}{8}\\sqrt\\pi$ より $\\dfrac{16}{15\\sqrt\\pi}x^{5/2}$。")
             st.markdown("**答2** $I^{1/2}1=\\dfrac{\\Gamma(1)}{\\Gamma(3/2)}x^{1/2}=\\dfrac2{\\sqrt\\pi}x^{1/2}$。"
                         "さらに $I^{1/2}x^{1/2}=\\dfrac{\\Gamma(3/2)}{\\Gamma(2)}x$ なので, $\\dfrac2{\\sqrt\\pi}\\cdot\\dfrac{\\sqrt\\pi}{2}x=x$。")
-            st.markdown("**答3** $\\alpha=\\frac12$, $k=0$:$\\varphi(x)=\\dfrac{\\Gamma(1)}{\\Gamma(1/2)\\Gamma(1/2)}x^{-1/2}=\\dfrac{1}{\\pi\\sqrt x}$。"
+            st.markdown("**答3** 4. の $f(x)=x^k$ の場合の解の公式で $\\alpha=\\frac12$, $k=0$:$\\varphi(x)=\\dfrac{\\Gamma(1)}{\\Gamma(1/2)\\Gamma(1/2)}x^{-1/2}=\\dfrac{1}{\\pi\\sqrt x}$。"
                         "(確かめ:$\\displaystyle\\int_0^x\\frac{dt}{\\pi\\sqrt t\\sqrt{x-t}}=\\frac{B(1/2,1/2)}{\\pi}=1$。)")
-            st.markdown("**答4** $k=2$:$\\varphi(x)=\\dfrac{\\Gamma(3)}{\\Gamma(1/2)\\Gamma(5/2)}x^{3/2}=\\dfrac{2}{\\sqrt\\pi\\cdot\\frac34\\sqrt\\pi}x^{3/2}=\\dfrac{8}{3\\pi}x^{3/2}$。")
+            st.markdown("**答4** 同じ公式で $\\alpha=\\frac12$, $k=2$:$\\varphi(x)=\\dfrac{\\Gamma(3)}{\\Gamma(1/2)\\Gamma(5/2)}x^{3/2}=\\dfrac{2}{\\sqrt\\pi\\cdot\\frac34\\sqrt\\pi}x^{3/2}=\\dfrac{8}{3\\pi}x^{3/2}$。")
 
     from topics.fourier_apps import refs
     from topics.fourier_kernels import page_refs

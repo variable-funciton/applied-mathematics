@@ -121,7 +121,8 @@ def tab_gamma():
             st.markdown("**答2**")
             st.latex(r"2x=t\ \text{とおくと}\ \int_0^\infty\left(\frac t2\right)^3e^{-t}\frac{dt}{2}=\frac{\Gamma(4)}{2^4}=\frac{6}{16}=\frac38")
             st.markdown("**答3**")
-            st.latex(r"\frac{\Gamma(n+1)}{a^{n+1}}=\frac{n!}{a^{n+1}}")
+            st.markdown("問2と同じように $ax=t$ とおくと, $dx=\\dfrac{dt}{a}$ なので")
+            st.latex(r"\int_0^\infty\left(\frac ta\right)^ne^{-t}\frac{dt}{a}=\frac{\Gamma(n+1)}{a^{n+1}}=\frac{n!}{a^{n+1}}")
 
 
 # ============================================================
@@ -173,8 +174,10 @@ def tab_beta():
         st.markdown("**問3** $\\displaystyle\\int_0^{\\pi/2}\\sin^3\\theta\\cos^2\\theta\\,d\\theta$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_special_159"):
             st.markdown("**答1**")
+            st.markdown("$p-1=2,\\ q-1=3$ より $p=3,\\ q=4$。")
             st.latex(r"B(3,4)=\frac{2!\,3!}{6!}=\frac{12}{720}=\frac{1}{60}")
             st.markdown("**答2**")
+            st.markdown("$\\sqrt{x(1-x)}=x^{1/2}(1-x)^{1/2}$ なので $p=q=\\dfrac32$。")
             st.latex(r"B\!\left(\tfrac32,\tfrac32\right)=\frac{\Gamma(\frac32)^2}{\Gamma(3)}=\frac{(\frac12\sqrt\pi)^2}{2}=\frac\pi8")
             st.caption("(半径 $\\frac12$ の半円の面積と同じ。$y=\\sqrt{x(1-x)}$ は中心 $\\left(\\frac12,0\\right)$, 半径 $\\frac12$ の上半円)")
             st.markdown("**答3**")
@@ -369,7 +372,7 @@ def tab_reflection():
             st.markdown("**答1** $s=\\frac14$ で $\\dfrac{\\pi}{\\sin\\frac\\pi4}=\\sqrt2\\,\\pi$。")
             st.markdown("**答2** $\\Gamma\\left(\\frac43\\right)=\\frac13\\Gamma\\left(\\frac13\\right)$ より $\\dfrac13\\cdot\\dfrac{\\pi}{\\sin\\frac\\pi3}=\\dfrac13\\cdot\\dfrac{2\\pi}{\\sqrt3}=\\dfrac{2\\sqrt3}{9}\\pi$。")
             st.markdown("**答3** $m=1$, $n=3$ で $\\dfrac{\\pi}{3\\sin\\frac\\pi3}=\\dfrac{2\\pi}{3\\sqrt3}=\\dfrac{2\\sqrt3}{9}\\pi$。")
-            st.markdown("**答4** $s=\\frac12$ で $\\Gamma\\left(\\frac12\\right)^2=\\pi$。$t=u^2$ とすると $\\int_0^\\infty\\dfrac{2\\,du}{1+u^2}=2\\cdot\\dfrac\\pi2=\\pi$ で一致する。")
+            st.markdown("**答4** $\\int_0^\\infty\\dfrac{t^{s-1}}{1+t}dt$ で $s=\\frac12$ の場合なので $\\Gamma\\left(\\frac12\\right)^2=\\pi$。$t=u^2$ とすると, $dt=2u\\,du$ で $\\int_0^\\infty\\dfrac{2\\,du}{1+u^2}=2\\cdot\\dfrac\\pi2=\\pi$ で一致する。")
 
     from topics.fourier_apps import refs
     from topics.fourier_kernels import page_refs
