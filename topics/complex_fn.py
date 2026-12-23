@@ -142,10 +142,11 @@ def tab_mapping():
         st.markdown("**問2** $w=\\frac1z$ で, 円 $|z-1|=1$(原点を通る)はどんな図形に写るか。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_139"):
             st.markdown("**答1**")
-            st.latex(r"z=1+iy\ \Rightarrow\ w=(1-y^2)+2iy,\quad u=1-\frac{v^2}{4}\ (\text{左に開いた放物線})")
+            st.latex(r"z=1+iy\ \Rightarrow\ w=(1-y^2)+2iy,\quad u=1-\frac{v^2}{4}\ (\text{左に開いた放物線の全体})")
             st.markdown("**答2**")
             st.write("原点を通る円は直線に写る($z=0$ は $w=\\infty$ に写る)。$z=2$ → $w=\\frac12$, $z=1\\pm i$ → $w=\\frac{1\\mp i}{2}$ より, "
                      "**直線 $u=\\frac12$**(極座標格子で試してみよう)。")
+            st.write("式で確かめると, $|z-1|=1$ に $z=\\frac1w$ を代入して $|1-w|=|w|$。$w$ は $0$ と $1$ から等しい距離にあるので, $u=\\frac12$。")
 
 
 # ---------- 定義域の色付け ----------
@@ -333,10 +334,10 @@ def tab_residue():
         st.markdown("**問1** $\\displaystyle\\oint_{|z|=2}\\frac{z}{z^2-1}dz$ を求めよ。")
         st.markdown("**問2** $\\displaystyle\\oint_{|z|=1}\\frac{e^z}{z^2}dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_321"):
-            st.markdown("**答1**")
+            st.markdown("**答1** $z=\\pm1$ はどちらも $1$ 位の極で, $|z|=2$ の内側にある。$\\dfrac{g(a)}{h'(a)}=\\dfrac{a}{2a}$ より")
             st.latex(r"\mathrm{Res}(1)=\frac{1}{2},\ \mathrm{Res}(-1)=\frac{-1}{-2}=\frac12\ \Rightarrow\ "
                      r"2\pi i\left(\frac12+\frac12\right)=2\pi i")
-            st.markdown("**答2**")
+            st.markdown("**答2** 内側の特異点は $z=0$($2$ 位の極)だけ。$e^z=1+z+\\frac{z^2}{2}+\\cdots$ を $z^2$ で割ると")
             st.latex(r"\frac{e^z}{z^2}=\frac{1}{z^2}+\frac1z+\frac12+\cdots\ \Rightarrow\ \mathrm{Res}=1,"
                      r"\ \ \oint=2\pi i")
 
@@ -371,7 +372,7 @@ def _pieces(F, R):
 def tab_real_integral():
     st.info("実軸上の積分を, 上半平面の半円をつけた閉曲線の積分に変え, 留数定理で求める。"
             "半径 $R\\to\\infty$ で半円部分の積分が $0$ になるのがポイント"
-            "(有理関数なら分母の次数が分子の次数より $2$ 以上大きいとき。$e^{iz}$ がつくときは $1$ 以上でよい:ジョルダンの補題。証明は「② ラプラス変換」の「発展1. ブロムウィッチ積分と留数による逆変換」)。")
+            "(実軸上に極がないとする。有理関数なら分母の次数が分子の次数より $2$ 以上大きいとき。$e^{iz}$ がつくときは $1$ 以上でよい:ジョルダンの補題。証明は「② ラプラス変換」の「発展1. ブロムウィッチ積分と留数による逆変換」)。")
     name = st.selectbox("求める積分", list(RI), key="ri_f")
     F = RI[name]
     R = st.slider("半円の半径 R", 1.1, 30.0, 3.0, 0.1, key="ri_R")
@@ -417,9 +418,10 @@ def tab_real_integral():
     with st.expander("練習問題"):
         st.markdown("**問1** $\\displaystyle\\int_{-\\infty}^{\\infty}\\frac{dx}{x^2+1}=\\pi$ を留数定理で示せ。")
         if st.toggle("解答・解説を表示", key="pr_complex_fn_399"):
-            st.markdown("**答1**")
-            st.latex(r"\mathrm{Res}\left(\frac{1}{z^2+1},\,i\right)=\frac{1}{2i},\quad 2\pi i\cdot\frac{1}{2i}=\pi")
-            st.write("半円上では $|z^2+1|\\ge|z|^2-1=R^2-1$ なので $\\left|\\int_{C_R}\\right|\\le \\pi R\\cdot\\dfrac{1}{R^2-1}\\to 0$。")
+            st.markdown("**答1** $R>1$ とし, 実軸上の $-R$ から $R$ までと, 上半平面の半円 $C_R$ をつないだ閉曲線を反時計回りに回る。"
+                        "$z=\\pm i$ のうち内側にあるのは $z=i$ だけなので, 留数定理より")
+            st.latex(r"\int_{-R}^{R}\frac{dx}{x^2+1}+\int_{C_R}\frac{dz}{z^2+1}=2\pi i\,\mathrm{Res}\left(\frac{1}{z^2+1},\,i\right)=2\pi i\cdot\frac{1}{2i}=\pi")
+            st.write("半円上では $|z^2+1|\\ge|z|^2-1=R^2-1$ なので $\\left|\\int_{C_R}\\right|\\le \\pi R\\cdot\\dfrac{1}{R^2-1}\\to 0$。$R\\to\\infty$ とすると, 実軸上の積分だけが残って $\\pi$ になる。")
 
 
 # ============================================================
@@ -508,7 +510,7 @@ def tab_rect_integral():
         st.markdown("**問4** $f(z)=\\dfrac{e^{sz}}{1+e^z}$ の $z=3\\pi i$ での留数を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_rc"):
             st.markdown("**答1** $\\dfrac{\\pi}{\\sin\\frac\\pi2}=\\pi$。$t=e^{x/2}$ とすると $dx=\\dfrac{2\\,dt}{t}$ で $\\int_0^\\infty\\dfrac{t}{1+t^2}\\cdot\\dfrac{2}{t}dt=2\\cdot\\dfrac\\pi2=\\pi$。")
-            st.markdown("**答2** $\\dfrac{1}{(\\cosh z)^{\\prime}}=\\dfrac{1}{\\sinh z}$ に $z=\\dfrac{\\pi i}{2}$ を代入して $\\dfrac{1}{i\\sin\\frac\\pi2}=-i$。")
+            st.markdown("**答2** $\\cosh\\frac{\\pi i}{2}=\\cos\\frac\\pi2=0$, $\\sinh\\frac{\\pi i}{2}=i\\sin\\frac\\pi2=i\\neq0$ なので $1$ 位の極。$\\dfrac{1}{(\\cosh z)^{\\prime}}=\\dfrac{1}{\\sinh z}$ に $z=\\dfrac{\\pi i}{2}$ を代入して $\\dfrac{1}{i\\sin\\frac\\pi2}=-i$。")
             st.markdown("**答3** $e^z=-1$ より, 絶対値から $\\mathrm{Re}\\,z=0$, 偏角から $\\mathrm{Im}\\,z=\\pi+2k\\pi$。範囲内は $z=\\pi i,\\ 3\\pi i$ の2つ。")
             st.markdown("**答4** $(1+e^z)^{\\prime}=e^z$ で, $e^{3\\pi i}=-1$。$\\mathrm{Res}=\\dfrac{e^{3\\pi is}}{e^{3\\pi i}}=-e^{3\\pi is}$"
                         "(長方形の高さを $4\\pi$ にすると, この極も内部に入る)。")
