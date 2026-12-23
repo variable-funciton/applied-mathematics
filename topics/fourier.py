@@ -212,7 +212,7 @@ def tab_series():
         if st.toggle("解答・解説を表示", key="pr_fourier_158"):
             st.markdown("**答1**")
             st.latex(r"a_n=0\ (n=0,1,2,\ldots,\ \text{奇関数}),\qquad b_n=\frac1\pi\int_{-\pi}^{\pi}x\sin nx\,dx=\frac{2(-1)^{n+1}}{n}")
-            st.markdown("**答2**")
+            st.markdown("**答2** 矩形波は $x=\\frac\\pi2$ で連続なので, 級数はそこでの値 $1$ に収束する。$\\sin\\frac{(2k-1)\\pi}{2}=(-1)^{k+1}$ より")
             st.latex(r"1=\frac4\pi\left(1-\frac13+\frac15-\cdots\right)\ \Longrightarrow\ 1-\frac13+\frac15-\cdots=\frac\pi4")
             st.markdown("**答3**")
             st.write("すべての項 $\\sin nx$ が $0$ なので $\\mathbf{0}$。左右の極限の平均 $\\frac{(-1)+1}{2}=0$ に一致する。")
@@ -345,8 +345,8 @@ def tab_transform():
         if st.toggle("解答・解説を表示", key="pr_fourier_283"):
             st.markdown("**答1**")
             st.latex(r"F(\omega)=\int_{-w/2}^{w/2}e^{-i\omega t}dt=\left[\frac{e^{-i\omega t}}{-i\omega}\right]_{-w/2}^{w/2}"
-                     r"=\frac{2\sin(\omega w/2)}{\omega}")
-            st.markdown("**答2**")
+                     r"=\frac{2\sin(\omega w/2)}{\omega}\ (\omega\ne0),\qquad F(0)=w")
+            st.markdown("**答2** $u=at$ とおくと, $dt=\\dfrac{du}{a}$, $\\omega t=\\dfrac{\\omega}{a}u$ なので")
             st.latex(r"\int f(at)e^{-i\omega t}dt=\frac1a F\!\left(\frac{\omega}{a}\right)")
             st.write("時間で $\\dfrac1a$ 倍に縮めると, 周波数では $a$ 倍に広がる。")
     from topics.fourier_kernels import page_refs

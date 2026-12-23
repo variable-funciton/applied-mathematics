@@ -398,7 +398,8 @@ def tab_hilbert():
             st.markdown("**答3** $Hf=3\\sin\\omega t-4\\cos\\omega t$。$z=f+iHf=(3-4i)e^{i\\omega t}$, $|z|=\\sqrt{3^2+4^2}=5$(一定)。")
             st.markdown("**答4** $\\dfrac1\\pi\\log\\left|\\dfrac{3+1}{3-1}\\right|=\\dfrac{\\log2}{\\pi}$。")
             st.markdown("**答5** $X=\\dfrac{1}{1+\\omega^2}$, $Y=-\\dfrac{\\omega}{1+\\omega^2}$。表($a=1$)から $\\mathcal H[X]=\\dfrac{\\omega}{1+\\omega^2}$ なので $Y=-\\mathcal H[X]$。")
-            st.markdown("**答6** $\\widehat{H(Hf)}=(-i\\,\\mathrm{sgn}\\,\\omega)^2\\hat f=-\\hat f$($\\omega\\neq0$)。")
+            st.markdown("**答6** $\\widehat{H(Hf)}=(-i\\,\\mathrm{sgn}\\,\\omega)^2\\hat f=-\\hat f$($\\omega\\neq0$)。逆変換して $H(Hf)=-f$。"
+                        "$\\omega=0$ の1点は積分に影響しない(周期関数の場合は定数項が消えるので, 平均が $0$ の $f$ で成り立つ)。")
 
     page_refs([("king2009", "ヒルベルト変換の専門書(歴史・公式・応用)。"), ("riesz1928", "共役関数・ヒルベルト変換の Lᵖ 有界性。"),
                ("pichorides1972", "Lᵖ ノルムの最良定数。"), ("kolmogorov1925", "共役関数の弱型の評価。"), ("davis1974", "弱型の評価の最良定数。"), ("calderonzygmund1952", "高次元の特異積分。"),
