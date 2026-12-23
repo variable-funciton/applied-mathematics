@@ -84,7 +84,7 @@ def tab_heat():
         st.markdown("**問1** $f(x)=\\sin\\pi x+0.5\\sin 5\\pi x$ のときの解を書け。")
         st.markdown("**問2** $f(x)=1$(一様)のとき $b_n$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_pde_82"):
-            st.markdown("**答1**")
+            st.markdown("**答1** $f$ がすでに正弦級数の形なので, 積分しなくても $b_1=1,\\ b_5=0.5$, ほかは $0$ とわかる。")
             st.latex(r"u=e^{-\kappa\pi^2t}\sin\pi x+0.5\,e^{-25\kappa\pi^2t}\sin 5\pi x")
             st.write("第2項は第1項の $25$ 倍の速さで減衰する。")
             st.markdown("**答2**")
@@ -150,9 +150,9 @@ def tab_ftcs():
 
     with st.expander("練習問題"):
         st.markdown("**問1** $\\kappa=1$, $\\Delta x=0.05$ のとき, 陽解法が安定になる $\\Delta t$ の最大値は?")
-        st.markdown("**問2** $\\Delta x$ を半分にすると, 同じ時刻まで計算するのに必要なステップ数は何倍になるか。")
+        st.markdown("**問2** $\\Delta x$ を半分にすると, 同じ時刻まで計算するのに必要なステップ数は何倍になるか。$\\Delta t$ は安定の限界にとる。")
         if st.toggle("解答・解説を表示", key="pr_pde_146"):
-            st.markdown("**答1**")
+            st.markdown("**答1** 安定の条件 $r=\\dfrac{\\kappa\\Delta t}{\\Delta x^2}\\le\\dfrac12$ より")
             st.latex(r"\Delta t\le\frac{\Delta x^2}{2\kappa}=\frac{0.0025}{2}=0.00125")
             st.markdown("**答2**")
             st.write("$\\Delta t\\propto\\Delta x^2$ なので $\\Delta t$ は $\\dfrac14$, ステップ数は $\\mathbf{4}$ 倍(格子点も $2$ 倍なので計算量は $8$ 倍)。")
@@ -212,11 +212,12 @@ def tab_wave():
 
     with st.expander("練習問題"):
         st.markdown("**問1** 長さ $1$, 波の速さ $1$ の弦の, 第 $n$ 固有振動の周期を求めよ。")
-        st.markdown("**問2** $u=\\frac12\\{F(x-t)+F(x+t)\\}$ が波動方程式を満たすことを確かめよ。")
+        st.markdown("**問2** $u=\\frac12\\{F(x-t)+F(x+t)\\}$ が波動方程式を満たすことを確かめよ($F$ は2回微分できるとする)。")
         if st.toggle("解答・解説を表示", key="pr_pde_204"):
             st.markdown("**答1**")
             st.write("$\\cos n\\pi t$ の周期なので $\\dfrac{2}{n}$。基本振動($n=1$)の周期は $2$。")
             st.markdown("**答2**")
+            st.markdown("$F(x-t)$ を $t$ で微分すると $-F'(x-t)$, もう一度微分すると $(-1)^2F''(x-t)$ なので")
             st.latex(r"u_{tt}=\frac12\{F''(x-t)+F''(x+t)\}=u_{xx}")
 
 
@@ -290,7 +291,8 @@ def tab_laplace():
         st.markdown("**問2** $u=x^2-y^2$ がラプラス方程式を満たすことを確かめ, "
                     "原点中心・半径 $r$ の円周上での平均を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_pde_275"):
-            st.markdown("**答1**")
+            st.markdown("**答1** $g$ がすでに正弦級数の形なので $c_1=1$, ほかは $0$。")
             st.latex(r"u(x,y)=\frac{\sinh\pi y}{\sinh\pi}\sin\pi x")
             st.markdown("**答2**")
+            st.markdown("円周上では $x=r\\cos\\theta,\\ y=r\\sin\\theta$ より $x^2-y^2=r^2\\cos2\\theta$。平均は中心の値に等しい(平均値の性質)。")
             st.latex(r"u_{xx}+u_{yy}=2-2=0,\qquad \frac{1}{2\pi}\int_0^{2\pi}r^2\cos 2\theta\,d\theta=0=u(0,0)")

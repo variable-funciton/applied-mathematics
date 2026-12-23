@@ -318,7 +318,7 @@ def tab_separation():
     a2 = c[3].select_slider("a₂", list(range(-4, 13)), 7 if typ == 0 else -1, key="ps_a2")
     cs, as_ = ([c1v, c2v], [a1, a2]) if c2v != 0 else ([c1v], [a1])
     if typ == 1 and any(a + B == 0 for a in as_):
-        st.warning("2階①では $\\lambda=a+B\\ne0$ が必要(λ で割るため)。a か B を変えてください。")
+        st.warning("2階①では $\\lambda=a+B\\ne0$ が必要($\\lambda$ で割るため)。$a$ か $B$ を変えてください。")
         return
     gt, Gc, Gb, gn, Gn = gfun(gk, k)
     st.latex(pde_tex(typ, A, B, C, gt) + r",\qquad u(x,0)=" + init_tex(cs, as_))
@@ -365,7 +365,7 @@ def tab_separation():
     layout(fig, title="境界条件 X(1) = 0 をみたすのは √μ = nπ のときだけ", xlab="x", height=280, yrange=(-1.1, 1.1))
     show(fig)
     if abs(mu_r - round(mu_r)) < 1e-9:
-        st.success(f"√μ = {int(round(mu_r))}π:X(1) = 0 となり, 境界条件をみたす。")
+        st.success(f"$\\sqrt\\mu={int(round(mu_r))}\\pi$:$X(1)=0$ となり, 境界条件をみたす。")
     st.markdown("こうして $X_n=\\sin n\\pi x$, $T_n=e^{-\\kappa(n\\pi)^2t}$ が得られ, 初期条件に合わせて重ね合わせると")
     st.latex(r"u(x,t)=\sum_{n=1}^{\infty}b_ne^{-\kappa(n\pi)^2t}\sin n\pi x,\qquad f(x)=\sum_{n=1}^{\infty}b_n\sin n\pi x\ (\text{フーリエ正弦級数})")
     st.markdown("初期条件が $\\sin$ の有限和(例:$f=3\\sin\\pi x-\\sin 4\\pi x$)なら, この節と同じく有限個の和で解ける:"
@@ -391,10 +391,10 @@ def tab_separation():
         st.markdown("**問2** $\\dfrac{\\partial u}{\\partial x}+u=y\\,u+\\dfrac{\\partial u}{\\partial y}$, $u(x,0)=3e^{2x}+e^{-x}$ を変数分離で解け。")
         st.markdown("**問3** $\\dfrac{\\partial^2u}{\\partial x\\partial y}=u\\cos y$ の解で $u(x,0)=e^{2x}$ となる変数分離形の解を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_psep"):
-            st.markdown("**答1** $X^{\\prime}/X=2Y^{\\prime}/Y=\\lambda$ より $u=e^{\\lambda x+\\frac\\lambda2y}$。$\\lambda=4$ として $u=e^{4x+2y}$。")
-            st.markdown("**答2** $\\dfrac{X^{\\prime}}{X}+1=y+\\dfrac{Y^{\\prime}}{Y}=\\lambda$ より $X=e^{(\\lambda-1)x}$, $Y=e^{\\lambda y-\\frac{y^2}{2}}$。"
+            st.markdown("**答1** $X^{\\prime}/X=2Y^{\\prime}/Y=\\lambda$ より $X=e^{\\lambda x}$, $Y=e^{\\frac\\lambda2y}$, $u=e^{\\lambda x+\\frac\\lambda2y}$。$\\lambda=4$ として $u=e^{4x+2y}$。")
+            st.markdown("**答2** $\\dfrac{X^{\\prime}}{X}+1=y+\\dfrac{Y^{\\prime}}{Y}=\\lambda$ より $X=e^{(\\lambda-1)x}$, $Y=e^{\\lambda y-\\frac{y^2}{2}}$。方程式は線形なので, 解を足し合わせてよい。"
                         "$e^{2x}$ には $\\lambda=3$, $e^{-x}$ には $\\lambda=0$ で $u=3e^{2x+3y-\\frac{y^2}{2}}+e^{-x-\\frac{y^2}{2}}$。")
-            st.markdown("**答3** $\\dfrac{X^{\\prime}}{X}\\cdot\\dfrac{Y^{\\prime}}{Y}=\\cos y$, $\\dfrac{X^{\\prime}}{X}=\\lambda$ とおくと $Y=e^{\\frac{\\sin y}{\\lambda}}$。"
+            st.markdown("**答3** $\\dfrac{X^{\\prime}}{X}\\cdot\\dfrac{Y^{\\prime}}{Y}=\\cos y$, $\\dfrac{X^{\\prime}}{X}=\\lambda$ とおくと $\\dfrac{Y^{\\prime}}{Y}=\\dfrac{\\cos y}{\\lambda}$ より $X=e^{\\lambda x}$, $Y=e^{\\frac{\\sin y}{\\lambda}}$($Y(0)=1$)。"
                         "$\\lambda=2$ として $u=e^{2x+\\frac12\\sin y}$。")
 
     page_refs([("strauss2008", "第1章:1階線形偏微分方程式と特性曲線, 第4章:変数分離法。"),

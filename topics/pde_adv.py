@@ -115,12 +115,12 @@ def tab_euler():
 | 1904 | プラントル(L. Prandtl)が境界層の理論を発表し, 粘性の効果が表面近くの薄い層に集中することを示して, パラドックスを解決する道を開く |
 """)
     with st.expander("練習問題"):
-        st.markdown("**問1** 断面積 $A_1$ の管から $A_2=\\dfrac{A_1}{3}$ の管へ水が流れる。$v_1=1\\ \\mathrm{m/s}$ のとき $v_2$ と圧力差 $p_1-p_2$ を求めよ($\\rho=1000\\ \\mathrm{kg/m^3}$)。")
+        st.markdown("**問1** 断面積 $A_1$ の管から $A_2=\\dfrac{A_1}{3}$ の管へ水が流れる。$v_1=1\\ \\mathrm{m/s}$ のとき $v_2$ と圧力差 $p_1-p_2$ を求めよ(管は水平で, 粘性は考えない。$\\rho=1000\\ \\mathrm{kg/m^3}$)。")
         st.markdown("**問2** 水面から深さ $h=5\\ \\mathrm{m}$ の穴から出る水の速さを求めよ($g=9.8\\ \\mathrm{m/s^2}$)。")
-        st.markdown("**問3** 1次元のオイラー方程式で, 定常なとき $\\rho uu_x=-p_x$ から $\\dfrac12\\rho u^2+p$ が一定であることを示せ。")
+        st.markdown("**問3** 1次元のオイラー方程式で, 定常なとき $\\rho uu_x=-p_x$ から $\\dfrac12\\rho u^2+p$ が一定であることを示せ($\\rho$ は一定とする)。")
         if st.toggle("解答・解説を表示", key="pr_euler"):
-            st.markdown("**答1** $v_2=3\\ \\mathrm{m/s}$, $p_1-p_2=\\frac12\\times1000\\times(9-1)=4000\\ \\mathrm{Pa}$ $=4\\ \\mathrm{kPa}$。")
-            st.markdown("**答2** $v=\\sqrt{2\\times9.8\\times5}=\\sqrt{98}\\approx9.9\\ \\mathrm{m/s}$。")
+            st.markdown("**答1** 連続の式 $A_1v_1=A_2v_2$ より $v_2=3\\ \\mathrm{m/s}$。ベルヌーイの定理 $\\frac12\\rho v_1^2+p_1=\\frac12\\rho v_2^2+p_2$ より $p_1-p_2=\\frac12\\times1000\\times(9-1)=4000\\ \\mathrm{Pa}$ $=4\\ \\mathrm{kPa}$。")
+            st.markdown("**答2** 水面と穴はどちらも大気圧で, 水面の速さは無視できるとすると $\\frac12\\rho v^2=\\rho gh$。$v=\\sqrt{2gh}=\\sqrt{2\\times9.8\\times5}=\\sqrt{98}\\approx9.9\\ \\mathrm{m/s}$。")
             st.markdown("**答3** $uu_x=\\left(\\frac12u^2\\right)_x$ より $\\left(\\frac12\\rho u^2+p\\right)_x=0$。")
     page_refs([("euler1757", "オイラー方程式の原論文(英訳は arXiv:0802.2383)。"), ("batchelor2000", "第6章:非粘性流体, ベルヌーイの定理, 円柱まわりの流れ。")])
     refs([("Translation of Leonhard Euler's: General Principles of the Motion of Fluids(arXiv:0802.2383)", "https://arxiv.org/abs/0802.2383", "オイラーの原論文の英訳"),
@@ -218,9 +218,9 @@ def tab_navier_stokes():
     with st.expander("練習問題"):
         st.markdown("**問1** $\\mu u^{\\prime\\prime}=-P$, $u(0)=u(h)=0$ を解き, 最大流速と平均流速の比を求めよ。")
         st.markdown("**問2** ハーゲン・ポアズイユの法則で, 管の半径を2倍にすると, 同じ圧力勾配での流量は何倍になるか。")
-        st.markdown("**問3** 直径 $2\\ \\mathrm{cm}$ の水道管を水が $1\\ \\mathrm{m/s}$ で流れるときのレイノルズ数を求め, 層流か乱流か判定せよ。")
+        st.markdown("**問3** 直径 $2\\ \\mathrm{cm}$ の水道管を水が $1\\ \\mathrm{m/s}$ で流れるときのレイノルズ数を求め, 層流か乱流か判定せよ(水の動粘性係数を $\\nu=1.0\\times10^{-6}\\ \\mathrm{m^2/s}$ とする)。")
         if st.toggle("解答・解説を表示", key="pr_ns"):
-            st.markdown("**答1** $u=\\dfrac{P}{2\\mu}y(h-y)$。最大は $y=\\frac h2$ で $\\dfrac{Ph^2}{8\\mu}$, 平均は $\\dfrac1h\\int_0^hu\\,dy=\\dfrac{Ph^2}{12\\mu}$。比は $3:2$(平均は最大の $\\frac23$)。")
+            st.markdown("**答1** 2回積分して $u=-\\dfrac{P}{2\\mu}y^2+ay+b$。$u(0)=0$ より $b=0$, $u(h)=0$ より $a=\\dfrac{Ph}{2\\mu}$ なので $u=\\dfrac{P}{2\\mu}y(h-y)$。最大は $y=\\frac h2$ で $\\dfrac{Ph^2}{8\\mu}$, 平均は $\\dfrac1h\\int_0^hu\\,dy=\\dfrac{Ph^2}{12\\mu}$。比は $3:2$(平均は最大の $\\frac23$)。")
             st.markdown("**答2** $Q\\propto R^4$ なので $16$ 倍。")
             st.markdown("**答3** $Re=\\dfrac{1\\times0.02}{1.0\\times10^{-6}}=20000$。2300 より大きいので乱流。")
     page_refs([("navier1827", ""), ("stokes1880", ""), ("reynolds1883", ""), ("batchelor2000", "第3〜5章:粘性流体, 厳密解, レイノルズ数。")])
@@ -337,7 +337,7 @@ def tab_schrodinger():
         if st.toggle("解答・解説を表示", key="pr_qm"):
             st.markdown("**答1** $E_n\\propto n^2$ より $9$ 倍。$E\\propto1/L^2$ より $\\frac14$ 倍。")
             st.markdown("**答2** $\\int_0^L\\sin^2\\frac{\\pi x}{L}dx=\\frac L2$ より $A^2\\frac L2=1$, $A=\\sqrt{\\frac2L}$。")
-            st.markdown("**答3** $i\\hbar(-i\\omega)=\\frac{\\hbar^2k^2}{2m}$ より $\\omega=\\frac{\\hbar k^2}{2m}$。")
+            st.markdown("**答3** $i\\hbar\\psi_t=-\\frac{\\hbar^2}{2m}\\psi_{xx}$ に代入し, $\\psi_t=-i\\omega\\psi$, $\\psi_{xx}=-k^2\\psi$ を使って $\\psi$ で割ると, $i\\hbar(-i\\omega)=\\frac{\\hbar^2k^2}{2m}$ より $\\omega=\\frac{\\hbar k^2}{2m}$。")
     page_refs([("schrodinger1926", ""), ("born1926", ""), ("griffiths2018", "第1〜2章:シュレディンガー方程式, 箱の中の粒子, トンネル効果。")])
 
 
@@ -436,7 +436,7 @@ def tab_drift_diffusion():
         st.markdown("**問2** $D=25\\ \\mathrm{cm^2/s}$, 寿命 $\\tau=1\\ \\mu\\mathrm{s}$ のときの拡散長 $L=\\sqrt{D\\tau}$ を求めよ。")
         st.markdown("**問3** ショックレーの式で, 電圧を $0.12\\ \\mathrm{V}$ 上げると電流は約何倍になるか($kT/q\\ln10\\approx0.06\\ \\mathrm{V}$ とする)。")
         if st.toggle("解答・解説を表示", key="pr_dd"):
-            st.markdown("**答1** $D=0.025\\times1400=35\\ \\mathrm{cm^2/s}$。")
+            st.markdown("**答1** アインシュタインの関係 $D_n=\\mu_n\\dfrac{kT}{q}$ より $D_n=0.025\\times1400=35\\ \\mathrm{cm^2/s}$。")
             st.markdown("**答2** $L=\\sqrt{25\\times10^{-6}}=5\\times10^{-3}\\ \\mathrm{cm}=50\\ \\mu\\mathrm{m}$。")
-            st.markdown("**答3** $0.12=2\\times0.06$ なので $10^2=100$ 倍。")
+            st.markdown("**答3** 順方向で $V$ が $kT/q$ より十分大きければ $I\\approx I_se^{qV/kT}$ で, $0.06\\ \\mathrm V$ ごとに $10$ 倍になる。$0.12=2\\times0.06$ なので $10^2=100$ 倍。")
     page_refs([("shockley1949", ""), ("vanroosbroeck1950", ""), ("szeng2007", "第1〜2章:キャリアの輸送, pn 接合。")])

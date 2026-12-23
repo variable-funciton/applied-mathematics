@@ -147,7 +147,7 @@ def tab_newton_potential():
         st.markdown("**問3** 1次元で $f=\\chi_{[-1,1]}$ のとき, $u(x)=-\\dfrac12\\displaystyle\\int|x-y|f(y)\\,dy$ の $u(0)$ を求め, $|x|<1$ で $-u^{\\prime\\prime}=1$ を確かめよ。")
         if st.toggle("解答・解説を表示", key="pr_newton"):
             st.markdown("**答1** $\\Delta r^2=2+\\frac2r\\cdot2r=6$。$\\Delta\\frac1r=\\frac{2}{r^3}-\\frac{2}{r^3}=0$($r\\ne0$)。")
-            st.markdown("**答2** $u(0)=\\dfrac{\\rho_0}{6}\\cdot3a^2=3$。$u(2)=\\dfrac{\\rho_0a^3}{3\\cdot2}=1$。")
+            st.markdown("**答2** 上の一様な球の式で, $r=0$ は球の中, $r=2$ は球の外なので $u(0)=\\dfrac{\\rho_0}{6}\\cdot3a^2=3$。$u(2)=\\dfrac{\\rho_0a^3}{3\\cdot2}=1$。")
             st.markdown("**答3** $u(0)=-\\frac12\\int_{-1}^1|y|\\,dy=-\\frac12$。$|x|<1$ では $u(x)=-\\frac12\\left(\\frac{(x+1)^2}{2}+\\frac{(1-x)^2}{2}\\right)=-\\frac{x^2+1}{2}$ より $-u^{\\prime\\prime}=1$。")
 
     page_refs([("evans2010", "第2章:ラプラス方程式の基本解とポアソン方程式。"),
