@@ -4,6 +4,7 @@
 """
 from fractions import Fraction
 
+from topics import ex_book
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, tex_fr
 from topics.pde_sep import DX, DY, cterm, gs, gtex, xexp, yexp, gfun, init_tex, lin, pde_tex, series
 
@@ -308,6 +309,9 @@ REGISTRY = [
 GUIDED_NAMES = {"ps_solve": "X, Y を λ で表す → 初期条件をみたす解(1階)",
                 "ps_2nd": "X, Y を λ で表す → 重ね合わせた解(2階 u_xy)",
                 "ps_heat": "境界条件から X と μ → 熱伝導方程式の解"}
+
+
+REGISTRY = REGISTRY + ex_book.PDE0   # 応用の題材(ex_book.py)
 
 
 def tab():
