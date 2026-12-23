@@ -255,7 +255,7 @@ def tab_multiplier():
                         "$T_mf=\\frac12(2i\\,e^{2it}-2i\\,e^{-2it})=-2\\sin2t$($=f'$)。")
             st.markdown("**答2** $|m(\\omega)|=\\frac{1}{\\sqrt{1+\\omega^2}}\\le1$ で, $\\sup|m|=1$($\\omega=0$)。"
                         "$\\omega=1$ では $|m(1)|=\\frac{1}{\\sqrt2}$ なので, 振幅は $\\frac{1}{\\sqrt2}$(位相は $\\frac\\pi4$ 遅れる)。")
-            st.markdown("**答3** $\\frac1q=\\frac34-\\frac12=\\frac14$ より $q=4$。")
+            st.markdown("**答3** $\\frac1q=\\frac34-\\frac12=\\frac14$ より $q=4$($1<p<\\frac1\\alpha=2$ をみたしている)。")
     page_refs([("riesz1928", "ヒルベルト変換(共役関数)の Lᵖ 有界性。"), ("hormander1960", "マルチプライヤー定理。"),
                ("hardylittlewood1928", "分数冪積分の不等式(ハーディ・リトルウッド・ソボレフ)。"),
                ("stein1970", "特異積分・リースポテンシャル・マルチプライヤーの古典的な教科書。"),

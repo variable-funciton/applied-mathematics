@@ -233,8 +233,8 @@ def tab_ztrans():
 
     # ---------- 練習問題 ----------
     with st.expander("練習問題"):
-        st.markdown("**問1** $x_n=3\\left(\\dfrac12\\right)^n$ の z 変換を求めよ。")
-        st.markdown("**問2** $X(z)=\\dfrac{z}{(z-1)(z-\\frac13)}$ の逆 z 変換を求めよ。")
+        st.markdown("**問1** $x_n=3\\left(\\dfrac12\\right)^n\\ (n\\ge0)$ の z 変換を求めよ。")
+        st.markdown("**問2** $X(z)=\\dfrac{z}{(z-1)(z-\\frac13)}$ の逆 z 変換 $x_n\\ (n\\ge0)$ を求めよ。")
         st.markdown("**問3** 差分方程式 $y_n=\\dfrac12y_{n-1}+x_n$ の伝達関数 $H(z)$ を求め, 安定かどうかを答えよ。")
         st.markdown("**問4** 2点の移動平均 $y_n=\\dfrac12(x_n+x_{n-1})$ の, $\\omega=\\dfrac\\pi2$ でのゲイン $|H(e^{i\\omega})|$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_ztrans"):
@@ -244,7 +244,8 @@ def tab_ztrans():
             st.latex(r"x_n=\frac32-\frac32\left(\frac13\right)^n")
             st.markdown("**答3** 両辺を z 変換して $Y=\\dfrac12z^{-1}Y+X$ より")
             st.latex(r"H(z)=\frac{1}{1-\frac12z^{-1}}=\frac{z}{z-\frac12}")
-            st.markdown("極 $z=\\dfrac12$ は単位円の内部にあるので安定。")
+            st.markdown("極 $z=\\dfrac12$ は単位円の内部にあるので安定。"
+                        "(インパルス応答は $h_n=\\left(\\dfrac12\\right)^n\\ (n\\ge0)$ で, $\\displaystyle\\sum_{n=0}^{\\infty}|h_n|=2$ は有限。)")
             st.markdown("**答4** $H(z)=\\dfrac12(1+z^{-1})$ より $H(e^{i\\omega})=\\dfrac12(1+e^{-i\\omega})=e^{-i\\omega/2}\\cos\\dfrac\\omega2$。")
             st.latex(r"\left|H\left(e^{i\pi/2}\right)\right|=\cos\frac\pi4=\frac{\sqrt2}{2}")
 

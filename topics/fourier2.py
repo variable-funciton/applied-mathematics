@@ -99,7 +99,7 @@ def tab_complex_series():
             st.markdown("**答1**")
             st.latex(r"c_n=\frac{1}{2\pi}\int_{-\pi}^{\pi}xe^{-inx}dx=\frac{(-1)^n i}{n}\ (n\ne0),\quad c_0=0")
             st.write("確認:$b_n=\\dfrac{2(-1)^{n+1}}{n}$ より $c_n=\\dfrac{-ib_n}{2}=\\dfrac{(-1)^n i}{n}$。")
-            st.markdown("**答2**")
+            st.markdown("**答2** $f$ は奇関数なので $a_n=0\\ (n=0,1,2,\\ldots)$。")
             st.latex(r"b_n=\int_{-1}^{1}x\sin n\pi x\,dx=\frac{2(-1)^{n+1}}{n\pi}")
 
 
@@ -170,6 +170,8 @@ def tab_integral_theorem():
             st.write("矩形パルス $f(t)=1\\ (|t|<1),\\ 0\\ (|t|>1)$ は $t=0$ で連続で, $F(\\omega)=\\dfrac{2\\sin\\omega}{\\omega}$。積分定理を $t=0$ で使うと")
             st.latex(r"f(0)=1=\frac{1}{2\pi}\int_{-\infty}^{\infty}\frac{2\sin\omega}{\omega}d\omega"
                      r"\ \Rightarrow\ \int_0^\infty\frac{\sin\omega}{\omega}d\omega=\frac\pi2")
+            st.caption("最後は $\\dfrac{\\sin\\omega}{\\omega}$ が偶関数であることを使った。"
+                       "この積分は絶対収束しないので, 積分定理の右辺は $\\displaystyle\\lim_{R\\to\\infty}\\int_{-R}^{R}$ の意味にとる。")
     from topics.fourier_kernels import page_refs
     page_refs([("yano1996", "第3章 §1:フーリエ級数の極限としてのフーリエ積分, §2:ラプラス逆変換公式。")])
 
@@ -253,6 +255,8 @@ def tab_properties():
             st.markdown("**答1**")
             st.latex(r"F=\frac{2}{1+\omega^2},\quad e^{-2i\omega}\frac{2}{1+\omega^2},\quad "
                      r"\frac{1}{1+(\omega-3)^2}+\frac{1}{1+(\omega+3)^2}")
+            st.caption("2番目は時間のずれ $f(t-2)\\mapsto e^{-2i\\omega}F(\\omega)$。3番目は $\\cos3t=\\frac12(e^{3it}+e^{-3it})$ と "
+                       "$e^{i\\omega_0t}f(t)\\mapsto F(\\omega-\\omega_0)$ から $\\frac12\\{F(\\omega-3)+F(\\omega+3)\\}$。")
 
 
 # ============================================================

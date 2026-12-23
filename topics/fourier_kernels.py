@@ -287,6 +287,7 @@ def tab_cesaro():
             st.markdown("**答2** $\\varepsilon>0$ に対し, $n\\ge n_0$ で $|s_n-s|<\\varepsilon$ とする。")
             st.latex(r"|\sigma_N-s|\le\frac{1}{N+1}\sum_{n<n_0}|s_n-s|+\frac{1}{N+1}\sum_{n=n_0}^{N}|s_n-s|"
                      r"\le\frac{C}{N+1}+\varepsilon\ \xrightarrow{N\to\infty}\ \varepsilon")
+            st.markdown("ここで $C=\\sum_{n<n_0}|s_n-s|$ は $N$ によらない定数。$\\varepsilon$ はいくらでも小さくとれるので $\\sigma_N\\to s$。")
             st.markdown("**答3** $S_kf=\\sum_{|n|\\le k}c_ne^{inx}$ を $k=0,\\ldots,N$ について足すと, $c_ne^{inx}$ は $k\\ge|n|$ の $N+1-|n|$ 回現れる。"
                         "$N+1$ で割ると係数は $1-\\frac{|n|}{N+1}$。")
     page_refs([("stein2007", "第2章(チェザロ総和法, フェイェールの定理)。"),
@@ -409,7 +410,7 @@ def tab_poisson_abel():
             st.markdown("**答1** $\\frac{1}{1+r}$ を微分して符号を変えると $\\frac{1}{(1+r)^2}=\\sum(-1)^n(n+1)r^n$。$r\\to1$ で $\\frac14$。")
             st.markdown("**答2** $c_{\\pm3}=\\frac12$ だけなので $u=\\rho^3\\cos3\\theta=\\mathrm{Re}\\,z^3=x^3-3xy^2$。")
             st.markdown("**答3** $\\sum s_nr^n=\\frac{1}{1-r}\\sum a_nr^n$, $\\sum(n+1)\\sigma_nr^n=\\frac{1}{1-r}\\sum s_nr^n$ から式が出る。"
-                        "$(1-r)^2\\sum(n+1)r^n=1$ なので, 右辺は $\\sigma_n$ の重みつき平均で, $r\\to1$ で重みは大きい $n$ に移る。"
+                        "$(1-r)^2\\sum(n+1)r^n=1$ なので, 右辺は $\\sigma_n$ の重みつき平均である。各 $n$ の重み $(1-r)^2(n+1)r^n$ は $r\\to1$ で $0$ に近づくので, 有限個の項の影響は消え, 重みは大きい $n$ に移る。"
                         "$\\sigma_n\\to s$ なら, その重みつき平均も $s$ に近づく。")
     page_refs([("stein2007", "第2章(アーベル総和法, ポアソン核, 単位円板のディリクレ問題)。"),
                ("katznelson2004", "第I章(ポアソン核)。"),

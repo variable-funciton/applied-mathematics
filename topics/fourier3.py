@@ -156,12 +156,13 @@ def tab_series_convolution():
             st.latex(r"c_n(f)=\frac{1-(-1)^n}{i\pi n}=\begin{cases}\dfrac{2}{i\pi n}&(n\text{ が奇数})\\0&(n\text{ が偶数})\end{cases}"
                      r"\ \Rightarrow\ c_n(f*f)=c_n(f)^2=-\frac{4}{\pi^2n^2}\ (n\text{ が奇数})")
             st.markdown("$|x|$ の複素フーリエ係数 $c_0=\\dfrac{\\pi}{2}$, $c_n=-\\dfrac{2}{\\pi n^2}\\ (n$ が奇数$)$ と比べると, "
-                        "$f*f=\\dfrac{2}{\\pi}|x|-1\\ (-\\pi\\le x\\le\\pi)$。不連続な矩形波から, 連続な三角波ができる。")
+                        "$f*f=\\dfrac{2}{\\pi}|x|-1\\ (-\\pi\\le x\\le\\pi)$。不連続な矩形波から, 連続な三角波ができる。"
+                        "(どちらも連続で, $c_0$ を含むすべての係数が等しいので, 関数として一致する。)")
             st.markdown("**答2**")
             st.latex(r"((\cos x)*g)(x)=\frac{1}{2\pi}\int_{-\pi}^{\pi}\cos(x-t)\,t\,dt=\frac{1}{2\pi}\left(\cos x\int_{-\pi}^{\pi}t\cos t\,dt+\sin x\int_{-\pi}^{\pi}t\sin t\,dt\right)"
                      r"=\frac{1}{2\pi}(0+2\pi\sin x)=\sin x")
             st.markdown("**答3**")
-            st.markdown("$\\cos x$ の複素フーリエ係数は $c_{\\pm1}=\\dfrac12$, それ以外 $0$。係数の積の性質より")
+            st.markdown("$\\cos x$ の複素フーリエ係数は $c_{\\pm1}=\\dfrac12$, それ以外 $0$。係数の積の性質と $c_{\\pm1}(g)=\\dfrac{a_1\\mp ib_1}{2}$ より")
             st.latex(r"(\cos x)*g=\frac12\left(c_1(g)e^{ix}+c_{-1}(g)e^{-ix}\right)=\frac12(a_1\cos x+b_1\sin x)")
             st.caption("$\\cos x$ との合成積は, $g$ から周波数 $1$ の成分だけを取り出す「フィルタ」になる(問2:$b_1=2$)。")
 
