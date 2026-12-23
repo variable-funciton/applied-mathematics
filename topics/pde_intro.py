@@ -137,7 +137,7 @@ def tab_wave_heat_intro():
         if st.toggle("解答・解説を表示", key="pr_piwh"):
             st.markdown("**答1** $c=\\sqrt{100/0.001}=\\sqrt{10^5}\\approx316\\ \\mathrm{m/s}$。基本振動数は $316/(2\\times0.5)\\approx316\\ \\mathrm{Hz}$。")
             st.markdown("**答2** $u_t=-\\kappa\\pi^2e^{-\\kappa\\pi^2t}\\sin\\pi x$, $u_{xx}=-\\pi^2e^{-\\kappa\\pi^2t}\\sin\\pi x$ より $u_t=\\kappa u_{xx}$。")
-            st.markdown("**答3** $u_{xx}=0$ を2回積分して $u=px+q$。$u(x)=100-80x$。")
+            st.markdown("**答3** $\\kappa u_{xx}=0$ を2回積分して $u=px+q$(1次関数)。$u(0)=q=100$, $u(1)=p+q=20$ より $p=-80$ で, $u(x)=100-80x$。")
 
     page_refs([("fourier1822", "熱方程式と三角級数の出発点(1822)。"),
                ("matano2024", "熱・波動方程式の導出とフーリエ級数。"),

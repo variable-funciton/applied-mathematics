@@ -76,8 +76,9 @@ def tab_fourier_pde():
     with st.expander("練習問題"):
         st.markdown("**問1** 熱方程式 $u_t=\\kappa u_{xx}$ を $x$ についてフーリエ変換すると, $\\hat u$ の満たす方程式は?")
         if st.toggle("解答・解説を表示", key="pr_pde2_71"):
-            st.markdown("**答1**")
+            st.markdown("**答1** $|x|\\to\\infty$ で $u,\\ u_x\\to0$ とすると, $x$ の微分は $i\\omega$ を掛ける操作になる。$t$ の微分は積分の外に出せるので")
             st.latex(r"\frac{\partial\hat u}{\partial t}=\kappa(i\omega)^2\hat u=-\kappa\omega^2\hat u\ "
                      r"\Rightarrow\ \hat u=\hat f(\omega)e^{-\kappa\omega^2t}")
+            st.caption("$\\omega$ を止めるごとに, $t$ についての1階の常微分方程式になる。$\\hat f(\\omega)$ は初期条件 $u(x,0)=f(x)$ のフーリエ変換。")
     from topics.fourier_kernels import page_refs
     page_refs([("sano2015", "3.3.2 節:フーリエ変換とその応用, 3.3.3 節:ラプラス変換とその応用(積分変換による偏微分方程式の解法)。")])

@@ -67,7 +67,7 @@ def tab_mech():
          [r"$c=\sqrt{E/\rho}=\sqrt{206\times10^9/7850}\approx5.12\times10^3\ \mathrm{m/s}$。",
           r"$f_1=\dfrac{5123}{4\times1}\approx1.28\times10^3\ \mathrm{Hz}$(固定端 $u=0$, 自由端 $u_x=0$ から $\sin\dfrac{(2n-1)\pi x}{2L}$ の形の振動になる)。"]),
         (r"アルミニウムのピンフィン($k=200\ \mathrm{W/(m\cdot K)}$, 直径 $5\ \mathrm{mm}$, 長さ $0.1\ \mathrm{m}$, $h=25\ \mathrm{W/(m^2\cdot K)}$)の $m$, "
-         r"先端の温度差 $\theta(L)/\theta_0$, フィン効率を求めよ。",
+         r"先端の温度差 $\theta(L)/\theta_0$, フィン効率を求めよ(先端からは熱が逃げないとする)。",
          [r"$m=\sqrt{\dfrac{4\times25}{200\times0.005}}=\sqrt{100}=10\ \mathrm{m^{-1}}$, $mL=1$。",
           r"$\theta(L)/\theta_0=\dfrac{1}{\cosh1}\approx0.648$, $\eta=\tanh1\approx0.762$。"]),
         (r"フィンの微小部分 $[x,\,x+\Delta x]$ でエネルギーの保存を考え, $kA\theta^{\prime\prime}=hP\theta$ を導け($P$ は周の長さ, 周囲の温度との差を $\theta$)。",
