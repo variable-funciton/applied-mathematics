@@ -246,7 +246,7 @@ def tab_response():
         st.markdown("**問1** $G(s)=\\dfrac{2}{s+1}$, $H(s)=3$ の負帰還結合の伝達関数 $\\dfrac{Y(s)}{R(s)}$ を求めよ。")
         st.markdown("**問2** $Y(s)=\\dfrac{6}{s(s^2+3s+2)}$ のとき, $y(t)$ の最終値を求めよ。")
         st.markdown("**問3** $Y(s)=\\dfrac{1}{s(s^2+1)}$ のとき, $\\lim_{s\\to0}sY(s)$ を $y(t)$ の最終値としてよいか。")
-        st.markdown("**問4** 制御対象 $G(s)=\\dfrac{1}{2s+1}$ を比例ゲイン $K=4$ で単位フィードバック制御する。ステップ入力の定常偏差を求めよ。")
+        st.markdown("**問4** 制御対象 $G(s)=\\dfrac{1}{2s+1}$ を比例ゲイン $K=4$ で単位フィードバック制御する。単位ステップ入力の定常偏差を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_ctl_resp"):
             st.markdown("**答1**")
             st.latex(r"\frac{Y}{R}=\frac{\frac{2}{s+1}}{1+\frac{2}{s+1}\cdot3}=\frac{2}{s+1+6}=\frac{2}{s+7}")
@@ -254,7 +254,7 @@ def tab_response():
             st.latex(r"\lim_{t\to\infty}y(t)=\lim_{s\to0}\frac{6}{(s+1)(s+2)}=3")
             st.markdown("**答3** よくない。$sY(s)=\\dfrac{1}{s^2+1}$ の極 $\\pm i$ が虚軸上にある。"
                         "実際 $y(t)=1-\\cos t$ は振動し続けて収束しない($\\lim_{s\\to0}sY(s)=1$ は平均の値にすぎない)。")
-            st.markdown("**答4**")
+            st.markdown("**答4** 閉ループの特性方程式は $(2s+1)+4=0$ で, 極 $s=-\\dfrac52$ は左半平面にあるので最終値定理が使える。")
             st.latex(r"e_\infty=\lim_{s\to0}\frac{1}{1+\frac{4}{2s+1}}=\frac{1}{1+4}=\frac15")
 
     from topics.fourier_kernels import page_refs

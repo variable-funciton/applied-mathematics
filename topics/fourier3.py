@@ -125,7 +125,7 @@ def tab_series_convolution():
     st.latex(r"\sigma_N(x)=\frac{S_0+S_1+\cdots+S_N}{N+1}=(f*F_N)(x),\qquad "
              r"F_N(x)=\sum_{n=-N}^{N}\left(1-\frac{|n|}{N+1}\right)e^{inx}=\frac{1}{N+1}\left(\frac{\sin\frac{(N+1)x}{2}}{\sin\frac{x}{2}}\right)^2")
     st.caption("$c_n(D_N)=1\\ (|n|\\le N)$ なので, 係数の積の性質から $c_n(f*D_N)=c_n(f)$($|n|\\le N$), それ以外は $0$。")
-    N = st.slider("N", 1, 40, 8, key="fc_N")
+    N = st.slider("N", 1, 40, 8, key="fconv_N")
     nn = np.arange(-N, N + 1)[:, None]
     DN = np.real(np.exp(1j * nn * XG)).sum(axis=0)
     FN = (np.real(np.exp(1j * nn * XG)) * (1 - np.abs(nn) / (N + 1))).sum(axis=0)
