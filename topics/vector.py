@@ -221,7 +221,7 @@ def tab_gradient():
     with st.expander("練習問題"):
         st.markdown("**問1** $f(x,y)=x^2y+y^3$ の点 $(1,1)$ における勾配と、"
                     "$\\boldsymbol u=\\frac{1}{\\sqrt2}(1,1)$ 方向の方向微分係数を求めよ。")
-        st.markdown("**問2** 方向微分係数が 0 になる向きは、等高線とどんな関係にあるか。")
+        st.markdown("**問2** $\\nabla f\\ne\\boldsymbol 0$ の点で, 方向微分係数が $0$ になる向きは, 等高線とどんな関係にあるか。")
         if st.toggle("解答・解説を表示", key="pr_vector_217"):
             st.markdown("**答1**")
             st.latex(r"\nabla f=(2xy,\ x^2+3y^2)=(2,\ 4),\qquad D_{\boldsymbol u}f=\frac{2+4}{\sqrt2}=3\sqrt2")
@@ -443,7 +443,7 @@ def tab_green():
         st.markdown("**問5** $C$:単位円(反時計回り)のとき、$\\displaystyle\\int_C -y\\,dx+x\\,dy$ を"
                     "グリーンの定理で求めよ。")
         st.markdown("**問6** 点渦 $\\boldsymbol F=\\frac{(-y,x)}{x^2+y^2}$ について、"
-                    "原点を囲む任意の単純閉曲線での循環が $2\\pi$ になる理由を説明せよ。")
+                    "原点を囲む任意の単純閉曲線(反時計回り)での循環が $2\\pi$ になる理由を説明せよ。")
         if st.toggle("解答・解説を表示", key="pr_vector_427"):
             st.markdown("**答5**")
             st.latex(r"\iint_D (1-(-1))\,dxdy=2\times(\text{円の面積})=2\pi")
@@ -562,4 +562,4 @@ def tab_fields():
             st.write("順に $(0,1),\\ (-1,0),\\ (0,-1),\\ (1,0)$。どの点でも位置ベクトル $(x,y)$ と直交するので、"
                      "流線は**原点中心の円**(反時計回り)。")
             st.markdown("**答2**")
-            st.write("$x^2+y^2=c$ なので、原点中心の同心円。")
+            st.write("$x^2+y^2=c\\ (c>0)$ なので, 原点中心の同心円($c=0$ のときは原点だけ)。")

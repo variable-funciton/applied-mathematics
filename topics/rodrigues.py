@@ -365,7 +365,7 @@ EXAMPLES = [
       r"$$\vec v\,'=-\frac12(1,0,0)+\frac{\sqrt3}{2}\cdot\frac{1}{\sqrt3}(0,1,-1)+\frac{1}{\sqrt3}\cdot\frac{1}{\sqrt3}(1,1,1)\cdot\frac32=(0,\ 1,\ 0)$$",
       r"$x$ 軸 → $y$ 軸 → $z$ 軸 と入れかわる回転(立方体や結晶の3回対称軸)。"]),
     (r"ロボットの関節の軸が点 $\mathrm C(1,\ 1,\ 0)$ を通り $z$ 軸に平行である。先端の点 $\mathrm P(2,\ 1,\ 5)$ をこの軸のまわりに "
-     r"$90^\circ$ 回転させた点 $\mathrm P'$ を求めよ。",
+     r"$90^\circ$ 回転させた点 $\mathrm P'$ を求めよ。ただし, 回転軸の向きは $z$ 軸の正の向きとする。",
      [r"軸上の点 $\mathrm C$ から見たベクトル $\vec{\mathrm{CP}}=(1,\ 0,\ 5)$ を回転させてから $\mathrm C$ を足す:$\vec p\,'=\vec c+R(\vec p-\vec c)$。",
       r"$z$ 軸方向の $90^\circ$ 回転で $(1,0,5)\to(0,\ 1,\ 5)$。よって $\mathrm P'=(1,1,0)+(0,1,5)=(1,\ 2,\ 5)$。"]),
     (r"$\vec\omega=(0,\ 0,\ 2)$ とする。$\dfrac{d\vec v}{dt}=\vec\omega\times\vec v,\ \vec v(0)=(1,\ 0,\ 1)$ の解が、"

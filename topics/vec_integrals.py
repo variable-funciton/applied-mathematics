@@ -534,15 +534,15 @@ def tab_stokes():
                "左の値が最大になる。")
 
     with st.expander("練習問題"):
-        st.markdown("**問9** $\\vec F=(-y,\\ x,\\ 0)$、C:$x^2+y^2=a^2,\\ z=0$(反時計回り)のとき、両辺を計算せよ。")
-        st.markdown("**問10** $\\vec F=\\nabla\\varphi$ のとき、任意の閉曲線で循環が 0 になることを、"
+        st.markdown("**問9** $\\vec F=(-y,\\ x,\\ 0)$、C:$x^2+y^2=a^2,\\ z=0$(反時計回り)のとき, $C$ を縁とする円板 $S:x^2+y^2\\le a^2,\\ z=0$(上向き)について, ストークスの定理の両辺を計算せよ。")
+        st.markdown("**問10** 空間全体で $\\vec F=\\nabla\\varphi$ と書けるとき, 任意の閉曲線で循環が 0 になることを、"
                     "ストークスの定理から説明せよ。")
         if st.toggle("解答・解説を表示", key="pr_vec_integrals_515"):
             st.markdown("**答9**")
             st.latex(r"\int_C\vec F\cdot d\vec r=\int_0^{2\pi}a^2\,dt=2\pi a^2,\qquad "
                      r"\iint_S(0,0,2)\cdot\vec n\,dS=2\cdot\pi a^2")
             st.markdown("**答10**")
-            st.write("$\\nabla\\times\\nabla\\varphi=\\vec0$ なので右辺が 0。")
+            st.write("閉曲線 $C$ を縁とする曲面 $S$ をとる。$\\nabla\\times\\nabla\\varphi=\\vec0$ なので右辺 $\\iint_S(\\nabla\\times\\vec F)\\cdot\\vec n\\,dS$ が $0$ になり, 左辺の循環も $0$。")
     from topics.fourier_kernels import page_refs
     page_refs([("nagaosa2016", "4.3 節:多様体上の Stokes の定理(微分形式で書くと, グリーン・ガウス・ストークスの定理が1つの式にまとまる)。")])
 
