@@ -79,7 +79,7 @@ def tab_polar():
         st.markdown("**問2** $z=1+\\sqrt3 i$ をかけると, 平面上の点はどう動くか。")
         if st.toggle("解答・解説を表示", key="pr_complex2_76"):
             st.markdown("**答1**")
-            st.latex(r"1+i=\sqrt2e^{i\pi/4}\ \Rightarrow\ (1+i)^{10}=32e^{i5\pi/2}=32i")
+            st.latex(r"1+i=\sqrt2e^{i\pi/4}\ \Rightarrow\ (1+i)^{10}=(\sqrt2)^{10}e^{i10\pi/4}=32e^{i5\pi/2}=32i")
             st.markdown("**答2**")
             st.write("$z=2e^{i\\pi/3}$ なので, **$2$ 倍に拡大して $60^\\circ$ 回転**する。")
 
@@ -134,7 +134,7 @@ def tab_abs_arg():
         st.markdown("**問1** $z^3=8i$ を解け。")
         if st.toggle("解答・解説を表示", key="pr_complex2_129"):
             st.markdown("**答1**")
-            st.latex(r"8i=8e^{i\pi/2}\ \Rightarrow\ z=2e^{i(\pi/6+2k\pi/3)}=\sqrt3+i,\ -\sqrt3+i,\ -2i")
+            st.latex(r"8i=8e^{i\pi/2}\ \Rightarrow\ z=2e^{i(\pi/6+2k\pi/3)}\ (k=0,1,2)=\sqrt3+i,\ -\sqrt3+i,\ -2i")
 
 
 # ============================================================
@@ -184,12 +184,13 @@ def tab_holomorphic():
             st.success(f"$|h|$ を小さくすると, すべての方向で $f'(z_0)={fmt_c(fp(z0), 4).replace('−', '-')}$ に集まる → この点で複素微分できる(この関数はどの点でもそうなので正則)。")
         else:
             st.error("$|h|$ を小さくしても, 方向によって値が違う(円や線分に広がる) → 複素微分できない。")
-        st.caption("例:$f=\\bar z$ では $\\dfrac{(\\bar z_0+\\bar h)-\\bar z_0}{h}=\\dfrac{\\bar h}{h}=e^{-2i\\varphi}$($h=|h|e^{i\\varphi}$)で, 方向 $\\varphi$ により単位円を一周する。")
+        st.caption("例:$f=\\bar z$ では $\\dfrac{(\\bar z_0+\\bar h)-\\bar z_0}{h}=\\dfrac{\\bar h}{h}=e^{-2i\\varphi}$($h=|h|e^{i\\varphi}$)で, 方向 $\\varphi$ によって値が変わる($\\varphi$ が $0$ から $\\pi$ まで動くと単位円を一周する)。")
     with st.expander("練習問題"):
         st.markdown("**問1** $f(z)=\\bar z$ が, どの点でも微分可能でないことを示せ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_182"):
             st.markdown("**答1**")
-            st.latex(r"\frac{\bar h}{h}=\begin{cases}1&(h\ \text{実数})\\-1&(h\ \text{純虚数})\end{cases}\ \Rightarrow\ \text{極限なし}")
+            st.latex(r"\frac{f(z+h)-f(z)}{h}=\frac{\overline{z+h}-\bar z}{h}=\frac{\bar h}{h}=\begin{cases}1&(h\ \text{実数})\\-1&(h\ \text{純虚数})\end{cases}\ \Rightarrow\ \text{極限なし}")
+            st.caption("$h\\to0$ の近づき方で値が違うので, 極限は存在しない。$z$ によらないので, どの点でも微分可能でない。")
 
 
 # ============================================================
@@ -247,7 +248,7 @@ def tab_cauchy_riemann():
         if st.toggle("解答・解説を表示", key="pr_complex2_235"):
             st.markdown("**答1**")
             st.latex(r"v_y=u_x=2x+2\Rightarrow v=2xy+2y+\varphi(x),\ v_x=-u_y=2y\Rightarrow\varphi'=0")
-            st.latex(r"f=(x^2-y^2+2x)+i(2xy+2y)+iC=z^2+2z+iC")
+            st.latex(r"f=(x^2-y^2+2x)+i(2xy+2y)+iC=z^2+2z+iC\quad(C\ \text{は実数の定数})")
 
 
 # ============================================================
@@ -307,6 +308,8 @@ def tab_inverse_fn():
         if st.toggle("解答・解説を表示", key="pr_complex2_293"):
             st.markdown("**答1**")
             st.latex(r"\mathrm{Log}(-1)=\pi i\ \ (\text{すべての値は }(2n+1)\pi i),\quad \mathrm{Log}\,i=\frac\pi2i,\quad i^i=e^{i\,\mathrm{Log}\,i}=e^{-\pi/2}\approx0.2079")
+            st.caption("$\\mathrm{Log}\\,z=\\log|z|+i\\,\\mathrm{Arg}\\,z$ で, $|-1|=|i|=1$, $\\mathrm{Arg}(-1)=\\pi$, $\\mathrm{Arg}\\,i=\\dfrac\\pi2$。"
+                       "$i^i$ のすべての値は $e^{-\\pi/2-2n\\pi}$($n$ は整数)で, どれも実数。")
 
 
 # ============================================================
@@ -375,6 +378,7 @@ def tab_complex_integral():
         st.markdown("**問1** $C$:$z=t+it^2\\ (0\\le t\\le1)$ のとき $\\int_C z\\,dz$ と $\\int_C\\bar z\\,dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_360"):
             st.markdown("**答1**")
+            st.markdown("$z$ は原始関数 $\\dfrac{z^2}{2}$ をもつので, 端点 $0,\\ 1+i$ の値だけで決まる。$\\bar z$ は正則でないので, $dz=(1+2it)\\,dt$ を代入して計算する。")
             st.latex(r"\int_C z\,dz=\frac{(1+i)^2}{2}=i,\qquad \int_C\bar z\,dz=\int_0^1(t-it^2)(1+2it)\,dt=1+\frac{i}{3}")
 
 
@@ -516,7 +520,8 @@ def tab_cauchy_formula():
         st.markdown("**問1** $\\displaystyle\\oint_{|z|=2}\\frac{e^z}{(z-1)^3}dz$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_488"):
             st.markdown("**答1**")
-            st.latex(r"\frac{2\pi i}{2!}f''(1)=\pi i\,e")
+            st.markdown("$f(z)=e^z$ は全平面で正則で, $a=1$ は $|z|=2$ の内部にある。導関数の積分表示で $n=2$ とすると")
+            st.latex(r"\oint_{|z|=2}\frac{e^z}{(z-1)^3}dz=\frac{2\pi i}{2!}f''(1)=\pi i\,e")
 
 
 # ============================================================
@@ -601,4 +606,4 @@ def tab_expansion():
         st.markdown("**問1** $\\dfrac{1}{1+z^2}$ を $z=0$ のまわりで展開し, 収束半径を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_complex2_570"):
             st.markdown("**答1**")
-            st.latex(r"1-z^2+z^4-\cdots,\quad R=1\ (\text{特異点}\ \pm i\ \text{までの距離})")
+            st.latex(r"\frac{1}{1-(-z^2)}=1-z^2+z^4-\cdots\ (|z|<1),\quad R=1\ (\text{特異点}\ \pm i\ \text{までの距離})")
