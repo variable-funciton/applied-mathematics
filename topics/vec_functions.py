@@ -348,7 +348,7 @@ def tab_curve():
         st.caption("曲率円:その点で曲線に最もよく接する円。曲がりが急なほど小さい。")
 
     with st.expander("練習問題"):
-        st.markdown("**問4** らせん $\\vec r(t)=(a\\cos t,\\ a\\sin t,\\ bt)\\ (0\\le t\\le 2\\pi)$ の長さと曲率を求めよ。")
+        st.markdown("**問4** らせん $\\vec r(t)=(a\\cos t,\\ a\\sin t,\\ bt)\\ (0\\le t\\le 2\\pi)$ の長さと曲率を求めよ。ただし, $a>0$ とする。")
         st.markdown("**問5** サイクロイド1アーチ $\\vec r(t)=(t-\\sin t,\\ 1-\\cos t)\\ (0\\le t\\le 2\\pi)$ の長さを求めよ。")
         if st.toggle("解答・解説を表示", key="pr_vec_functions_306"):
             st.markdown("**答4**")
