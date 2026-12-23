@@ -170,11 +170,13 @@ def tab_l2_distribution():
         st.markdown("が成り立つはずである。ところが $\\varphi(x)=e^{-x^2/(2\\varepsilon^2)}$ とすると $\\varphi(0)=1$ なのに "
                     "$\\lVert\\varphi\\rVert^2=\\sqrt\\pi\\,\\varepsilon\\to0$ なので, $\\varepsilon$ を小さくすると右辺は $0$ に近づき, 不等式が破れる。"
                     "よって $\\delta$ は $L^2$ の関数では表せない。\n\n"
+                    "(ガウス関数は遠くで $0$ に近づくだけで, 厳密には試験関数ではない。試験関数で議論するには, $\\psi(0)=1$ となる試験関数 $\\psi$ を1つとり "
+                    "$\\varphi(x)=\\psi(x/\\varepsilon)$ とする。$\\varphi(0)=1$, $\\lVert\\varphi\\rVert^2=\\varepsilon\\lVert\\psi\\rVert^2\\to0$ となり, 同じ矛盾が出る。)\n\n"
                     "「1点での値 $\\varphi(0)$」は $L^2$ のノルムでは**測れない量**である($L^2$ では1点の値を変えても同じ関数とみなす)。"
                     "超関数は, 相手をなめらかな関数に限ることで, この量を扱えるようにしている。")
 
     st.markdown("#### 逆の例:$L^2$ では収束しないが, 超関数としては $0$ に収束する")
-    st.markdown("$\\sin nx$($-\\pi<x<\\pi$)は $\\lVert\\sin nx\\rVert^2=\\pi$ で, $n$ が大きくなってもノルムは小さくならない($L^2$ では $0$ に収束しない)。"
+    st.markdown("$\\sin nx$($-\\pi<x<\\pi$)は $\\lVert\\sin nx\\rVert^2=\\pi$ で, $n$ が大きくなってもノルムは小さくならない($L^2$ のノルムの意味では $0$ に収束しない)。"
                 "しかし, なめらかな $\\varphi$ に当てると, 細かく振動する正負が打ち消し合って")
     st.latex(r"\langle\sin nx,\varphi\rangle=\int_{-\pi}^{\pi}\varphi(x)\sin nx\,dx\ \longrightarrow\ 0\qquad(n\to\infty)")
     st.markdown("となる(リーマン・ルベーグの補題。$\\varphi$ のフーリエ係数が $0$ に近づくこと)。")
@@ -218,13 +220,14 @@ def tab_l2_distribution():
         if st.toggle("解答・解説を表示", key="pr_l2d"):
             st.markdown("**答1** 部分積分で $(x,\\sin x)=\\bigl[-x\\cos x\\bigr]_{-\\pi}^{\\pi}+\\int_{-\\pi}^{\\pi}\\cos x\\,dx=2\\pi$。"
                         "$\\lVert x\\rVert^2=\\int_{-\\pi}^{\\pi}x^2dx=\\dfrac{2\\pi^3}{3}$ より $\\lVert x\\rVert=\\sqrt{\\dfrac{2\\pi^3}{3}}$。")
-            st.markdown("**答2** $f^2=x^{-2/3}$ の積分は $3$ で有限なので $f\\in L^2(0,1)$。$g^2=x^{-4/3}$ の積分は発散するので $g\\notin L^2(0,1)$"
+            st.markdown("**答2** $\\int_0^1f^2dx=\\int_0^1x^{-2/3}dx=\\bigl[3x^{1/3}\\bigr]_0^1=3$ で有限なので $f\\in L^2(0,1)$。$\\int_\\varepsilon^1g^2dx=\\int_\\varepsilon^1x^{-4/3}dx=3(\\varepsilon^{-1/3}-1)\\to\\infty$ なので $g\\notin L^2(0,1)$"
                         "(ただし $\\int_0^1g\\,dx=3$ は有限)。")
             st.markdown("**答3** $\\int\\delta_\\varepsilon\\,dx=2\\varepsilon\\cdot\\dfrac{1}{2\\varepsilon}=1$, "
                         "$\\lVert\\delta_\\varepsilon\\rVert^2=2\\varepsilon\\cdot\\dfrac{1}{4\\varepsilon^2}=\\dfrac{1}{2\\varepsilon}\\to\\infty$。"
                         "面積は $1$ のままだが, $L^2$ のノルムは発散する(極限の $\\delta$ は $L^2$ に入らない)。")
             st.markdown("**答4** 部分積分で $\\int_{-\\pi}^{\\pi}x\\sin nx\\,dx=\\dfrac{2\\pi(-1)^{n+1}}{n}\\to0$。"
-                        "一方 $\\lVert\\sin nx\\rVert^2=\\pi$ はいつも同じ。$x$ に当てた値は $0$ に近づくが, 大きさは減らない。")
+                        "一方 $\\lVert\\sin nx\\rVert^2=\\pi$ はいつも同じ。$x$ に当てた値は $0$ に近づくが, 大きさは減らない。"
+                        "($x$ は区間の端で $0$ にならず試験関数ではないが, リーマン・ルベーグの補題は積分できる関数ならいつでも成り立つ。)")
 
     page_refs([("stein2007", "第3章:内積空間とフーリエ級数の2乗平均収束(パーセバルの等式)。"),
                ("steinreal2005", "ルベーグ積分・L² 空間・ヒルベルト空間。"),

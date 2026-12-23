@@ -48,7 +48,7 @@ def model_functions():
              r"\mathcal F[\delta_\varepsilon](\omega)\to1")
     c1, c2, c3 = st.columns(3)
     name = c1.selectbox("モデル関数", list(DELTA), key="dl_m")
-    gname = c2.selectbox("試験関数 g", list(TESTF), key="dl_g")
+    gname = c2.selectbox("掛ける関数 g", list(TESTF), key="dl_g")
     eps = c3.slider("ε", 0.02, 1.0, 0.3, 0.01, key="dl_e")
     D = DELTA[name]
     g, g0 = TESTF[gname]
@@ -75,7 +75,10 @@ def model_functions():
         layout(fig, title="フーリエ変換(ε → 0 ですべての ω で 1 に)", xlab="ω", height=360, yrange=(-0.3, 1.2))
         show(fig)
     st.caption("$\\varepsilon$ を小さくすると, $\\delta_\\varepsilon$ は高く細くなり, $\\int\\delta_\\varepsilon g\\,dt$ は $g(0)$ に近づく($g$ は $t=0$ で連続で, 遠くで有界とする)。ガウス型は ⑤ 偏微分方程式の熱核, "
-               "ローレンツ型は上半平面のポアソン核と同じ形。どのモデル関数を使っても, 試験関数との積分の極限は同じ $g(0)$ になる。")
+               "ローレンツ型は上半平面のポアソン核と同じ形。どのモデル関数を使っても, 積分の極限は同じ $g(0)$ になる。")
+    st.caption("sinc 型だけは事情が違う。遠くでは $\\dfrac{1}{\\pi|t|}$ 程度の高さで振動し続け, 細いパルスにはならないが, $\\varepsilon\\to0$ で振動が細かくなって打ち消し合い, 極限が $g(0)$ になる。"
+               "この型では $g$ が連続なだけでは足りず, $t=0$ で微分できるなどの条件も要る(試験関数なら問題ない)。"
+               "上の数値は $|t|\\le60$ での積分なので, ローレンツ型と sinc 型では面積が $1$ からわずかにずれる。")
 
 
 def tab_distribution():
@@ -200,11 +203,11 @@ def tab_distribution():
         st.markdown("**問3** $f(x)=\\begin{cases}x&(x<1)\\\\x+3&(x>1)\\end{cases}$ を超関数として微分せよ。")
         st.markdown("**問4** $|x|$ を超関数として2回微分すると $2\\delta$ になることを示せ。")
         if st.toggle("解答・解説を表示", key="pr_dist"):
-            st.markdown("**答1** $2^2+1=5$, $e^{-3s}$。")
+            st.markdown("**答1** $\\int\\delta(t-a)g(t)\\,dt=g(a)$ を使う。$g(t)=t^2+1$, $a=2$ で $2^2+1=5$。$g(t)=e^{-st}$, $a=3$ で $\\mathcal L[\\delta(t-3)]=\\int_0^\\infty\\delta(t-3)e^{-st}dt=e^{-3s}$。")
             st.markdown("**答2** $\\langle H^{\\prime},\\varphi\\rangle=-\\int_0^\\infty\\varphi^{\\prime}dx=-(0-\\varphi(0))=\\varphi(0)$($\\varphi$ は遠くで $0$)。")
-            st.markdown("**答3** $f=x+3H(x-1)$ より $f^{\\prime}=1+3\\delta(x-1)$。")
-            st.markdown("**答4** $|x|^{\\prime}=\\mathrm{sgn}\\,x=2H(x)-1$ なので $|x|^{\\prime\\prime}=2H^{\\prime}=2\\delta$。"
-                        "(定義から:$\\langle|x|^{\\prime\\prime},\\varphi\\rangle=\\int|x|\\varphi^{\\prime\\prime}dx$ を $x<0$ と $x>0$ に分けて2回部分積分すると $2\\varphi(0)$。)")
+            st.markdown("**答3** $x=1$ で高さ $3$ のとびがあり, $f=x+3H(x-1)$ と書ける($x=1$ での値は超関数としては影響しない)。よって $f^{\\prime}=1+3\\delta(x-1)$。")
+            st.markdown("**答4** $\\langle|x|^{\\prime},\\varphi\\rangle=-\\int|x|\\varphi^{\\prime}dx$ を $x<0$ と $x>0$ に分けて部分積分すると $\\int(\\mathrm{sgn}\\,x)\\varphi\\,dx$ となり, $|x|^{\\prime}=\\mathrm{sgn}\\,x=2H(x)-1$。よって $|x|^{\\prime\\prime}=2H^{\\prime}=2\\delta$。"
+                        "(定義から直接:$\\langle|x|^{\\prime\\prime},\\varphi\\rangle=\\int|x|\\varphi^{\\prime\\prime}dx$。$x>0$ の部分は $\\int_0^\\infty x\\varphi^{\\prime\\prime}dx=-\\int_0^\\infty\\varphi^{\\prime}dx=\\varphi(0)$, $x<0$ の部分も同様に $\\varphi(0)$ なので, 合計は $2\\varphi(0)$。)")
 
     page_refs([("schwartz1945", ""), ("schwartz1950", ""), ("dirac1927", ""), ("sobolev1936", "")])
     refs([("Numdam:L. Schwartz, Généralisation de la notion de fonction, ...(1945)", "https://numdam.org/item/AUG_1945__21__57_0/", "超関数を導入した論文(フランス語)"),

@@ -30,7 +30,7 @@ DELTA = {
 TESTF = {
     "g(t) = cos t": (np.cos, 1.0),
     "g(t) = e^{−(t−0.5)²}": (lambda t: np.exp(-(t - 0.5) ** 2), np.exp(-0.25)),
-    "g(t) = 1/(1 + t²) + t": (lambda t: 1 / (1 + t ** 2) + t, 1.0),
+    "g(t) = 1/(1 + t²) + sin t": (lambda t: 1 / (1 + t ** 2) + np.sin(t), 1.0),
 }
 
 
