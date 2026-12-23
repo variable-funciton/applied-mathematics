@@ -205,7 +205,7 @@ def tab_legendre():
     st.markdown("$\\nu=n$(整数)のとき $a_{n+2}=0$ で級数が止まり, $n$ 次の多項式解が得られる。$P_n(1)=1$ となるように定数倍したものが $P_n$ である。"
                 "例えば $n=2$, $a_0=1$, $a_1=0$ とすると $a_2=\\dfrac{(0-2)(0+3)}{2\\cdot1}=-3$ で $y=1-3x^2=-2P_2(x)$。")
     st.caption("この方程式は, ラプラス方程式 $\\Delta u=0$ を球座標で変数分離したとき, 角度 $\\theta$ の方程式として $x=\\cos\\theta$ で現れる。"
-               "$\\nu$ が整数でない解は $x=\\pm1$(北極・南極)で発散する(「1. 級数解法」のページの図を参照)。")
+               "$\\nu$ が整数でないと, $0$ でない解はどれも $x=\\pm1$(北極・南極)の少なくとも一方で発散する(「1. 級数解法」のページの図を参照)。")
 
     st.subheader("5. ルジャンドル展開(フーリエ・ルジャンドル級数)")
     st.latex(r"f(x)\approx\sum_{n=0}^{N}c_nP_n(x),\qquad c_n=\frac{2n+1}{2}\int_{-1}^{1}f(x)P_n(x)\,dx")
@@ -273,7 +273,7 @@ def tab_legendre():
             st.markdown("**答1** $\\dfrac{1}{8}\\dfrac{d^2}{dx^2}(x^4-2x^2+1)=\\dfrac18(12x^2-4)=\\dfrac{3x^2-1}{2}$。")
             st.markdown("**答2** $3P_3=5xP_2-2P_1$ より $P_3=\\dfrac{5x^3-3x}{2}$, $P_3\\left(\\dfrac12\\right)=\\dfrac{5/8-3/2}{2}=-\\dfrac{7}{16}$。")
             st.markdown("**答3** $x^2=\\dfrac13P_0+\\dfrac23P_2$ と直交性より $\\dfrac23\\cdot\\dfrac25=\\dfrac4{15}$。")
-            st.markdown("**答4** $x^3=\\dfrac{2P_3+3x}{5}=\\dfrac35P_1+\\dfrac25P_3$。")
+            st.markdown("**答4** $2P_3=5x^3-3x$ と $x=P_1$ より $x^3=\\dfrac{2P_3+3x}{5}=\\dfrac35P_1+\\dfrac25P_3$。")
 
     page_refs([("inui1962", "ルジャンドル関数と球関数。"), ("rodrigues1816", "ロドリゲスの公式。"), ("szego1939", "直交多項式の一般論。"),
                ("nist2010", "第18章:ルジャンドル多項式の公式。")])
@@ -381,8 +381,8 @@ def tab_chebyshev():
         st.markdown("**問2** $T_5\\left(\\dfrac12\\right)$ を求めよ。")
         st.markdown("**問3** $x^2$ を $T_0$, $T_2$ で表せ。")
         if st.toggle("解答・解説を表示", key="pr_och"):
-            st.markdown("**答1** 漸化式 $T_4=2xT_3-T_2=8x^4-8x^2+1$。")
-            st.markdown("**答2** $\\dfrac12=\\cos\\dfrac\\pi3$ より $T_5\\left(\\dfrac12\\right)=\\cos\\dfrac{5\\pi}{3}=\\dfrac12$。")
+            st.markdown("**答1** 2倍角の公式を2回使って $\\cos4\\theta=2\\cos^22\\theta-1=2(2\\cos^2\\theta-1)^2-1=8\\cos^4\\theta-8\\cos^2\\theta+1$。よって $T_4(x)=8x^4-8x^2+1$(漸化式 $T_4=2xT_3-T_2$ からも同じ)。")
+            st.markdown("**答2** $T_5(\\cos\\theta)=\\cos5\\theta$ で, $\\dfrac12=\\cos\\dfrac\\pi3$ より $T_5\\left(\\dfrac12\\right)=\\cos\\dfrac{5\\pi}{3}=\\dfrac12$。")
             st.markdown("**答3** $T_2=2x^2-1$ より $x^2=\\dfrac12T_0+\\dfrac12T_2$。")
 
     page_refs([("szego1939", "チェビシェフ多項式と最良近似。"), ("nist2010", "第18章:チェビシェフ多項式の公式。")])
@@ -476,7 +476,7 @@ def tab_hermite():
         st.markdown("**問3** $H_n^{\\prime}=2nH_{n-1}$ を $n=3$ で確かめよ。")
         if st.toggle("解答・解説を表示", key="pr_ohm"):
             st.markdown("**答1** $H_3=2xH_2-4H_1=8x^3-12x$, $H_4=2xH_3-6H_2=16x^4-48x^2+12$。")
-            st.markdown("**答2** $4\\int x^2e^{-x^2}dx=2\\sqrt\\pi$(公式 $\\sqrt\\pi\\,2^nn!$ で $n=1$)。")
+            st.markdown("**答2** $H_1=2x$ なので $4\\int x^2e^{-x^2}dx=2\\sqrt\\pi$(公式 $\\sqrt\\pi\\,2^nn!$ で $n=1$)。")
             st.markdown("**答3** $H_3^{\\prime}=24x^2-12=6(4x^2-2)=6H_2$。")
 
     page_refs([("hermite1864", "エルミート多項式による展開。"), ("schrodinger1926", "調和振動子(量子力学)。"), ("szego1939", "エルミート多項式。"),
@@ -568,8 +568,8 @@ def tab_laguerre():
         st.markdown("**問3** $\\mathcal L[L_2(t)]$ を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_olq"):
             st.markdown("**答1** $\\dfrac{e^x}{2}(x^2e^{-x})^{\\prime\\prime}=\\dfrac{e^x}{2}(2-4x+x^2)e^{-x}=1-2x+\\dfrac{x^2}{2}$。")
-            st.markdown("**答2** $(1-x)^2=1-2x+x^2$ より $0!-2\\cdot1!+2!=1$。")
-            st.markdown("**答3** $\\dfrac1s-\\dfrac2{s^2}+\\dfrac1{s^3}=\\dfrac{(s-1)^2}{s^3}$。")
+            st.markdown("**答2** $L_1=1-x$ で, $(1-x)^2=1-2x+x^2$ より $0!-2\\cdot1!+2!=1$。")
+            st.markdown("**答3** $L_2(t)=1-2t+\\dfrac{t^2}{2}$ と $\\mathcal L[t^k]=\\dfrac{k!}{s^{k+1}}$ より $\\dfrac1s-\\dfrac2{s^2}+\\dfrac1{s^3}=\\dfrac{(s-1)^2}{s^3}$。")
 
     page_refs([("laguerre1879", "ラゲール多項式と直交性。"), ("schrodinger1926", "水素原子の動径関数。"), ("szego1939", "ラゲール多項式。"),
                ("nist2010", "第18章:ラゲール多項式の公式。")])

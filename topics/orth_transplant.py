@@ -349,12 +349,12 @@ def tab_transplant():
         st.markdown("**問6** ルジャンドル級数の重み $(\\sin\\theta)^{1-p/2}$ が $A_p$ になる条件 $-1<1-\\frac p2<p-1$ を解け。")
         if st.toggle("解答・解説を表示", key="pr_otp"):
             st.markdown("**答1** $\\cos3\\theta=4\\cos^3\\theta-3\\cos\\theta$。$\\sin3\\theta=3\\sin\\theta-4\\sin^3\\theta$ より $\\dfrac{\\sin3\\theta}{\\sin\\theta}=3-4(1-\\cos^2\\theta)=4x^2-1$。")
-            st.markdown("**答2** $x^4=\\dfrac38T_0+\\dfrac12T_2+\\dfrac18T_4$。")
+            st.markdown("**答2** $\\cos^4\\theta=\\left(\\dfrac{1+\\cos2\\theta}{2}\\right)^2=\\dfrac{3+4\\cos2\\theta+\\cos4\\theta}{8}$ より $x^4=\\dfrac38T_0+\\dfrac12T_2+\\dfrac18T_4$。")
             st.markdown("**答3** $-4\\left(\\frac12-x^2\\right)=4x^2-2$(公式 $H_{2n}=(-1)^n2^{2n}n!\\,L_n^{(-1/2)}(x^2)$ で $n=1$)。")
-            st.markdown("**答4** $a=1$ で $c_n=\\dfrac{(1/2)^n}{(3/2)^{n+1}}=\\dfrac23\\left(\\dfrac13\\right)^n$:$c_0=\\dfrac23$, $c_1=\\dfrac29$, $c_2=\\dfrac2{27}$。")
+            st.markdown("**答4** 5. の例の公式 $c_n=\\dfrac{(a-\\frac12)^n}{(a+\\frac12)^{n+1}}$ を使う。$a=1$ で $c_n=\\dfrac{(1/2)^n}{(3/2)^{n+1}}=\\dfrac23\\left(\\dfrac13\\right)^n$:$c_0=\\dfrac23$, $c_1=\\dfrac29$, $c_2=\\dfrac2{27}$。")
             st.markdown("**答5** $1+x+\\frac{x^2}{2}+\\frac16\\cdot\\frac{3T_1+T_3}{4}=1+\\frac98x+\\frac{x^2}2+\\frac1{24}T_3$。$T_3$ の項を捨てて $1+\\frac98x+\\frac12x^2$。"
                         "$|T_3|\\le1$ なので捨てた項は高々 $\\frac1{24}$(テイラーの2次式で $x^3$ の項を捨てると最大 $\\frac16$)。")
-            st.markdown("**答6** $1-\\frac p2>-1$ より $p<4$。$1-\\frac p2<p-1$ より $p>\\frac43$。よって $\\frac43<p<4$。")
+            st.markdown("**答6** $1-\\frac p2>-1$ より $p<4$。$1-\\frac p2<p-1$ より $2<\\frac32p$, $p>\\frac43$。よって $\\frac43<p<4$。")
 
     page_refs([("askeywainger1966", "超球係数とフーリエ係数の移植定理。"), ("askeywainger1966b", "超球級数の L^p 移植定理。"), ("askey1967", "ヤコビ係数の移植定理。"),
                ("muckenhoupt1986", "ヤコビ級数の重みつき移植定理とマルチプライヤー定理。"), ("guy1960", "ハンケル変換の移植(先がけ)。"),
