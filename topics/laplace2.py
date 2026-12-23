@@ -97,7 +97,7 @@ def tab_shift():
     with st.expander("練習問題"):
         st.markdown("**問1** $\\mathcal L[e^{-2t}\\cos 3t]$ を求めよ。")
         st.markdown("**問2** $\\mathcal L^{-1}\\left[\\dfrac{e^{-2s}}{s^2}\\right]$ を求めよ。")
-        st.markdown("**問3** $\\mathcal L[\\sin\\omega t]$ を相似法則で求めよ。")
+        st.markdown("**問3** $\\mathcal L[\\sin\\omega t]\\ (\\omega>0)$ を相似法則で求めよ。")
         if st.toggle("解答・解説を表示", key="pr_laplace2_95"):
             st.markdown("**答1**")
             st.latex(r"\mathcal L[\cos3t]=\frac{s}{s^2+9}\ \Rightarrow\ \frac{s+2}{(s+2)^2+9}")

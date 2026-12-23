@@ -142,7 +142,7 @@ def tab_definition():
                      r"\frac{1}{s-a}\quad(s>a)")
             st.markdown("**答2**")
             st.write("$s=a$ なら被積分関数は 1 で $\\int_0^T 1\\,dt=T\\to\\infty$。"
-                     "$s<a$ なら $e^{(a-s)T}\\to\\infty$。")
+                     "$s<a$ なら $\\int_0^Te^{(a-s)t}\\,dt=\\dfrac{e^{(a-s)T}-1}{a-s}\\to\\infty$。")
     from topics.fourier_kernels import page_refs
     page_refs([("uenohara2015", "第III部(第10章から):ラプラス変換の意義と定義, 例, 性質, z 変換。")])
 
@@ -451,6 +451,7 @@ def tab_ode():
                      "$\\omega_0=1.4$, $\\zeta=1.05$, $y_0=1$, $v_0=0$ にすると, ほぼ同じ形の過減衰のグラフになる)")
             st.markdown("**答6**")
             st.latex(r"Y(s)=\frac{2}{(s^2+4)^2}\quad(\pm 2i\ \text{が2位の極})")
-            st.write("2位の極からは $t e^{\\pm 2it}$ の項が出てくるため。")
+            st.write("2位の極からは $t e^{\\pm 2it}$ の項が出てくるため。外力の角振動数 $2$ が固有角振動数と一致する**共振**で, 解は")
+            st.latex(r"y(t)=\frac18\sin2t-\frac14t\cos2t")
     from topics.fourier_kernels import page_refs
     page_refs([("oshita1983", "第3章:常微分方程式・連立微分方程式・積分方程式の解法の演習問題。")])

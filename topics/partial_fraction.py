@@ -282,12 +282,12 @@ def tab_partial_fraction():
         st.markdown("**問2** $\\dfrac{1}{(s-1)^2(s+1)}$ を部分分数に分けよ。")
         st.markdown("**問3** $\\dfrac{4}{s(s^2+4)}$ の逆ラプラス変換を求めよ。")
         if st.toggle("解答・解説を表示", key="pr_pfrac"):
-            st.markdown("**答1** $c_1=\\left.\\frac{2s+1}{(s+1)(s-2)}\\right|_{s=1}=\\frac{3}{-2}=-\\frac32$, $c_2=\\left.\\frac{2s+1}{(s-1)(s-2)}\\right|_{s=-1}=\\frac{-1}{6}=-\\frac16$, "
+            st.markdown("**答1** $\\dfrac{c_1}{s-1}+\\dfrac{c_2}{s+1}+\\dfrac{c_3}{s-2}$ とおくと, $c_1=\\left.\\frac{2s+1}{(s+1)(s-2)}\\right|_{s=1}=\\frac{3}{-2}=-\\frac32$, $c_2=\\left.\\frac{2s+1}{(s-1)(s-2)}\\right|_{s=-1}=\\frac{-1}{6}=-\\frac16$, "
                         "$c_3=\\left.\\frac{2s+1}{(s-1)(s+1)}\\right|_{s=2}=\\frac{5}{3}$。"
                         "$f(t)=-\\frac32e^{t}-\\frac16e^{-t}+\\frac53e^{2t}$。")
-            st.markdown("**答2** $B=\\left.\\frac{1}{s+1}\\right|_{s=1}=\\frac12$, $A=\\left.\\frac{d}{ds}\\frac{1}{s+1}\\right|_{s=1}=-\\frac14$, "
+            st.markdown("**答2** $\\dfrac{A}{s-1}+\\dfrac{B}{(s-1)^2}+\\dfrac{C}{s+1}$ とおくと, $B=\\left.\\frac{1}{s+1}\\right|_{s=1}=\\frac12$, $A=\\left.\\frac{d}{ds}\\frac{1}{s+1}\\right|_{s=1}=-\\frac14$, "
                         "$C=\\left.\\frac{1}{(s-1)^2}\\right|_{s=-1}=\\frac14$。$-\\frac{1}{4(s-1)}+\\frac{1}{2(s-1)^2}+\\frac{1}{4(s+1)}$。")
-            st.markdown("**答3** $A=\\left.\\frac{4}{s^2+4}\\right|_{s=0}=1$, 残りは $\\frac{4-(s^2+4)}{s(s^2+4)}=\\frac{-s}{s^2+4}$。$f(t)=1-\\cos2t$。")
+            st.markdown("**答3** $\\dfrac1s$ の係数は $\\left.\\frac{4}{s^2+4}\\right|_{s=0}=1$, 残りは $\\frac{4}{s(s^2+4)}-\\frac1s=\\frac{4-(s^2+4)}{s(s^2+4)}=\\frac{-s}{s^2+4}$。$f(t)=1-\\cos2t$。")
 
     page_refs([("tashiro2014", "逆ラプラス変換と部分分数分解。"),
                ("schiff1999", "ヘヴィサイドの展開定理と演算子法の歴史(発展)。")])
