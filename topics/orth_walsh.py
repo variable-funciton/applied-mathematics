@@ -7,7 +7,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, C4, GRAY, fold, layout, show
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 from topics.orth_core import walsh_matrix
@@ -140,7 +140,8 @@ def tab_walsh():
 """)
 
     st.subheader("6. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1920年代 | ラーデマッハー(H. Rademacher)が $\pm1$ の値をとる関数列(ラーデマッハー関数)を研究 |

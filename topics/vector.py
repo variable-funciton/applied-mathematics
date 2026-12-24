@@ -3,7 +3,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, arrow, layout, quiver, show
+from common import C1, C2, C3, GRAY, arrow, layout, quiver, show
 
 # ------------------------------------------------------------
 # スカラー場(勾配タブ用)

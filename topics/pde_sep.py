@@ -18,7 +18,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, GRAY, layout, show
+from common import C2, C3, layout, show
 from topics.fourier_kernels import page_refs
 
 F = Fraction
@@ -301,21 +301,21 @@ def tab_separation():
 
     st.subheader("2. いろいろな型で手順を見る")
     st.markdown("型と係数を選ぶと, 同じ手順で解を作り, 代入して確かめる。$G(y)=\\displaystyle\\int_0^yg(s)\\,ds$ とする。")
-    st.latex(r"\text{1階}:\ A\frac{\partial u}{\partial x}+Bu=g(y)\,u+C\frac{\partial u}{\partial y},\qquad"
-             r"\text{2階①}:\ \frac{\partial^2u}{\partial x\,\partial y}+B\frac{\partial u}{\partial y}=g(y)\,u,\qquad"
-             r"\text{2階②}:\ \frac{\partial^2u}{\partial x^2}+Bu=\frac{\partial u}{\partial y}+g(y)\,u")
+    st.latex(r"\text{1階}:\ A\frac{\partial u}{\partial x}+Bu=g(y)\,u+C\frac{\partial u}{\partial y}")
+    st.latex(r"\text{2階①}:\ \frac{\partial^2u}{\partial x\,\partial y}+B\frac{\partial u}{\partial y}=g(y)\,u")
+    st.latex(r"\text{2階②}:\ \frac{\partial^2u}{\partial x^2}+Bu=\frac{\partial u}{\partial y}+g(y)\,u")
     c = st.columns(4)
     typ = TYPES.index(c[0].selectbox("型", TYPES, key="ps_typ"))
     gopts = list(G_KINDS) if typ == 2 else [k for k in G_KINDS if G_KINDS[k] != "zero"]
     gk = G_KINDS[c[1].selectbox("g(y)", gopts, key=f"ps_g{typ}")]
     k = c[1].select_slider("k(cos ky, sin ky のとき)", [1, 2, 3], 2, key="ps_k") if gk in ("cos", "sin") else 1
     A = c[2].select_slider("A(1階)", [1, 2, 3], 1, key="ps_A") if typ == 0 else 1
-    B = c[2].select_slider("B", [-3, -2, -1, 0, 1, 2, 3], -1 if typ == 0 else 0, key="ps_B")
+    B = c[2].select_slider("B", [-3, -2, -1, 0, 1, 2, 3], -1 if typ == 0 else 0, key=f"ps_B_{typ}")
     C = c[2].select_slider("C(1階)", [-2, -1, 1, 2], 1, key="ps_C") if typ == 0 else 1
     c1v = c[3].select_slider("c₁", [-9, -5, -3, -2, -1, 1, 2, 3, 5, 8], 8, key="ps_c1")
-    a1 = c[3].select_slider("a₁", list(range(-4, 13)), 12 if typ == 0 else 2, key="ps_a1")
-    c2v = c[3].select_slider("c₂", [-9, -5, -3, -2, -1, 0, 1, 2, 3, 5, 8], -9 if typ == 0 else -1, key="ps_c2")
-    a2 = c[3].select_slider("a₂", list(range(-4, 13)), 7 if typ == 0 else -1, key="ps_a2")
+    a1 = c[3].select_slider("a₁", list(range(-4, 13)), 12 if typ == 0 else 2, key=f"ps_a1_{typ}")
+    c2v = c[3].select_slider("c₂", [-9, -5, -3, -2, -1, 0, 1, 2, 3, 5, 8], -9 if typ == 0 else -1, key=f"ps_c2_{typ}")
+    a2 = c[3].select_slider("a₂", list(range(-4, 13)), 7 if typ == 0 else -1, key=f"ps_a2_{typ}")
     cs, as_ = ([c1v, c2v], [a1, a2]) if c2v != 0 else ([c1v], [a1])
     if typ == 1 and any(a + B == 0 for a in as_):
         st.warning("2階①では $\\lambda=a+B\\ne0$ が必要($\\lambda$ で割るため)。$a$ か $B$ を変えてください。")

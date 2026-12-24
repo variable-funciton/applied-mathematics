@@ -1,6 +1,6 @@
 """⑥ その他:シュワルツの超関数の理論(デルタ関数)
 
-旧「デルタ関数のモデル関数」(topics/other.py の tab_delta)を 2. の節として取り込んだ。
+旧「デルタ関数のモデル関数」の節を 2. の節として取り込んだ。
 超関数 T は試験関数 φ に数を対応させる:⟨T, φ⟩。ふつうの関数は ⟨f, φ⟩ = ∫ f φ dx, ⟨δ, φ⟩ = φ(0)。
 微分は部分積分を手本に ⟨T', φ⟩ = −⟨T, φ'⟩ で定義する。
 史実・書誌は 2026 年 11 月に確認(Numdam, Math-Net.Ru, MaRDI, MacTutor など)。
@@ -9,7 +9,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, C3, GRAY, fold, layout, show, trapz
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 from topics.other import DELTA, TESTF
@@ -186,7 +186,8 @@ def tab_distribution():
                "フーリエ変換の規約は ③ と同じ $F(\\omega)=\\int f(t)e^{-i\\omega t}dt$。")
 
     st.subheader("6. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 19世紀末 | ヘヴィサイド(O. Heaviside)が電気回路の計算で演算子法を使い, ステップ関数とその「微分」(衝撃)を自由に扱う |

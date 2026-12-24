@@ -9,6 +9,8 @@ import time
 
 import streamlit as st
 
+from common import fit
+
 SLEEP = time.sleep          # テストでは差しかえる
 CLOCK = time.perf_counter
 SPEEDS = {"ゆっくり": 0.14, "ふつう": 0.07, "はやい": 0.03}
@@ -21,7 +23,7 @@ def _fragment(f):
 
 
 @_fragment
-def player(key, labels, draw, height=None):
+def player(key, labels, draw, slider_label="時刻(再生のあとで動かすと、その瞬間を確かめられる)"):
     """labels: 各コマの時刻の表示(例 "t = 0.25")、draw(i): i コマ目の plotly の図を返す関数"""
     n = len(labels)
     pos_key = f"{key}_pos"
@@ -40,8 +42,8 @@ def player(key, labels, draw, height=None):
         wait = SPEEDS[speed]
         for i in idx:
             t0 = CLOCK()
-            ph.plotly_chart(draw(i), width="stretch", key=f"{key}_live_{i}")
+            ph.plotly_chart(fit(draw(i), changing=True), width="stretch", key=f"{key}_live_{i}")
             SLEEP(max(0.0, wait - (CLOCK() - t0)))
         st.session_state[pos_key] = labels[-1]
-    lab = st.select_slider("時刻(再生のあとで動かすと、その瞬間を確かめられる)", labels, key=pos_key)
-    ph.plotly_chart(draw(labels.index(lab)), width="stretch", key=f"{key}_still")
+    lab = st.select_slider(slider_label, labels, key=pos_key)
+    ph.plotly_chart(fit(draw(labels.index(lab)), changing=True), width="stretch", key=f"{key}_still")

@@ -31,10 +31,6 @@ def block_from(A, H, V, D):
     return (A + H + V + D, A - H + V - D, A + H - V - D, A - H - V + D)
 
 
-def coeffs(a, b, c, d):
-    return (F(a + b + c + d, 4), F((a + c) - (b + d), 4), F((a + b) - (c + d), 4), F((a + d) - (b + c), 4))
-
-
 def mat(a, b, c, d):
     return rf"\begin{{pmatrix}}{a}&{b}\\{c}&{d}\end{{pmatrix}}"
 

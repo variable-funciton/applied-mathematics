@@ -23,6 +23,9 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
 - 文献は `topics/references.py` の `REFS` に登録し, ページでは `topics.fourier_kernels.page_refs([(key, 説明)])` で表示する。
   Web の参考 URL は `topics.fourier_apps.refs([(タイトル, URL, 説明)])`。
 - 節を追加・削除したら README.md の目次の表も更新する。
+- 図は `st.plotly_chart` を直接呼ばず, 必ず `common.show(fig, key=...)` で表示する(スマートフォンでは題名の折り返し・凡例・再生ボタンの配置を自動で変える)。
+  コマごとに描きかえる図は `common.fit(fig, changing=True)` を通す。
+- 歴史の年表など, 数学の説明の本筋でない長い部分は `common.fold("...")`(PC では開き, スマートフォンでは閉じる)に入れる。導出は省略しない。
 
 ## 3. 表記のルール
 
@@ -71,6 +74,10 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
   (Pillow は Streamlit に含まれる。PyWavelets などは入れずに numpy で実装した)。LaTeX は `packages.txt`。
 - 選んだ節だけを計算する。重い計算は `st.cache_data` に入れる。演習の1問ごとの更新は `st.fragment`(`ex_core.problem_block`)。
 - ウィジェットの `key` はページ間で重複させない(節ごとの接頭辞を付ける。例:`pa_`, `ns_`, `qm_`)。
+- 初期値が他の選択(型・関数など)で変わるウィジェットは, その選択も `key` に入れる(入れないと前の値が残る)。
+  `st.session_state` に自分で書いた値は, ページを移っても消えない。演習のもの(`ex_` で始まるキー)は `app.py` の `forget_exercise_state` が消す。
+- `**太字**` の終わりの直前が「」」や「)」で, 直後が文字だと太字にならない(`**大きさ**(ノルム)` のように括弧を外に出す)。
+- スマートフォン用の CSS は `app.py` の先頭にまとめてある(幅 640px 以下だけに効く)。
 - 変数名を `C1`, `C2` などにすると `common` の色と衝突する(過去にバグになった)。定数には別の名前を使う。
 - アプリの更新時, Streamlit は変更されたモジュールだけを読み直すことがある。他のモジュールの値をモジュール読み込み時に固定しない
   (文献表は `importlib.import_module("topics.references")` で毎回引く)。不具合が出たらアプリを Reboot する。

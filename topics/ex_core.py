@@ -7,9 +7,11 @@ import random
 import re
 from dataclasses import dataclass, field
 from fractions import Fraction
-from math import gcd, isqrt
+from math import gcd
 
 import streamlit as st
+
+from common import show
 
 LABELS = ["(1)", "(2)", "(3)", "(4)"]
 
@@ -275,10 +277,6 @@ def vec_styled(registry):
     return [ProblemType(t.key, t.name, t.level, wrap(t.gen), wrap(t.guided)) for t in registry]
 
 
-def is_square(n):
-    return n >= 0 and isqrt(n) ** 2 == n
-
-
 def lin_tex(terms, const=0):
     """[(係数, 'x'), ...] + 定数 → 3x - 2y + 5"""
     out = ""
@@ -325,15 +323,15 @@ def make_set(registry, names, n, seed):
 
 
 @st.fragment
-def problem_block(ck, seed, i, v, vkey, p):
+def problem_block(i, v, vkey, p):
     """1問分の表示。答え・ヒント・解答の操作では, この問題だけが再実行される(st.fragment)。
     「同じ型でもう一問」は問題が入れかわり, ページ下の LaTeX 一式も変わるので, ページ全体を再実行する。"""
-    base = f"{ck}_{seed}_{i}_{v}"
+    base = f"{vkey}{v}"
     st.markdown(f"#### 問{i + 1}　{p.title}　〔{p.level}〕" + (f"(類題 {v})" if v else ""))
     st.markdown(punct(p.statement))
     if p.figure is not None:
         from topics.ex_fig import plotly_fig
-        st.plotly_chart(plotly_fig(p.figure, height=360), width="stretch", key=f"{base}_fig")
+        show(plotly_fig(p.figure, height=360), key=f"{base}_fig")
     for lab, c in zip(LABELS, p.choices):
         st.markdown(f"{lab}　${c.tex}$")
     ans = st.radio("答え", LABELS, index=None, horizontal=True, key=f"{base}_ans")
@@ -350,11 +348,11 @@ def problem_block(ck, seed, i, v, vkey, p):
     b1, b2, b3 = st.columns(3)
     if k < len(p.hints):
         b1.button(f"ヒントを見る({k + 1}/{len(p.hints)})", on_click=_inc, args=(hkey,), key=f"{base}_hb")
-    show = b2.checkbox("解答を表示", key=f"{base}_sol")
+    opened = b2.checkbox("解答を表示", key=f"{base}_sol")
     if b3.button("同じ型でもう一問", key=f"{base}_more"):
         _inc(vkey)
         st.rerun(scope="app")
-    if show:
+    if opened:
         correct = LABELS[[c.correct for c in p.choices].index(True)]
         with st.container(border=True):
             st.markdown(f"正解:{correct}")
@@ -362,7 +360,7 @@ def problem_block(ck, seed, i, v, vkey, p):
                 st.markdown(punct(s_))
             if p.answer_figure is not None:
                 from topics.ex_fig import plotly_fig
-                st.plotly_chart(plotly_fig(p.answer_figure, height=340), width="stretch", key=f"{base}_afig")
+                show(plotly_fig(p.answer_figure, height=340), key=f"{base}_afig")
     st.divider()
 
 
@@ -390,14 +388,14 @@ def render(chapter, registry, title):
 
     probs = []
     for i, t in make_set(registry, names, n, seed):
-        vkey = f"{ck}_{seed}_{i}_v"
+        vkey = f"{ck}_{seed}_{i}_{t.key}_v"       # 型も入れる(難易度や型を変えたとき, 前の答えやヒントを残さない)
         v = st.session_state.get(vkey, 0)
         p = build(t, rng_for(seed, i, v, t.key))
         probs.append((i, t, v, vkey, p))
 
     st.divider()
     for i, t, v, vkey, p in probs:
-        problem_block(ck, seed, i, v, vkey, p)
+        problem_block(i, v, vkey, p)
 
     st.subheader("紙で解く(LaTeX でダウンロード)")
     st.caption("いま表示している問題(類題に切りかえた問題を含む)を、数学IB の試験と同じ構成の LaTeX 一式"

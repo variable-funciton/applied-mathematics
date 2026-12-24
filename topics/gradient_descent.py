@@ -7,13 +7,12 @@
   4. 「何倍になるか」で収束を読む(数列の知識は前提にしない)
   5. 使う場面   6. 例題
 """
-import math
 
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout
+from common import C1, C2, GRAY, layout, show
 from topics.player import player
 from topics.vec_apps import examples
 
@@ -123,7 +122,7 @@ def _sec_idea():
             "**最も急に下る向きは $-\\nabla f$**(勾配と逆向き)。第2章の「最も増加する向き $\\nabla f$」の裏返しである。"
             "図のように、$\\nabla f$ と $-\\nabla f$ は等高線に垂直になっている。")
     with b:
-        st.plotly_chart(fig_idea(), width="stretch", key="gd_idea")
+        show(fig_idea(), key="gd_idea")
 
 
 # ------------------------------------------------------------
@@ -153,7 +152,7 @@ def _sec_update():
            title=f"η = {eta}:f(x₀) = 6 → f(x₁) = {v:.3f}")
     a, b = st.columns([1.3, 1])
     with a:
-        st.plotly_chart(fig, width="stretch", key="gd_sec")
+        show(fig, key="gd_sec")
     with b:
         st.markdown(
             "- $f=x^2+2y^2$, $\\nabla f=(2x,\\ 4y)$, $\\vec x_0=(2,\\ 1)$ で $\\nabla f(\\vec x_0)=(4,\\ 4)$。\n"
@@ -197,7 +196,7 @@ def _sec_sim():
 
     a, b = st.columns([3, 2])
     with a:
-        player("gd_sim", labels, draw)
+        player("gd_sim", labels, draw, "ステップ(再生のあとで動かすと, 途中の点を確かめられる)")
     with b:
         st.markdown("**各ステップの点と f の値**")
         rows = [{"k": k, "x": f"{p[0]:.4f}", "y": f"{p[1]:.4f}", "f": f"{v:.5f}"} for k, (p, v) in enumerate(zip(pts, vals))]

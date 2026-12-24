@@ -5,6 +5,26 @@ import streamlit as st
 
 st.set_page_config(page_title="応用数学ラボ", page_icon="∮", layout="wide")
 
+# スマートフォン(幅 640px 以下)だけに効く表示の調整。PC の表示は変えない。
+st.html("""<style>
+@media (max-width: 640px) {
+  /* 表は表の中だけ横に動かす(ページ全体が横に動くのを防ぐ) */
+  [data-testid="stMarkdownContainer"] table { display: block; max-width: 100%; overflow-x: auto; }
+  /* 独立した行の数式は = や + の位置で折り返す。折り返せない分は, 数式の中だけ横に動かせる */
+  .katex-display > .katex { white-space: normal; font-size: 1.05em; }
+  .katex-display > .katex > .katex-html > .base { margin-top: .18em; margin-bottom: .18em; }
+  /* 見出しの大きさと, 上の余白 */
+  [data-testid="stMain"] h1 { font-size: 1.75rem; padding: .4rem 0; }
+  [data-testid="stMain"] h2 { font-size: 1.45rem; }
+  [data-testid="stMain"] h3 { font-size: 1.2rem; }
+  [data-testid="stMainBlockContainer"] { padding-top: 3.5rem; }
+  /* key が row3_ で始まる container の中の列は, 縦に積まずに横に並べる(成分のスライダー用) */
+  [class*="st-key-row3_"] [data-testid="stHorizontalBlock"] { flex-wrap: nowrap; gap: .8rem; }
+  [class*="st-key-row3_"] [data-testid="stColumn"] { min-width: 0; flex: 1 1 0; }
+}
+</style>""")
+
+from common import is_phone  # noqa: E402
 from topics import ex_ch1, ex_ch2, ex_ch3, ex_laplace, ex_special, gamma_adv, admin, lap_sim, pde_sim, special, wind  # noqa: E402
 from topics import lap_control, ex_control, ztrans, ex_ztrans, ex_complex, lap_inverse, ex_bromwich, hyperbolic  # noqa: E402
 from topics import ex_fourier, ex_gradient, fourier3, fourier_adv, fourier_apps, fourier_kernels, references, wavelet, ex_wavelet, wavelet_image, ex_wavelet_image, radon, dft, ex_dft, hilbert, ex_hilbert, multiplier, ex_multiplier, lp_spaces, ex_lp, pde_sep, ex_pde_sep, laplace_ode, ex_lode, partial_fraction, ex_pfrac, pde_intro, pde_apps, pde_adv, ex_pde_adv, newton_potential, ex_newton, finance, ex_finance, distribution, ex_distribution, l2_distribution, orth_intro, orth_poly, orth_walsh, orth_summary, orth_transplant, ex_orth, ex_rodrigues, gradient_descent, rodrigues, vec_apps  # noqa: E402
@@ -245,7 +265,7 @@ def survey():
     return (url, title) if url.startswith("https://") else (None, None)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=4)
 def survey_qr(url):
     from qr import qr_png
     return qr_png(url, scale=8, border=3)
@@ -270,6 +290,16 @@ def survey_box(url, title):
                                    key="survey_qr_dl")
 
 
+def forget_exercise_state(page):
+    """別のページに移ったら, 演習の「類題の番号・開いたヒント・作った PDF」を消す。
+    Streamlit はウィジェットの値を自動で消すが, これらは残るので, 戻ったときに
+    「セット番号は 1 なのに類題 3 が出る」のような食い違いが起きるのを防ぐ。"""
+    if st.session_state.get("nav_page") != page:
+        st.session_state["nav_page"] = page
+        for k in [k for k in st.session_state if isinstance(k, str) and k.startswith("ex_")]:
+            del st.session_state[k]
+
+
 SURVEY_URL, SURVEY_TITLE = survey()
 
 with st.sidebar:
@@ -281,6 +311,8 @@ with st.sidebar:
     st.divider()
     st.caption("スライダーを動かして、式とグラフの変化を観察しよう。各節の最後に練習問題があります。"
                "「+」のついた節は教科書の節を補う発展的な内容です。")
+    if is_phone():
+        st.caption("画面に入りきらない数式や表は, 指で横に動かすと続きが見えます。図の拡大は, 図の右上のボタンで行います。")
     if SURVEY_URL:
         st.link_button("📝 アンケートに回答する", SURVEY_URL)
 
@@ -313,5 +345,6 @@ else:
     st.caption(chapter)
     labels = [s for s, _ in sections]
     sec = st.radio("節", labels, horizontal=True, key=f"nav_sec_{field}_{chapter}", label_visibility="collapsed")
+    forget_exercise_state((field, chapter, sec))
     st.header(sec)
     dict(sections)[sec]()

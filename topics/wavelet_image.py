@@ -12,7 +12,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import ndimage
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, layout, show
 from topics.fourier_kernels import page_refs
 
 N = 256                 # 画像の大きさ(N×N)
@@ -82,13 +82,6 @@ def haar2(x):
     """1段階(間引きあり):(A, H, V, D) はそれぞれ大きさが半分"""
     a, b, c, d = x[0::2, 0::2], x[0::2, 1::2], x[1::2, 0::2], x[1::2, 1::2]
     return (a + b + c + d) / 4, ((a + c) - (b + d)) / 4, ((a + b) - (c + d)) / 4, ((a + d) - (b + c)) / 4
-
-
-def ihaar2(A, H, V, D):
-    x = np.empty((2 * A.shape[0], 2 * A.shape[1]))
-    x[0::2, 0::2], x[0::2, 1::2] = A + H + V + D, A - H + V - D
-    x[1::2, 0::2], x[1::2, 1::2] = A + H - V - D, A - H - V + D
-    return x
 
 
 def uhaar2(x, s):

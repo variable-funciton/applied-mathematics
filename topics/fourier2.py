@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 from common import C1, C2, C3, C4, GRAY, fmt_c, layout, show, trapz
-from topics.fourier import WAVES, coefficients, wrap
+from topics.fourier import WAVES, coefficients
 
 PI = np.pi
 

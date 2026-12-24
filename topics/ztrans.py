@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy import signal
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, GRAY, layout, show
 from topics.dft import stem
 from topics.fourier_kernels import page_refs
 

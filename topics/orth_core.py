@@ -27,18 +27,6 @@ def p_mulx(a):
     return [F(0)] + list(a)
 
 
-def p_mul(a, b):
-    out = [F(0)] * (len(a) + len(b) - 1)
-    for i, x in enumerate(a):
-        for j, y in enumerate(b):
-            out[i + j] += x * y
-    return trim(out)
-
-
-def p_der(a):
-    return trim([i * a[i] for i in range(1, len(a))]) or [F(0)]
-
-
 def p_val(a, x):
     v = F(0)
     for c in reversed(a):

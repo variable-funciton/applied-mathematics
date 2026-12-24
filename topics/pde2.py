@@ -3,7 +3,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, GRAY, animate, layout, show, trapz
+from common import C1, C2, GRAY, animate, layout, show
 
 PI = np.pi
 INIT = {

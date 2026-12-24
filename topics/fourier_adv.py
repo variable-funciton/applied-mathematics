@@ -144,7 +144,7 @@ def center_curve(d):
     return 2 ** (1 - d / 2) / gamma(d / 2) * cum
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def radial_profile(d, R, a=1.0, nr=6001):
     """S_R f(ρ) = a^{d/2} ρ^{1−d/2} ∫_0^R J_{d/2}(ar) J_{d/2−1}(rρ) dr(ρ > 0)。ρ = 0 は center_curve"""
     rho = np.linspace(1e-3, 2.0, 400)
@@ -271,7 +271,7 @@ def ball_fhat(K, a, d):
     return out
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def torus_partial(xs, a, lam):
     """λ = √k ごとの S_λ f(x)(|m|² ≤ k の和)"""
     K = int(lam * lam)
@@ -390,7 +390,7 @@ def tab_kuratsubo():
         st.caption("図の数値は, 格子点の和をテータ級数 $\\sum_n\\cos(2\\pi nx_j)q^{n^2}$ の積として計算している。")
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def axis_profile(d, a, lam, nt=241):
     """S_λ f(t, 0, …, 0) = Σ_n cos(2πnt) A_n, A_n = Σ_j f̂(√(j+n²)) w_0^{(d−1)}(j)"""
     K = int(lam * lam)

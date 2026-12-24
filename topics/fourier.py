@@ -6,7 +6,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.io import wavfile
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, C3, GRAY, layout, show, trapz
 
 PI = np.pi
 
@@ -45,7 +45,7 @@ WAVES = {
 NMAX = 120
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def coefficients(name, d):
     x = np.linspace(-PI, PI, 40001)
     f = WAVES[name]["f"](x, d)
@@ -65,7 +65,7 @@ DUR = 2.0           # 秒
 NYQ_N = int((FS / 2) // F0)   # 440n Hz がナイキスト周波数 22050 Hz 未満になる最大の n(= 50)
 
 
-@st.cache_data
+@st.cache_data(max_entries=24)
 def wave_audio(name, d, N, fejer=False):
     """部分和 S_N(またはフェイェール平均)を基本周波数 440 Hz の音にした WAV(bytes)と, 使った項数"""
     a, b, _ = coefficients(name, d)

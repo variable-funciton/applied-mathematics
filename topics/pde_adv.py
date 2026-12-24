@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.special import erfc
 
-from common import C1, C2, C3, C4, GRAY, animate, layout, show
+from common import C1, C2, C3, GRAY, animate, fold, layout, show
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 
@@ -106,7 +106,8 @@ def tab_euler():
                 "原因は粘性を無視したことにあり, 物体の表面近くの薄い層(境界層)の粘性が抗力を生む。これがナヴィエ・ストークス方程式が必要になる理由である。")
 
     st.subheader("4. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1738 | ダニエル・ベルヌーイ(D. Bernoulli)が『流体力学(Hydrodynamica)』を出版し, 圧力と流速の関係を論じる |
@@ -205,7 +206,8 @@ def tab_navier_stokes():
     st.metric("レイノルズ数 $Re$", f"{Re:,.0f}", delta="層流" if Re < 2300 else "乱流(または遷移域)", delta_color="off")
 
     st.subheader("5. 歴史と未解決問題")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1822 | ナヴィエ(C.-L. Navier)が, 分子の間の力を考えて粘性流体の方程式を導き, パリの学士院で発表(論文は 1827 年刊) |
@@ -320,7 +322,8 @@ def tab_schrodinger():
     st.caption("$E<V_0$(破線の左)でも $T$ は 0 でない。幅を 2 倍にすると $T$ は大きく下がる。フラッシュメモリやトンネルダイオード, 走査型トンネル顕微鏡に使われる。")
 
     st.subheader("4. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1900 | プランク(M. Planck)が, 光のエネルギーが $h\nu$ のかたまりでやりとりされると考えて熱放射を説明 |
@@ -421,7 +424,8 @@ def tab_drift_diffusion():
                "ここでは $I_s$ を一定としたが, 実際には $I_s$ も温度とともに大きく増える。")
 
     st.subheader("4. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1905 | アインシュタインがブラウン運動の論文で, 拡散係数と移動度の関係(アインシュタインの関係)を導く |

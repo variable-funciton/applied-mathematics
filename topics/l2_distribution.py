@@ -139,7 +139,7 @@ def tab_l2_distribution():
     st.latex(r"\langle g,\varphi\rangle=\int g(x)\varphi(x)\,dx=(g,\varphi)\qquad(\varphi\text{ は実数値})")
     st.markdown("によって**超関数とみなせる**。超関数の記号 $\\langle\\ ,\\ \\rangle$ は, もともと内積を手本にしている。関数の集まりの広がりは次のようになる:")
     st.latex(r"\{\text{試験関数}\}\ \subset\ L^2\ \subset\ \{\text{超関数}\}")
-    st.markdown("- **$L^2$**:相手も $L^2$ の関数なら内積が測れる。「2乗の積分」という**大きさ(ノルム)**がある。\n"
+    st.markdown("- **$L^2$**:相手も $L^2$ の関数なら内積が測れる。「2乗の積分」という**大きさ**(ノルム)がある。\n"
                 "- **超関数**:相手を**なめらかな試験関数に限る**かわりに, ずっと荒いもの($\\delta$, $\\delta^{\\prime}$ など)まで扱える。")
 
     st.markdown("#### デルタ関数は $L^2$ に入らない")

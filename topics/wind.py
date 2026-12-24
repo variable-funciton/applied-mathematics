@@ -12,7 +12,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, GRAY, layout, quiver
+from common import C1, C2, C3, GRAY, layout, quiver, show
 
 DIR16 = ["北", "北北東", "北東", "東北東", "東", "東南東", "南東", "南南東",
          "南", "南南西", "南西", "西南西", "西", "西北西", "北西", "北北西"]
@@ -65,7 +65,7 @@ def _section_vector():
     c1.latex(rf"\vec v=(u,\ v)=({u:.2f},\ {v:.2f})\ \mathrm{{m/s}}")
     c1.caption("u は東向き、v は北向きの成分。気象では x 軸を東、y 軸を北にとる。")
     with c2:
-        st.plotly_chart(_compass(deg, V), width="stretch", key="wd_compass")
+        show(_compass(deg, V), key="wd_compass")
         st.caption("青い点が風上(風が吹いてくる方)、赤い矢印が空気の動く向き(ベクトル)。")
 
 
@@ -146,7 +146,7 @@ def _section_model():
     layout(fig, height=560, equal=True, xlab="東西 x [km]", ylab="南北 y [km]", xrange=(-L, L), yrange=(-L, L))
     cA, cB = st.columns([3, 2])
     with cA:
-        st.plotly_chart(fig, width="stretch", key="wm_fig")
+        show(fig, key="wm_fig")
     circ, flux = circle_integrals(Vm, rm, alpha, sign, rho)
     R_ex, D_ex = model_exact(Vm, rm, alpha, sign, rho)
     with cB:
@@ -285,7 +285,7 @@ def _section_real():
                     showocean=True, oceancolor="#e8f1f8", resolution=50)
     fig.update_layout(height=600, margin=dict(l=0, r=0, t=30, b=0), showlegend=False,
                       title=f"地上 10 m の風  {times[k].replace('T', ' ')}(日本時間)")
-    st.plotly_chart(fig, width="stretch", key="wr_fig")
+    show(fig, key="wr_fig")
     st.caption("赤(rot>0)は反時計回りの渦(低気圧性)、青(rot<0)は時計回り(高気圧性)。"
                "発散を表示すると、吹き込む所(div<0)と吹き出す所(div>0)がわかる。"
                "陸の上は地形の影響で風が乱れるので、海上の方が渦の形がはっきりする。")

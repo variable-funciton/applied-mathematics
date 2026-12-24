@@ -95,12 +95,6 @@ def dot(a, b):
     return sum(x * y for x, y in zip(a, b))
 
 
-def frac_root(p, N):
-    """p / √N を簡単にした形(有理化)"""
-    from topics.ex_core import tex_frac_root
-    return tex_frac_root(p, N, N)
-
-
 GRAD_HINTS = [r"$\nabla f=\left(\dfrac{\partial f}{\partial x},\ \dfrac{\partial f}{\partial y},\ \dfrac{\partial f}{\partial z}\right)$。",
               r"$x$ で偏微分するときは、$y,\ z$ を定数とみなす(消さずに残す)。"]
 

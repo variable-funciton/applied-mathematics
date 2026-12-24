@@ -198,7 +198,7 @@ CF = {
 }
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def conv_laplace(fn, gn, s, T=40.0, n=2 ** 17):
     """(f*g)(t) を FFT で 0 ≤ t ≤ T まで計算し, その数値ラプラス変換を返す(検算用)。
     区間の端での打ち切り誤差は e^{-sT} 程度で, 表示の桁より十分小さい"""

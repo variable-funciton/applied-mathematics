@@ -9,7 +9,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, GRAY, layout
+from common import C1, C2, C3, GRAY, layout, show
 from topics.player import player
 
 PI = np.pi
@@ -255,7 +255,7 @@ def _heat():
         st.caption(f"数値解と厳密解の差の最大値($t>0$):${_sci(err)}$"
                    "(格子 $101$ 点, クランク・ニコルソン法。とがった初期値ほど, はじめの差が大きい)")
     with st.expander("時空間図(横:位置 x, 縦:時刻 t, 色:温度)", expanded=False):
-        st.plotly_chart(xt_diagram(x, ts, snaps, "温度の時空間図"), width="stretch", key="hs_xt")
+        show(xt_diagram(x, ts, snaps, "温度の時空間図"), key="hs_xt")
     with st.expander("土木・建築での見かた"):
         st.markdown(
             "- **断熱**の境界は「熱が出入りしない面」。外壁の断熱材や, 地盤の深い所のモデルになる。\n"
@@ -363,7 +363,7 @@ def _wave():
     if bc == "FORCE":
         ic, vel, x0, k = "静止(変位なし)", False, 0.5, 1
         A = 1.0
-        freq = c2.slider("揺らす振動数 f", 0.05, 1.5, round(f1, 2), 0.01, key="ws_f")
+        freq = c2.slider("揺らす振動数 f", 0.05, 1.5, round(f1, 2), 0.01, key=f"ws_f_{c}")
         c2.caption(f"この条件の1次固有振動数は $f_1=c/4={f1:.3f}$(周期 $4/c$)。"
                    f"$f$ を $f_1$ や $3f_1={3 * f1:.3f}$ に近づけると**共振**して揺れが大きくなる。")
     else:
@@ -403,8 +403,7 @@ def _wave():
                    "(格子 $401$ 点, クーラン数 $0.9$。とがった形ほど, 波の形が少しずつくずれる=数値分散)")
     with st.expander("時空間図(横:位置 x, 縦:時刻 t, 色:変位)", expanded=True):
         st.caption("山の進む道すじが斜めの線になる。傾きが波の速さ, 端で折り返すのが反射。")
-        st.plotly_chart(xt_diagram(x, ts, snaps, "変位の時空間図", colorscale="PuOr", zmid=0),
-                        width="stretch", key="ws_xt")
+        show(xt_diagram(x, ts, snaps, "変位の時空間図", colorscale="PuOr", zmid=0), key="ws_xt")
     with st.expander("土木・建築での見かた"):
         st.markdown(
             "- **左端固定・右端自由**は, 硬い基盤の上にのった表層地盤(上面が地表で自由)や, 根元を固定した建物の"

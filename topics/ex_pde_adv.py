@@ -2,7 +2,6 @@
 
 試験向けに計算が単純になる数値を選ぶ。
 """
-import math
 from fractions import Fraction
 
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, sqrt_parts, tex_fr

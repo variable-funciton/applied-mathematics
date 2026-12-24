@@ -44,15 +44,6 @@ def haar_full(x):
     return a, ds
 
 
-def haar_inverse(a, ds):
-    a = np.asarray(a, dtype=float)
-    for d in ds:
-        out = np.empty(2 * len(a))
-        out[0::2], out[1::2] = a + d, a - d
-        a = out
-    return a
-
-
 def proj(x, j):
     """P_j f:幅 2^{−j} の区間ごとの平均(V_j への射影)"""
     return np.repeat(np.asarray(x, float).reshape(2 ** j, -1).mean(axis=1), len(x) // 2 ** j)

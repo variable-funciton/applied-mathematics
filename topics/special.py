@@ -5,7 +5,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, C3, C4, GRAY, fold, layout, show, trapz
 
 
 def _fr(P, Q):
@@ -352,7 +352,8 @@ def tab_reflection():
         show(fig)
 
     st.subheader("5. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1729〜1730 | オイラー(L. Euler)がゴールドバッハへの手紙で, 階乗を整数でない数に広げる式(のちのガンマ関数)を示す |
