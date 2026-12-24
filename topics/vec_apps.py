@@ -9,7 +9,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, quiver
+from common import C1, C2, C3, C4, GRAY, layout, quiver, show
 
 
 def examples(key, items):
@@ -40,12 +40,6 @@ def circle_flux(Ex, Ey, cx, cy, R, n=4000):
     th = np.linspace(0, 2 * np.pi, n + 1)[:-1]
     x, y = cx + R * np.cos(th), cy + R * np.sin(th)
     return float(np.sum(Ex(x, y) * np.cos(th) + Ey(x, y) * np.sin(th)) * R * 2 * np.pi / n)
-
-
-def circle_circulation(Ex, Ey, cx, cy, R, n=4000):
-    th = np.linspace(0, 2 * np.pi, n + 1)[:-1]
-    x, y = cx + R * np.cos(th), cy + R * np.sin(th)
-    return float(np.sum(-Ex(x, y) * np.sin(th) + Ey(x, y) * np.cos(th)) * R * 2 * np.pi / n)
 
 
 # ============================================================
@@ -94,7 +88,7 @@ def tab_mech():
     layout(fig, height=480, equal=True, xlab="x", ylab="y", xrange=(-0.3, 2.3), yrange=(-0.3, 2.3))
     a, b = st.columns([3, 2])
     with a:
-        st.plotly_chart(fig, width="stretch", key="mech_fig")
+        show(fig, key="mech_fig")
     with b:
         st.markdown("**仕事 $W$(数値計算)**")
         st.markdown("\n".join(f"- {nm}: **{W:.4f}**" for nm, W in rows))
@@ -190,7 +184,7 @@ def tab_elec():
     inside = sum(q for q, a, b in charges if math.hypot(a - cx, b - cy) < R)
     A, B = st.columns([3, 2])
     with A:
-        st.plotly_chart(fig, width="stretch", key="el_fig")
+        show(fig, key="el_fig")
     with B:
         if flux is None:
             st.warning("円が電荷の上を通っている。少し動かそう。")
@@ -270,7 +264,7 @@ def tab_chem():
     dmdt = -M * R * R / (4 * D * t * t) * math.exp(-R * R / (4 * D * t))
     A, B = st.columns([3, 2])
     with A:
-        st.plotly_chart(fig, width="stretch", key="ch_fig")
+        show(fig, key="ch_fig")
     with B:
         st.metric("円の内側の物質量", f"{inside:.4f}")
         st.metric("外へ出る流束 ∫_C J·n ds(数値)", f"{flux:.4f}")
@@ -366,7 +360,7 @@ def tab_city():
     slope = math.hypot(hx, hy)
     A, B = st.columns([3, 2])
     with A:
-        st.plotly_chart(fig, width="stretch", key="ct_fig")
+        show(fig, key="ct_fig")
     with B:
         st.metric("標高 h", f"{float(terrain(np.array(x0), np.array(y0))):.1f} m")
         st.metric("勾配の大きさ |∇h|", f"{slope:.4f}")

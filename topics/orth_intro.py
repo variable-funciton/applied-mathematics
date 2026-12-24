@@ -3,7 +3,6 @@
 1. では y = Σ a_k x^k を代入して係数の漸化式を作り, 漸化式が途中で 0 になると多項式解が現れることを見る。
 2. では 1, x, x², … を重みつき内積で直交化すると, ルジャンドル・チェビシェフ・エルミート・ラゲールの多項式が出てくることを見る。
 """
-from fractions import Fraction
 
 import numpy as np
 import plotly.graph_objects as go
@@ -77,7 +76,7 @@ def rhs(name, par):
     return lambda x, y: [y[1], (2 * x * y[1] - par * (par + 1) * y[0]) / (1 - x * x)]
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def numeric_solution(name, a0, a1, par, lo, hi):
     """x = 0 から左右に数値計算(参照用)"""
     order = EQS[name][2]

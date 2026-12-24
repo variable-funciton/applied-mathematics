@@ -8,7 +8,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, fold, layout, show
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 
@@ -117,7 +117,8 @@ def tab_wave_heat_intro():
     st.caption("2次元・3次元では $u_{xx}$ が $\\Delta u=u_{xx}+u_{yy}+u_{zz}$(ラプラシアン)に変わる。時間変化しない状態では $\\Delta u=0$(ラプラス方程式, 次のページ)。")
 
     st.subheader("4. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1713 | テイラー(B. Taylor)が, 弦が一定時間に振動する回数(振動数)を求める問題を論じる |
@@ -229,7 +230,8 @@ def tab_laplace_intro():
     st.markdown("連続の場合も同じで, 調和関数は**平均値の性質**「円の中心の値 = 円周上の平均」をもつ(発展. ラプラス方程式 のページで確かめられる)。")
 
     st.subheader("4. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 18世紀半ば | オイラーとダランベールの流体力学や複素関数の研究に, この方程式が現れる |

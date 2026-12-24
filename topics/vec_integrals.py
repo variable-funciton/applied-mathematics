@@ -305,7 +305,7 @@ GF = {
 
 def tab_gauss():
     st.info("閉曲面から出ていく流束 = 内部の湧き出し(div)の合計。"
-            "小さな球で割ると、**div は「単位体積あたりの湧き出し量」**であることがわかる。")
+            "小さな球で割ると、**div は単位体積あたりの湧き出し量**であることがわかる。")
     st.latex(r"\iint_S\vec F\cdot\vec n\,dS=\iiint_V\nabla\cdot\vec F\,dV,\qquad "
              r"\nabla\cdot\vec F(P)=\lim_{V\to P}\frac{1}{|V|}\iint_S\vec F\cdot\vec n\,dS")
     st.caption("$S$ は立体 $V$ を囲む閉曲面, $\\vec n$ は $S$ の**外向き**の単位法線ベクトル。"
@@ -909,6 +909,16 @@ def tab_ellipse():
     st.caption("問題を解いて確かめるには、次の「演習(楕円の内部での光の反射)」へ。")
 
 
+def _close_ellipse_answer():
+    """問題が変わったら, 解答は閉じた状態に戻す"""
+    st.session_state["el_ans"] = False
+
+
+def _new_ellipse():
+    st.session_state["el_seed"] = st.session_state.get("el_seed", 1) + 1
+    _close_ellipse_answer()
+
+
 def tab_ellipse_exercise():
     """サンプル問題(乱数で数値を変える、図で確かめる)+ 4択の演習。数値はすべて整数で計算できる組だけ"""
     import random
@@ -920,9 +930,9 @@ def tab_ellipse_exercise():
     if "el_seed" not in st.session_state:
         st.session_state["el_seed"] = 1
     c1, c2 = st.columns([2, 1])
-    kind = c1.radio("楕円の種類", list(ELL_KINDS), format_func=ELL_KINDS.get, horizontal=True, key="el_kind")
-    if c2.button("新しい問題をつくる", key="el_new"):
-        st.session_state["el_seed"] += 1
+    kind = c1.radio("楕円の種類", list(ELL_KINDS), format_func=ELL_KINDS.get, horizontal=True, key="el_kind",
+                    on_change=_close_ellipse_answer)
+    c2.button("新しい問題をつくる", key="el_new", on_click=_new_ellipse)
     rng = random.Random(f"{kind}-{st.session_state['el_seed']}")
     e = ellipse_case(kind, rng.randrange(ellipse_count(kind)), rng.choice([1, -1]))
     st.markdown(ellipse_statement_md(e))

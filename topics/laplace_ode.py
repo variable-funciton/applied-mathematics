@@ -11,7 +11,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, C3, C4, GRAY, layout, show
 from topics.fourier_kernels import page_refs
 
 F = Fraction

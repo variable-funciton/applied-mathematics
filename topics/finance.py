@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.special import erfc
 
-from common import C1, C2, C3, C4, GRAY, animate, layout, show
+from common import C1, C2, GRAY, animate, fold, layout, show
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 
@@ -29,11 +29,6 @@ def bs_call(S, K, r, sigma, tau):
         d1 = (np.log(S / K) + (r + sigma ** 2 / 2) * tau) / (sigma * np.sqrt(tau))
     d2 = d1 - sigma * np.sqrt(tau)
     return S * ncdf(d1) - K * np.exp(-r * tau) * ncdf(d2)
-
-
-def bs_put(S, K, r, sigma, tau):
-    """プット = コール − S + K e^{−rτ}(プット・コール・パリティ)"""
-    return bs_call(S, K, r, sigma, tau) - np.asarray(S, dtype=float) + K * np.exp(-r * tau)
 
 
 def binom_one(S0, u, d, R, K, kind="call"):
@@ -196,7 +191,8 @@ def tab_black_scholes():
                 "- それでも, 値段を決める考え方(ゆらぎを打ち消す, 裁定がない)は広く使われ, モデルを改良する研究が続いている。")
 
     st.subheader("7. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1900 | バシュリエ(L. Bachelier)が博士論文「投機の理論」で株価をブラウン運動でモデル化し, オプションの値段を論じる(アインシュタインのブラウン運動の論文より5年早い) |

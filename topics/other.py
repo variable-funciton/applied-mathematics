@@ -4,7 +4,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, GRAY, layout, show
 
 PI = np.pi
 
@@ -32,62 +32,6 @@ TESTF = {
     "g(t) = e^{−(t−0.5)²}": (lambda t: np.exp(-(t - 0.5) ** 2), np.exp(-0.25)),
     "g(t) = 1/(1 + t²) + sin t": (lambda t: 1 / (1 + t ** 2) + np.sin(t), 1.0),
 }
-
-
-def tab_delta():
-    st.info("デルタ関数 δ(t) は「t = 0 にだけ集中した, 面積 1 のパルス」。普通の関数ではないが, "
-            "**面積 1 のまま幅を細くしていく関数の列**(モデル関数)の極限として扱える。")
-    st.latex(r"\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,dt=1,\qquad "
-             r"\lim_{\varepsilon\to0}\int_{-\infty}^{\infty}\delta_\varepsilon(t)\,g(t)\,dt=g(0),\qquad "
-             r"\mathcal F[\delta_\varepsilon](\omega)\to1")
-    c1, c2, c3 = st.columns(3)
-    name = c1.selectbox("モデル関数", list(DELTA), key="dl_m")
-    gname = c2.selectbox("試験関数 g", list(TESTF), key="dl_g")
-    eps = c3.slider("ε", 0.02, 1.0, 0.3, 0.01, key="dl_e")
-    D = DELTA[name]
-    g, g0 = TESTF[gname]
-    st.latex(D["tex"] + r",\qquad \mathcal F[\delta_\varepsilon]=" + D["Ftex"])
-
-    t = np.linspace(-60, 60, 600001)
-    dv = D["d"](t, eps)
-    area = float(trapz(dv, t))
-    pair = float(trapz(dv * g(t), t))
-    m1, m2, m3 = st.columns(3)
-    m1.metric("面積 ∫δ_ε dt", f"{area:.5f}")
-    m2.metric("∫δ_ε g dt", f"{pair:.5f}")
-    m3.metric("g(0)", f"{g0:.5f}")
-
-    cA, cB = st.columns(2)
-    with cA:
-        tp = np.linspace(-3, 3, 3001)
-        fig = go.Figure()
-        for e, op in ((1.0, 0.25), (0.5, 0.45)):
-            fig.add_trace(go.Scatter(x=tp, y=D["d"](tp, e), mode="lines", line=dict(color=GRAY, width=1),
-                                     opacity=op + 0.3, name=f"ε = {e:g}"))
-        fig.add_trace(go.Scatter(x=tp, y=D["d"](tp, eps), mode="lines", line=dict(color=C1, width=2.5),
-                                 name=f"ε = {eps:g}"))
-        layout(fig, title="δ_ε(t)", xlab="t", height=380, yrange=(-0.4 / eps, 1.2 / eps))
-        show(fig)
-    with cB:
-        w = np.linspace(-40, 40, 2001)
-        fig = go.Figure(go.Scatter(x=w, y=D["F"](w, eps), mode="lines", line=dict(color=C2, width=2.5),
-                                   name="F[δ_ε](ω)"))
-        fig.add_hline(y=1, line=dict(color=GRAY, dash="dash"), annotation_text="F[δ] = 1")
-        layout(fig, title="フーリエ変換(ε → 0 ですべての ω で 1 に)", xlab="ω", height=380, yrange=(-0.3, 1.2))
-        show(fig)
-    st.caption("ε を小さくすると, δ_ε は高く細くなり, ∫δ_ε g dt は g(0) に近づく。"
-               "δ はすべての周波数を同じ強さで含む(白色)。ガウス型は「⑤ 偏微分方程式」の熱核, "
-               "ローレンツ型は上半平面のポアソン核と同じ形。")
-    with st.expander("練習問題"):
-        st.markdown("**問1** $\\displaystyle\\int_{-\\infty}^{\\infty}\\delta(t-2)(t^2+1)\\,dt$, "
-                    "$\\mathcal L[\\delta(t-3)]$ を求めよ。")
-        st.markdown("**問2** 単位ステップ関数 U(t) の導関数が δ(t) と考えられる理由を, モデル関数で説明せよ。")
-        if st.toggle("解答・解説を表示", key="pr_other_80"):
-            st.markdown("**答1**")
-            st.latex(r"2^2+1=5,\qquad e^{-3s}")
-            st.markdown("**答2**")
-            st.write("矩形モデル δ_ε の積分 $\\int_{-\\infty}^t\\delta_\\varepsilon$ は, 幅 ε で 0 から 1 へ直線的に上がる関数。"
-                     "ε → 0 で U(t) になる。")
 
 
 # ============================================================

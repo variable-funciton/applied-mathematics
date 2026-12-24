@@ -14,7 +14,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from scipy.special import j1
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, GRAY, layout, show
 from topics.fourier_kernels import page_refs
 
 PI = np.pi
@@ -77,7 +77,7 @@ def ramlak(n, ds):
     return h
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def reconstruct(name, n_theta, filtered=True, ns=321, smax=1.5):
     ells = PHANTOMS[name]
     th = np.arange(n_theta) * PI / n_theta

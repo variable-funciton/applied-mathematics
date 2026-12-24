@@ -75,10 +75,6 @@ def beta_exact(p, q):
     return Num(num.r / gs.r, 1, k)
 
 
-def gamma_f(x):
-    return math.gamma(float(x))
-
-
 def beta_f(p, q):
     return math.exp(math.lgamma(float(p)) + math.lgamma(float(q)) - math.lgamma(float(p) + float(q)))
 

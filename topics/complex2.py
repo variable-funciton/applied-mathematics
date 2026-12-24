@@ -5,7 +5,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, arrow, fmt_c, layout, show, trapz
+from common import C1, C2, C3, C4, GRAY, arrow, fmt_c, layout, show
 from topics import hyperbolic
 
 PI = np.pi

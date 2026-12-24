@@ -8,7 +8,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, C4, GRAY, fold, layout, show
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 
@@ -38,11 +38,6 @@ def radial_potential(kind, a, r, n=4000):
     outer = I1[-1] - np.interp(rc, s, I1)    # ∫_r^a f t dt
     rr = np.maximum(r, 1e-12)
     return m / rr + outer, m / rr ** 2, I2[-1]
-
-
-def ball_potential(r, a, rho0=1.0):
-    r = np.asarray(r, dtype=float)
-    return np.where(r <= a, rho0 * (3 * a * a - r * r) / 6, rho0 * a ** 3 / (3 * np.maximum(r, 1e-12)))
 
 
 def fund(n, r):
@@ -131,7 +126,8 @@ def tab_newton_potential():
                "「ポアソン方程式の解は $f$ より2階分なめらか」という事実を精密に述べたもので, 特異積分作用素の理論の出発点になった。")
 
     st.subheader("6. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1687 | ニュートン(I. Newton)が『プリンキピア』で万有引力の法則を述べ, 球対称な物体は外部に対して中心の1点と同じ引力を及ぼすこと(殻の定理)を幾何学的に証明する |

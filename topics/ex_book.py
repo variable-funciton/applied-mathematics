@@ -8,7 +8,6 @@
 書籍の問題・数値は写さず, 題材の目安にだけ使った。単元外の定義(複素インピーダンス, 非圧縮性, 特性曲線など)は問題文で説明する。
 各選択肢の value・meta は自動テスト用。
 """
-import math
 from fractions import Fraction
 
 from topics.ex_core import Choice, Problem, ProblemType, Retry, sqrt_parts, tex_frac_root, tex_fr

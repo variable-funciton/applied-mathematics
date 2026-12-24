@@ -7,7 +7,7 @@ import streamlit as st
 from scipy.integrate import quad
 from scipy.special import gamma
 
-from common import C1, C2, C3, C4, GRAY, layout, show
+from common import C1, C2, C3, GRAY, fold, layout, show
 
 PI = math.pi
 
@@ -124,7 +124,8 @@ def tab_sin_product():
     st.caption(f"確認:ウォリスの積を $n\\le 2000$ まで掛けると ${wp[-1]:.6f}$, $\\frac\\pi2\\approx{PI / 2:.6f}$。")
 
     st.subheader("5. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1650 | メンゴリ(P. Mengoli)が $\sum\frac1{n^2}$ の値を問う |
@@ -170,7 +171,7 @@ FA_FUNCS = {  # 名前: (TeX, 関数, 1回積分, 2回積分)
 }
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def rl_integral(name, alpha, xs):
     """リーマン・リュービル積分 I^α f(x) を quad(weight='alg')で数値計算する"""
     f = FA_FUNCS[name][1]
@@ -182,10 +183,6 @@ def rl_integral(name, alpha, xs):
         v, _ = quad(lambda t: float(f(np.array(t))), 0, x, weight="alg", wvar=(0, alpha - 1))
         out.append(v / gamma(alpha))
     return np.array(out)
-
-
-def power_tex(c_tex, p_tex):
-    return rf"{c_tex}\,x^{{{p_tex}}}"
 
 
 def tab_abel():
@@ -284,7 +281,8 @@ def tab_abel():
 """)
 
     st.subheader("6. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1673 | ホイヘンス(C. Huygens)が『振子時計』で, サイクロイドが等時曲線であることを示す |

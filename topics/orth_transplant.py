@@ -77,7 +77,7 @@ def economize(N, m):
     return trim(q), c
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=2)
 def legendre_fn_matrix(N, M):
     """θ の格子(中点)と正規直交なルジャンドル関数 ψ_n^{1/2}(θ) = √((2n+1)/2) P_n(cos θ) √(sin θ), n < N"""
     th = (np.arange(M) + 0.5) * np.pi / M
@@ -116,13 +116,18 @@ def transplant(gname, N=200, M=20000):
 @st.cache_data(show_spinner=False)
 def delta_norms(ns, ps):
     """1項だけを取り出す作用素 Δ_n f = (2n+1)/2 (f, P_n) P_n の L^p ノルム = (2n+1)/2 ‖P_n‖_p ‖P_n‖_{p'}"""
-    x, w = np.polynomial.legendre.leggauss(3000)
-    out = {}
-    for p in ps:
-        q = p / (p - 1)
-        out[p] = [(2 * n + 1) / 2 * np.sum(w * np.abs(p_eval("legendre", n, x)) ** p) ** (1 / p) * np.sum(w * np.abs(p_eval("legendre", n, x)) ** q) ** (1 / q)
-                  for n in ns]
-    return out
+    M = 40000                                      # x = cosθ と置換して, θ の中点公式で積分する
+    th = (np.arange(M) + 0.5) * np.pi / M
+    x, w = np.cos(th), np.sin(th) * np.pi / M
+    absP, p0, p1 = {}, np.ones(M), x               # |P_n| を漸化式で一度だけ計算する
+    for n in range(1, max(ns) + 1):
+        if n in ns:
+            absP[n] = np.abs(p1)
+        p0, p1 = p1, ((2 * n + 1) * x * p1 - n * p0) / (n + 1)
+
+    def norm(n, p):
+        return float(np.sum(w * absP[n] ** p)) ** (1 / p)
+    return {p: [(2 * n + 1) / 2 * norm(n, p) * norm(n, p / (p - 1)) for n in ns] for p in ps}
 
 
 # ------------------------------------------------------------
@@ -145,7 +150,7 @@ def tab_transplant():
     st.markdown("$x=\\cos\\theta$ と置くと, 区間 $[-1,1]$ の関数 $f(x)$ は $F(\\theta)=f(\\cos\\theta)$ という**偶関数で周期 $2\\pi$ の関数**に移る。")
     st.latex(r"\cos n\theta\ \longleftrightarrow\ T_n(x),\qquad \frac{\sin(n+1)\theta}{\sin\theta}\ \longleftrightarrow\ U_n(x)\ (\text{第2種}),\qquad d\theta=-\frac{dx}{\sqrt{1-x^2}}")
     st.markdown("重みも一緒に移り, $T_n$ は $\\dfrac1{\\sqrt{1-x^2}}$, $U_n$ は $\\sqrt{1-x^2}$ の重みで直交する。"
-                "**チェビシェフ係数 = $F(\\theta)$ のフーリエ余弦係数**であり, チェビシェフ点 $x_k=\\cos\\dfrac{(2k+1)\\pi}{2M}$ での値から**離散コサイン変換(DCT)**で速く計算できる。")
+                "**チェビシェフ係数 = $F(\\theta)$ のフーリエ余弦係数**であり, チェビシェフ点 $x_k=\\cos\\dfrac{(2k+1)\\pi}{2M}$ での値から**離散コサイン変換**(DCT)で速く計算できる。")
     c = st.columns([1, 2])
     fname = c[0].selectbox("関数 f(x)", list(FUN), key="otp_f")
     f, ftex = FUN[fname]

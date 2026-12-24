@@ -9,6 +9,8 @@ import zipfile
 
 import streamlit as st
 
+from common import show
+
 from topics import ex_control, ex_ztrans, ex_complex, ex_bromwich
 from topics import ex_ch1, ex_ch2, ex_ch3, ex_dft, ex_fourier, ex_gradient, ex_lp, ex_hilbert, ex_multiplier, ex_wavelet, ex_wavelet_image, ex_laplace, ex_finance, ex_distribution, ex_orth, ex_lode, ex_newton, ex_pde_adv, ex_pde_sep, ex_pfrac, ex_rodrigues, ex_special
 from topics import admin_security as sec
@@ -348,7 +350,7 @@ def tab():
             st.markdown(punct(f"**{i}.** {it.intro}　({it.points}点)"))
             if it.figure is not None:
                 from topics.ex_fig import plotly_fig
-                st.plotly_chart(plotly_fig(it.figure, height=320), width="stretch", key=f"exam_fig_{seed}_{i}")
+                show(plotly_fig(it.figure, height=320), key=f"exam_fig_{seed}_{i}")
             if len(it.parts) > 1 or it.parts[0].statement:
                 for j, p in enumerate(it.parts, 1):
                     st.markdown(punct(f"({j}) {p.statement}　({p.points}点)"))
@@ -362,7 +364,7 @@ def tab():
                         st.markdown(punct(s))
                 if it.answer_figure is not None:
                     from topics.ex_fig import plotly_fig
-                    st.plotly_chart(plotly_fig(it.answer_figure, height=320), width="stretch", key=f"exam_afig_{seed}_{i}")
+                    show(plotly_fig(it.answer_figure, height=320), key=f"exam_afig_{seed}_{i}")
     st.download_button("LaTeX 一式をダウンロード(.zip)", exam_zip(items, title, seed),
                        file_name=f"試験問題_{seed}.zip", mime="application/zip", key="exam_dl",
                        on_click=sec.watch_check, args=(texs, titles, "ダウンロード"))

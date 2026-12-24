@@ -5,7 +5,7 @@
 from fractions import Fraction
 
 from topics.ex_core import Choice, ExamItem, Part, Problem, ProblemType, Retry, render, term_key
-from topics.laplace_ode import char_roots, e_t, fr, general_tex, particular, ssum, trig
+from topics.laplace_ode import char_roots, e_t, general_tex, particular, ssum, trig
 
 F = Fraction
 

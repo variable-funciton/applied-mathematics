@@ -3,7 +3,6 @@
 規約:X_k = Σ_{n=0}^{N−1} x_n W^{kn}, W = e^{−2πi/N},  x_n = (1/N) Σ_k X_k W^{−kn}。
 N = 4 では W = −i なので, 整数のデータの DFT はガウス整数(a + bi, a, b は整数)になる。
 """
-import math
 
 import numpy as np
 

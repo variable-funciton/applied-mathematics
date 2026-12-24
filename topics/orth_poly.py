@@ -11,10 +11,10 @@ import streamlit as st
 from scipy.interpolate import BarycentricInterpolator
 from scipy.special import eval_genlaguerre
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, C3, C4, GRAY, fold, layout, show, trapz
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
-from topics.orth_core import POLY, WEIGHTS, hermite_functions, inner, laguerre_functions, norm2, p_eval, p_tex
+from topics.orth_core import POLY, WEIGHTS, hermite_functions, inner, laguerre_functions, p_eval, p_tex
 
 COLS = [C1, C2, C3, C4, GRAY, "#8e44ad", "#16a085", "#d35400"]
 SYM = {"legendre": "P", "chebyshev": "T", "hermite": "H", "laguerre": "L"}
@@ -256,7 +256,8 @@ def tab_legendre():
 """)
 
     st.subheader("7. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1780年代 | ルジャンドル(A.-M. Legendre)が回転楕円体の引力や惑星の形の研究で, 距離の逆数の展開の係数として導入 |
@@ -368,7 +369,8 @@ def tab_chebyshev():
 """)
 
     st.subheader("7. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1854 | チェビシェフ(P. L. Chebyshev)が論文「平行四辺形と呼ばれる機構の理論」で, $0$ からのずれが最小の多項式として導入(回転運動を直線運動に変えるリンク機構の研究から) |
@@ -461,7 +463,8 @@ def tab_hermite():
 """)
 
     st.subheader("7. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1810 | ラプラス(P.-S. Laplace)が, 今とは見分けにくい形で扱う |
@@ -555,7 +558,8 @@ def tab_laguerre():
 """)
 
     st.subheader("7. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1879 | ラゲール(E. Laguerre)が積分 $\int_x^\infty\frac{e^{-x}}{x}dx$ を連分数で近似する研究で導入し, 直交性を示す |

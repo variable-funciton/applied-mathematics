@@ -1,4 +1,7 @@
 """全分野で共通に使う描画・数値計算の部品"""
+import math
+import re
+
 import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
@@ -36,8 +39,120 @@ def layout(fig, title=None, height=420, equal=False, xlab=None, ylab=None,
     return fig
 
 
-def show(fig):
-    st.plotly_chart(fig, width="stretch")
+# ------------------------------------------------------------
+# スマートフォンでの表示
+# ------------------------------------------------------------
+PHONE_W = 305               # スマートフォンで, 図の題名の1行に使う幅(px)
+
+
+def is_phone():
+    """スマートフォンからの閲覧かどうか(ブラウザが送る User-Agent で判定。わからなければ False)"""
+    try:
+        ua = st.context.headers.get("User-Agent")
+    except Exception:                       # 画面の外(テストなど)で呼ばれたとき
+        return False
+    return isinstance(ua, str) and "Mobi" in ua
+
+
+def text_width(s, size):
+    """文字列のおよその幅(px)。全角は size, 半角は 0.56 size とみなす"""
+    return sum(1.0 if ord(c) > 0x2E7F else 0.56 for c in re.sub(r"<[^>]*>", "", s)) * size
+
+
+def wrap_title(text, size=14, width=PHONE_W):
+    """図の題名を width px ごとに折り返した行のリスト(<sub> などのタグがあるときは折り返さない)"""
+    text = re.sub(r"</?b>", "", text)
+    if re.search(r"<(i|su[bp])", text):
+        return [text]
+    lines = []
+    for part in re.split(r"<br\s*/?>", text):
+        cur = ""
+        for ch in part:
+            if cur and text_width(cur + ch, size) > width:
+                lines.append(cur)
+                cur = ch.strip()
+            else:
+                cur += ch
+        lines.append(cur)
+    return lines
+
+
+def legend_rows(names, grouped, width=285):
+    """横に並べた凡例のおよその行数。Plotly は, ふつうは列をそろえ, legendgroup があるときは左から順に詰めて並べる"""
+    w = [text_width(n, 12) + 44 for n in names]
+    if not grouped:
+        return math.ceil(len(w) / max(1, int(width // max(w))))
+    rows, x = 1, 0.0
+    for v in w:
+        if x and x + v > width:
+            rows, x = rows + 1, 0.0
+        x += v
+    return rows
+
+
+def phone_layout(traces, L, changing=False):
+    """スマートフォン用に変えるレイアウトの項目を返す。
+    上から「題名(折り返す) → 図 → 横軸の名前 → 再生のスライダー → ボタン → 凡例」の順に並べ, 重ならないようにする。
+    traces:[(type, name, showlegend, legendgroup), ...], L:今のレイアウト(dict),
+    changing:題名がコマごとに変わる図(行数が変わって図が上下に動かないよう, 余裕をみた行数を確保する)"""
+    kinds = [t or "scatter" for t, *_ in traces]
+    is3d = any(k in ("scatter3d", "surface", "cone", "mesh3d", "isosurface", "volume", "streamtube") for k in kinds)
+    title = (L.get("title") or {}).get("text") or ""
+    lines = wrap_title(title) if title else []
+    nline = len(lines)
+    if changing and lines:
+        nline = max(nline, math.ceil(text_width(title, 14) * 1.2 / PHONE_W))
+    names = [n for _, n, s, _ in traces if n and s is not False]
+    legend = L.get("showlegend") is not False and len(names) > (0 if L.get("showlegend") else 1)
+    rows = legend_rows(names, grouped=any(g for *_, g in traces)) if legend else 0
+    h = L.get("height") or 450
+    plot_h = min(max(h - 60, 240), 340) if is3d else min(max(h - 90, 170), 300)
+    top = 14 + 19 * nline if nline else (6 if is3d else 22)
+    xtitle = ((L.get("xaxis") or {}).get("title") or {}).get("text")
+    below = 4 if is3d else (62 if xtitle else 38)          # 図の下端から, 次に置くものまでの距離
+    out = {}
+    if L.get("sliders"):
+        out["sliders"] = [{**s, "x": 0, "len": 1, "y": 0, "yanchor": "top", "pad": {"t": below - 6}} for s in L["sliders"]]
+        below += 78
+    if L.get("updatemenus"):
+        out["updatemenus"] = [{**u, "x": 0, "xanchor": "left", "y": 0, "yanchor": "top", "pad": {"t": below}}
+                              for u in L["updatemenus"]]
+        below += 46
+    bottom = below + 19 * rows + 8
+    left = (L.get("margin") or {}).get("l")
+    out.update(height=plot_h + top + bottom,
+               margin=dict(t=top, b=bottom, l=0 if is3d else min(45 if left is None else left, 45), r=0 if is3d else 12))
+    if lines:
+        out["title"] = dict(text="<br>".join(lines), font=dict(size=14), x=0, xref="container", xanchor="left",
+                            y=1, yref="container", yanchor="top", pad=dict(t=8, l=4))
+    if legend:
+        out["legend"] = dict(orientation="h", x=0, xanchor="left", y=-below / plot_h, yanchor="top", font=dict(size=12))
+    if not is3d and all(not k.startswith("scattergeo") for k in kinds):
+        out["dragmode"] = False                            # 図の上で指を動かしても, ページをスクロールできる
+    return out
+
+
+NAMED = ("scatter", "bar", "scatter3d", "scatterpolar", "barpolar", "cone", "surface", "mesh3d")
+
+
+def fit(fig, changing=False):
+    """表示の直前の調整:名前のない系列を凡例から外し, スマートフォンなら配置を変える"""
+    for t in fig.data:
+        if not t.name and t.type in NAMED:                 # そのままだと, 空白や「trace 0」が凡例に出る
+            t.showlegend = False
+    if is_phone():
+        fig.update_layout(**phone_layout([(t.type, t.name, t.showlegend, getattr(t, "legendgroup", None)) for t in fig.data],
+                                         fig.layout.to_plotly_json(), changing))
+    return fig
+
+
+def show(fig, key=None):
+    st.plotly_chart(fit(fig), width="stretch", key=key)
+
+
+def fold(label):
+    """PC では開いた状態, スマートフォンでは閉じた状態で始まる折りたたみ"""
+    return st.expander(label, expanded=not is_phone())
 
 
 def quiver(X, Y, U, V, length=0.25, normalize=True, color=C1, name="ベクトル場",
@@ -182,12 +297,6 @@ def cones(X, Y, Z, U, V, W, size=0.5, colorscale="Viridis", name="F"):
     return go.Cone(x=np.ravel(X), y=np.ravel(Y), z=np.ravel(Z), u=np.ravel(U), v=np.ravel(V),
                    w=np.ravel(W), sizemode="scaled", sizeref=size, anchor="tail",
                    colorscale=colorscale, showscale=False, name=name, hoverinfo="skip")
-
-
-def laplace_num(g, s, T=60.0, n=60001):
-    """数値ラプラス変換 ∫_0^T g(t) e^{-st} dt(g は配列を受け取る関数)"""
-    t = np.linspace(0, T, n)
-    return trapz(g(t) * np.exp(-s * t), t)
 
 
 def vec_tex(v, d=3):

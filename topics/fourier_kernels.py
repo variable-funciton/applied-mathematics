@@ -5,7 +5,6 @@
 
 合成積は第1章4節と同じ (f*g)(x) = (1/2π)∫_{−π}^{π} f(x−t) g(t) dt。
 """
-import math
 
 import numpy as np
 import plotly.graph_objects as go
@@ -88,7 +87,7 @@ def kernel_stats(v, d):
     return mean(v), mean(np.abs(v)), mean(np.where(np.abs(XG) >= d, np.abs(v), 0.0))
 
 
-@st.cache_data
+@st.cache_data(max_entries=64)
 def stats_curve(name, d, kmax=60):
     fn, par, _, _ = KERNELS[name]
     return np.array([kernel_stats(fn(par(k)), d) for k in range(1, kmax + 1)])

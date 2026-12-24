@@ -36,7 +36,7 @@ def fourier_basis(N, x):
     return np.array(out)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def approximations(fname, N):
     """同じ係数の数 N で近似した結果(格子 x 上の値)"""
     f = TEST[fname][0]

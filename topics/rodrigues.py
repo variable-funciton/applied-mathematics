@@ -10,8 +10,8 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, arrow3d, layout3d
-from topics.player import player
+from common import C1, C2, C3, C4, GRAY, arrow3d, fold, layout3d, show
+from topics.player import _fragment, player
 from topics.vec_apps import examples
 
 
@@ -20,14 +20,6 @@ def rodrigues(v, k, th):
     v, k = np.asarray(v, float), np.asarray(k, float)
     k = k / np.linalg.norm(k)
     return v * math.cos(th) + np.cross(k, v) * math.sin(th) + k * np.dot(k, v) * (1 - math.cos(th))
-
-
-def rot_matrix(k, th):
-    """R = I + sinθ K + (1 − cosθ) K²(K は k× を表す交代行列)"""
-    k = np.asarray(k, float)
-    k = k / np.linalg.norm(k)
-    K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
-    return np.eye(3) + math.sin(th) * K + (1 - math.cos(th)) * K @ K
 
 
 # ------------------------------------------------------------
@@ -189,7 +181,7 @@ def _step(text_fn, fig, key):
     with a:
         text_fn()
     with b:
-        st.plotly_chart(fig, width="stretch", key=key)
+        show(fig, key=key)
 
 
 def _derivation():
@@ -245,7 +237,6 @@ def _derivation():
     _step(t4, fig_step4(), "rg_d4")
 
     def t5():
-        st.markdown("**(v) 行列の形にする**")
         st.markdown(
             "ベクトル三重積の公式 $\\vec a\\times(\\vec b\\times\\vec c)=(\\vec a\\cdot\\vec c)\\vec b-(\\vec a\\cdot\\vec b)\\vec c$ で "
             "$\\vec a=\\vec b=\\vec k,\\ \\vec c=\\vec v$ とすると")
@@ -264,7 +255,8 @@ def _derivation():
         st.latex(r"R=I+\sin\theta\,K+(1-\cos\theta)K^2")
         st.caption("$\\vec k=(0,0,1)$ とすると、$xy$ 平面の回転行列 $\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix}$ に戻る(例題1)。"
                    "$R$ の第 $j$ 列は、基本ベクトル $\\vec e_j$(縦ベクトル)を回転させたもの。")
-    _step(t5, fig_step5(), "rg_d5")
+    with fold("(v) 行列の形にする($R=I+\\sin\\theta\\,K+(1-\\cos\\theta)K^2$)"):
+        _step(t5, fig_step5(), "rg_d5")
 
 
 AXES = {"z 軸 (0, 0, 1)": (0, 0, 1), "x 軸 (1, 0, 0)": (1, 0, 0), "(1, 1, 1)/√3": (1, 1, 1),
@@ -310,7 +302,8 @@ def _figure(v, k, th, deg):
     return fig, vp
 
 
-def _interactive():
+@_fragment
+def _interactive():                          # スライダーを動かしても, 導出の図は描き直さない
     st.subheader("3. 動かして確かめる")
     c1, c2 = st.columns([1, 1])
     with c1:
@@ -336,7 +329,7 @@ def _interactive():
     def draw(i):
         return _figure(v, k, math.radians(degs[i]), degs[i])[0]
 
-    player("rodrigues", labels, draw)
+    player("rodrigues", labels, draw, "回転角(再生のあとで動かすと、その角度で確かめられる)")
     st.caption("回転しても長さは変わらない(|v′| = |v|)。回転行列 R は直交行列(RᵀR = I, det R = 1)。")
 
 

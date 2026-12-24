@@ -3,7 +3,7 @@ import numpy as np
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import C1, C2, C3, C4, GRAY, arrow3d, layout, layout3d, show, trapz, vec_tex
+from common import C1, C2, C3, C4, GRAY, arrow3d, layout3d, show, trapz, vec_tex
 from topics.ex_core import tex_frac_root, tex_root
 
 PI = np.pi
@@ -66,12 +66,14 @@ def tab_products():
                 "(= $\\vec a,\\vec b$ が作る平行四辺形の面積)")
     st.divider()
     st.markdown("**ベクトル a, b の成分を動かして確かめる**")
-    c = st.columns(6)
+    ca, cb = st.columns(2)                       # row3_:スマートフォンでも3つ横に並べる(app.py の CSS)
+    c = ca.container(key="row3_vp_a").columns(3) + cb.container(key="row3_vp_b").columns(3)
     a = np.array([c[i].slider(f"a{i + 1}", -3, 3, v, key=f"vp_a{i}") for i, v in enumerate((2, 1, 0))], float)
     b = np.array([c[i + 3].slider(f"b{i + 1}", -3, 3, v, key=f"vp_b{i}") for i, v in enumerate((1, 2, 1))], float)
     use_c = st.checkbox("3つ目のベクトル c を加えて、スカラー三重積(平行六面体の体積)も見る", key="vp_usec")
     if use_c:
-        cc = st.columns(3)
+        with st.container(key="row3_vpc"):
+            cc = st.columns(3)
         cv = np.array([cc[i].slider(f"c{i + 1}", -3, 3, v, key=f"vp_c{i}") for i, v in enumerate((0, 0, 2))], float)
 
     dot = float(a @ b)

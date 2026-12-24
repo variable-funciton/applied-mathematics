@@ -10,7 +10,7 @@ import streamlit as st
 from scipy.integrate import quad
 from scipy.special import dawsn
 
-from common import C1, C2, C3, C4, GRAY, layout, show, trapz
+from common import C1, C2, GRAY, fold, layout, show, trapz
 from topics.fourier_apps import refs
 from topics.fourier_kernels import page_refs
 
@@ -92,7 +92,7 @@ def box_ratio(p):
     return (val / 2) ** (1 / p)
 
 
-@st.cache_data(show_spinner=False)
+@st.cache_data(show_spinner=False, max_entries=64)
 def bearing(fd, noise, seed=1):
     """軸受の傷を模した信号:周期 1/fd の衝撃が共振(600 Hz)を励起 + 雑音。包絡線とそのスペクトル"""
     n, T = 8192, 1.0
@@ -372,7 +372,8 @@ def tab_hilbert():
 
     # ---------------------------------------------------------------- 8
     st.subheader("8. 歴史")
-    st.markdown(r"""
+    with fold("年表"):
+        st.markdown(r"""
 | 年 | できごと |
 |---|---|
 | 1904〜1905 ごろ | ヒルベルト(D. Hilbert)が, 正則関数の実部と虚部を結ぶ積分方程式(リーマンの問題)の研究の中で扱う |
