@@ -66,7 +66,7 @@ topics/             各節のページ(1節 = tab_○○() 関数1つ)
   ex_fig.py         演習の図(Web では Plotly, LaTeX では TikZ)
   player.py         時間発展のアニメーションの再生部品
   references.py     参考文献の一覧
-  prep/             編入試験対策室(room.py が画面, gate.py がパスワード, gen/ と sim/ は書き出したもの)
+  prep/             編入試験対策室(room.py が画面, gen/ と sim/ は書き出したもの)
 requirements.txt    Python のパッケージ
 packages.txt        Community Cloud に入れる LaTeX のパッケージ
 ```
@@ -178,16 +178,13 @@ AI(Claude など)で開発するときのルールは `CLAUDE.md` にまとめ�
 
 ## 編入試験対策室
 
-大学編入をめざす学生のための, パスワードで入る部屋です。記述式の問題 76 種類(解説・答案の書き方つき)と, 動かせる図 23 題材があります。
+大学編入をめざす学生のためのページです。記述式の問題 76 種類(解説・答案の書き方つき)と, 動かせる図 23 題材があります。
 
-- Streamlit Community Cloud のアプリの Settings → Secrets に次の2行を書くと使えます。`prep_password` がないときは「準備中」と表示します。
+- 志望校アンケートの QR コードと URL は, Streamlit Community Cloud のアプリの Settings → Secrets に次の1行を書くと表示します。
+  `[ ]` で囲んだ見出しがあるときは, 見出しより上に書きます。ないときは「準備中」と表示します。
   ```
-  prep_password = "(学生に伝えるパスワード)"
   prep_form_url = "(志望校アンケートの URL)"
   ```
-- Secrets に `[ ]` で囲んだ見出しがあるときは, この2行を見出しより上に書きます。
-- パスワードを続けて 10 回間違えると, 5 分間入力できません(決まりは `topics/prep/gate.py`)。パスワードを変えると, 全員が入り直しになります。
-- パスワードで隠れるのは画面だけです。このリポジトリは公開なので, コードはだれでも読めます。
 - `topics/prep/gen/` と `topics/prep/sim/` は, 別のリポジトリから書き出したファイルです。直接編集しません。画面を変えるときは `room.py` を直します。
 
 ## ライセンス
