@@ -45,7 +45,7 @@ REL = {
     'rotyx': ['hn_rotyx'],
     'order': [],
     'jacob': ['hn_chg'],
-    'fourier': [],
+    'fourier': ['fk_series', 'fk_best'],
     'markov': ['hn_markov3'],
     'binomial': [],
     'density': [],
