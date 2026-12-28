@@ -291,12 +291,17 @@ def fun(m):
     k, c, a = (m['kind'], m['m'], m['a'])
     return {'xe': lambda x: c * x * math.exp(-a * x), 'x2e': lambda x: c * x * x * math.exp(-a * x), 'log': lambda x: c * math.log(x) / x ** a, 'frac': lambda x: c * x / (x * x + a * a)}[k]
 
+def flat(t):
+    n, _, d = t.removeprefix('\\dfrac{').partition('}{')
+    d = d[:-1].replace('{', '').replace('}', '')
+    return t if 'e' not in d else f'{n}/{d}' if d[0] == 'e' else f'{n}/({d})'
+
 def f_roots(m):
     f, (l, r) = (fun(m), m['x'])
     n = 160
     P = [(l + (r - l) * i / n, f(l + (r - l) * i / n)) for i in range(n + 1)]
     P = [(x, y) for x, y in P if abs(y) <= 1.6 * m['M']]
-    return chart([{'pts': P, 'color': 'blue'}, {'pts': [(P[0][0], m['M'] * 0.55), (r, m['M'] * 0.55)], 'color': 'gray', 'dash': True}], x='x', yt=[], hlines=[(m['M'], m['Mt'].replace('e^{2}', 'e^2'))], cap='上の点線は極大値，下の点線は直線 $y = k$ の例')
+    return chart([{'pts': P, 'color': 'blue'}, {'pts': [(P[0][0], m['M'] * 0.55), (r, m['M'] * 0.55)], 'color': 'gray', 'dash': True}], x='x', yt=[], hlines=[(m['M'], flat(m['Mt']))], cap='上の点線は極大値，下の点線は直線 $y = k$ の例')
 
 def g_locus(rng):
     r, p = rng.choice([(1, 2), (1, 3), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (4, 5), (3, 6), (4, 6), (5, 6), (4, 8), (5, 13), (6, 10), (6, 8), (6, 9)])
