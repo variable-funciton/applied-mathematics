@@ -13,6 +13,7 @@ import streamlit as st
 from common import is_phone, show
 from topics.ex_core import md, punct, rng_for
 
+from . import mock
 from .gen import ans_tips
 from .gen.ex_core import Retry
 from .gen.ex_fig import paths_plotly
@@ -40,13 +41,13 @@ def make(key, no, tries=300):
     raise RuntimeError(f"{key}: 問題を生成できませんでした")
 
 
-def _another(k):
-    st.session_state[k] = random.randint(1, 9999)
+def _another(k, top=9999):
+    st.session_state[k] = random.randint(1, top)
 
 
 def _sub(fig):
-    """図の中の C_{1} のような添え字を, 下付きの文字にする"""
-    f = lambda t: re.sub(r"_\{(\w+)\}", r"<sub>\1</sub>", t)  # noqa: E731
+    """図の中の C_{1} や e^{2} のような文字を, 下付き・上付きにする"""
+    f = lambda t: re.sub(r"\^\{?(\w+)\}?", r"<sup>\1</sup>", re.sub(r"_\{(\w+)\}", r"<sub>\1</sub>", t))  # noqa: E731
     fig.for_each_annotation(lambda a: a.update(text=f(a.text or "")))
     for t in fig.data:
         if t.type == "scatter" and t.text is not None:
@@ -66,6 +67,25 @@ def _tips(key, p):
     st.caption(punct(ans_tips.NOTE))
 
 
+def _answer(p, uid):
+    """解答・解説と図"""
+    with st.container(border=True):
+        for x in p.solution:
+            st.markdown(md(x))
+        if p.exam_answer:
+            st.markdown(f"**答** ${p.exam_answer}$")
+        if p.answer_figure is not None:
+            show(_sub(paths_plotly(p.answer_figure)), key=f"{uid}_fig")
+
+
+def _marking(key, p, uid):
+    """模擬試験の採点:解答と, 答案の書き方"""
+    with st.expander("解答・解説"):
+        _answer(p, uid)
+    with st.expander("答案の書き方(採点のときに見るところ)"):
+        _tips(key, p)
+
+
 @st.fragment
 def practice(keys, pre):
     """型を選んで解く。pre はウィジェットの key の接頭辞"""
@@ -83,13 +103,7 @@ def practice(keys, pre):
         with st.expander(f"ヒント {i}"):
             st.markdown(md(h))
     if st.toggle("解答・解説を表示", key=f"{uid}_ans"):
-        with st.container(border=True):
-            for x in p.solution:
-                st.markdown(md(x))
-            if p.exam_answer:
-                st.markdown(f"**答** ${p.exam_answer}$")
-            if p.answer_figure is not None:
-                show(_sub(paths_plotly(p.answer_figure)), key=f"{uid}_fig")
+        _answer(p, uid)
     if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
         with st.container(border=True):
             _tips(key, p)
@@ -162,6 +176,7 @@ def tab_guide():
 2. 紙に答案を書く。わからないときは, ヒントを1つずつ開く。
 3. 解答・解説と見くらべ, 「答案の書き方」で抜けているところを確かめる。
 4. 別の数値の問題で, もう一度解く。
+5. ひととおり練習したら, 「9. 大学編入模擬試験問題」で, 時間をはかって1回分を解く。
 
 受験する大学が決まっている人は, 上の「志望大学別」から始められます。出題の範囲は年度によって変わるので, 必ずその年度の募集要項で確かめてください。
 """)
@@ -181,15 +196,10 @@ def tab_univ():
 
 
 # ------------------------------------------------------------
-# 準備中のページ・志望校アンケート
+# 模擬試験・志望校アンケート
 # ------------------------------------------------------------
-def _soon(text, sims=()):
-    def page():
-        st.info("このページの問題は準備中です。")
-        st.markdown(text)
-        for k in sims:
-            sim_view(k, "psoon")
-    return page
+def tab_mock():
+    mock.page(make, _marking, embed, md, _another)
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
@@ -224,7 +234,10 @@ def tab_form():
 
 MENU = {
     "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ)],
-    "1. 基礎数学・その他": [("準備中", _soon("動かせる図だけ, 先に使えます。", ["trig"]))],
+    "1. 基礎数学・その他": [
+        ("演習", _exercise("基礎数学(編入)")),
+        ("動かせる図", _sims("trig")),
+    ],
     "2. 微分積分": [
         ("1変数の微分積分", _exercise("1変数の微分積分")),
         ("級数", _exercise("級数")),
@@ -252,6 +265,6 @@ MENU = {
         ("動かせる図", _sims("fourier")),
     ],
     "8. 複素関数": [("演習", _exercise("複素関数(編入)", see="④ 複素関数"))],
-    "9. 大学編入模擬試験問題": [("準備中", _soon("1回分の時間をはかって解く, 練習用の問題を作る予定です。"))],
+    "9. 大学編入模擬試験問題": [("模擬試験", tab_mock)],
     "10. 志望校アンケート": [("QR コードと URL", tab_form)],
 }

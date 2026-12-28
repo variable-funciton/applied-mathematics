@@ -16,7 +16,7 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
   新しいモジュールは `app.py` 冒頭の `from topics import ...` にも加える。
 - 教科書にない補足の節は名前に「+」を付ける(例:`4+. 部分分数分解`)。「発展」「応用」のグループも使う。
 - **演習** = `topics/ex_○○.py`。生成関数を書いて `REGISTRY`(`ProblemType`)に登録し, `tab()` で `ex_core.render(...)` を呼ぶ。
-- **編入試験対策室** = `topics/prep/`。画面は `room.py`(メニューは `MENU`)。
+- **編入試験対策室** = `topics/prep/`。画面は `room.py`(メニューは `MENU`), 模擬試験は `mock.py`。
   `gen/`(問題・解説・答案の書き方)と `sim/`(動かせる図)は Project-TS の `tools/export_prep.py` で書き出したもの。**直接編集しない**(直すときは Project-TS を直して書き出す)。
 - 問題の `ProblemType` のキー(`"fl_bern"` など)はアプリ全体で重複させない。
 - 共通の部品は `common.py`(`layout`, `show`, `animate`(▶ 再生つき), `quiver`, `trapz`, 色 `C1`〜`C4`, `GRAY`)と
