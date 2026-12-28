@@ -328,7 +328,7 @@ def problem_block(i, v, vkey, p):
     「同じ型でもう一問」は問題が入れかわり, ページ下の LaTeX 一式も変わるので, ページ全体を再実行する。"""
     base = f"{vkey}{v}"
     st.markdown(f"#### 問{i + 1}　{p.title}　〔{p.level}〕" + (f"(類題 {v})" if v else ""))
-    st.markdown(punct(p.statement))
+    st.markdown(md(p.statement))
     if p.figure is not None:
         from topics.ex_fig import plotly_fig
         show(plotly_fig(p.figure, height=360), key=f"{base}_fig")
@@ -344,7 +344,7 @@ def problem_block(i, v, vkey, p):
     hkey = f"{base}_h"
     k = st.session_state.get(hkey, 0)
     for j, h in enumerate(p.hints[:k], 1):
-        st.markdown(punct(f"ヒント{j}:{h}"))
+        st.markdown(md(f"ヒント{j}:{h}"))
     b1, b2, b3 = st.columns(3)
     if k < len(p.hints):
         b1.button(f"ヒントを見る({k + 1}/{len(p.hints)})", on_click=_inc, args=(hkey,), key=f"{base}_hb")
@@ -357,7 +357,7 @@ def problem_block(i, v, vkey, p):
         with st.container(border=True):
             st.markdown(f"正解:{correct}")
             for s_ in p.solution:
-                st.markdown(punct(s_))
+                st.markdown(md(s_))
             if p.answer_figure is not None:
                 from topics.ex_fig import plotly_fig
                 show(plotly_fig(p.answer_figure, height=340), key=f"{base}_afig")
@@ -443,6 +443,13 @@ def punct(s):
     for k in range(0, len(parts), 2):
         parts[k] = parts[k].replace("、", ", ").replace("。", ". ").replace("，", ", ").replace("．", ". ")
     return "".join(parts).rstrip()
+
+
+def md(s):
+    """画面用:句読点をそろえ, 別行の数式 $$ ... $$ を前後に空行のある段落に直す。
+    $$ ... $$$$ ... $$ や $$ ... $$$x$ のようにつながっていると, 数式の終わりがわからず, 赤い文字のまま表示されるため"""
+    s = re.sub(r"\s*\$\$(.+?)\$\$[ \t]*\n?", lambda m: f"\n\n$$\n{m[1].strip()}\n$$\n\n", punct(s or ""), flags=re.S)
+    return re.sub(r"\n{3,}", "\n\n", s).strip()
 
 
 def md_to_tex(s):

@@ -10,9 +10,8 @@ from pathlib import Path
 import streamlit as st
 
 from common import is_phone, show
-from topics.ex_core import punct, rng_for
+from topics.ex_core import md, punct, rng_for
 
-from .gate import locked, secret
 from .gen import ans_tips
 from .gen.ex_core import Retry
 from .gen.ex_fig import paths_plotly
@@ -52,7 +51,7 @@ def _tips(key, p):
             st.markdown("\n".join(f"- {punct(x)}" for x in t[part]))
         else:
             for x in [t[part]] if isinstance(t[part], str) else t[part]:
-                st.markdown(punct(x))
+                st.markdown(md(x))
     st.caption(punct(ans_tips.NOTE))
 
 
@@ -67,15 +66,15 @@ def practice(keys, pre):
     c2.button("別の数値の問題にする", on_click=_another, args=(no_key,), key=f"{pre}_new_{key}")
     p = make(key, no)
     with st.container(border=True):
-        st.markdown(punct(p.statement))
+        st.markdown(md(p.statement))
     uid = f"{pre}_{key}_{no}"
     for i, h in enumerate(p.hints, 1):
         with st.expander(f"ヒント {i}"):
-            st.markdown(punct(h))
+            st.markdown(md(h))
     if st.toggle("解答・解説を表示", key=f"{uid}_ans"):
         with st.container(border=True):
             for x in p.solution:
-                st.markdown(punct(x))
+                st.markdown(md(x))
             if p.exam_answer:
                 st.markdown(f"**答** ${p.exam_answer}$")
             if p.answer_figure is not None:
@@ -95,7 +94,7 @@ def _exercise(*units):
     def page():
         st.markdown(f"記述式の問題が {len(keys)} 種類あります。紙に答案を書いてから, 解答と見くらべてください。")
         practice(keys, "pr_" + str(list(UNITS).index(units[0])))
-    return locked(page)
+    return page
 
 
 # ------------------------------------------------------------
@@ -135,13 +134,12 @@ def _sims(*names):
     def page():
         k = names[0] if len(names) == 1 else st.selectbox("題材", names, format_func=TITLE.get, key=f"psim_{names[0]}")
         sim_view(k, "psim")
-    return locked(page)
+    return page
 
 
 # ------------------------------------------------------------
 # はじめに
 # ------------------------------------------------------------
-@locked
 def tab_guide():
     st.markdown(f"""
 大学編入の筆記試験にむけて, 記述式の問題を練習する部屋です。問題は {len(TYPES)} 種類あり, 番号を変えると数値の違う問題になります。
@@ -160,7 +158,6 @@ def tab_guide():
     st.caption(punct(ans_tips.NOTE))
 
 
-@locked
 def tab_univ():
     u = st.selectbox("大学", list(SETS), key="puniv")
     trend, keys = SETS[u]
@@ -179,7 +176,7 @@ def _soon(text, sims=()):
         st.markdown(text)
         for k in sims:
             sim_view(k, "psoon")
-    return locked(page)
+    return page
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
@@ -188,9 +185,11 @@ def form_qr(url):
     return qr_png(url, scale=8, border=3)
 
 
-@locked
 def tab_form():
-    url = secret("prep_form_url")
+    try:
+        url = str(st.secrets.get("prep_form_url", "") or "").strip()
+    except Exception:
+        url = ""
     st.markdown("志望する大学や, 知りたいことを教えてください。集まった情報をもとに, この部屋の問題を少しずつ増やしていきます。")
     if not url.startswith("https://"):
         st.info("アンケートは準備中です。")
