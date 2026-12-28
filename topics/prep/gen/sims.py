@@ -26,7 +26,7 @@ SIMS = [
     ('density', '確率密度関数と確率'),
 ]
 REL = {
-    'trig': [],
+    'trig': ['bk_trig'],
     'integral': [],
     'recur': ['hn_seqconv'],
     'taylor': ['tr_lim_mac', 'tr_radius', 'tr_conv_domain', 'tr_power_sum'],

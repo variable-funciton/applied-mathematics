@@ -1,8 +1,9 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
-from . import hen_book, hen_book2, hen_book3, hen_book4, hen_book5, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
+from . import hen_book, hen_book2, hen_book3, hen_book4, hen_book5, hen_book6, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
 
 # (分野, 型のリスト)
 CHAPTERS = [
+    ('基礎数学(編入)', hen_book6.BASIC),
     ('1変数の微分積分', tr_sol.with_sol(tr_calc.CALC) + hen_book2.CALC),
     ('級数', tr_sol.with_sol(tr_calc.SER) + hen_book2.SER),
     ('偏微分・重積分', tr_sol.with_sol(tr_multi.PDI) + kk_book.PREP_PD + hen_book.PD + hen_book2.PD + hen_book3.PD),
@@ -10,7 +11,7 @@ CHAPTERS = [
     ('連立1次方程式と行列式', hen_book.LA),
     ('ベクトル空間と線形写像', tr_sol.with_sol(tr_linalg.VS) + hen_book3.VS + lx_book.PREP_VS),
     ('固有値と内積', tr_sol.with_sol(tr_linalg.EI) + kk_book.PREP_EI + lx_book.PREP_EI + hen_book.EI + hen_book2.EI + hen_book3.EI),
-    ('確率と統計', hen_book2.PS),
+    ('確率と統計', hen_book2.PS + hen_book6.PS),
     ('ベクトル解析(編入)', hen_book4.VA),
     ('ラプラス変換(編入)', hen_book4.LT),
     ('フーリエ解析(編入)', hen_book5.FO),
@@ -20,10 +21,10 @@ TYPES = {t.key: t for _, r in CHAPTERS for t in r}
 
 # 大学ごとの (出題の傾向, ここにある型)
 SETS = {
-    '長岡技術科学大学': ('重積分・微分方程式・線形代数・確率から出る。小問の誘導にそって解く問題が多い。', ['tr_sys_ode', 'hn_sysnh', 'hn_diag3', 'tr_nilp', 'hn_markov3']),
-    '豊橋技術科学大学': ('微分積分の基本・行列・確率から広く出る。確率(玉・カード)が毎年のように出る。', ['hn_markov3']),
-    '茨城大学': ('偏微分・重積分と,部分空間・線形写像が中心。工学部(一般選抜)の範囲には,微分方程式(ラプラス変換を含む)と複素解析も入る。', ['tr_maxmin_disk', 'hn_cont2', 'hn_chg', 'tr_eigspace', 'hn_symdiag3', 'tr_kernel', 'tr_image', 'lx_sumint']),
-    '筑波大学': ('範囲が広い。偏微分・重積分・固有値・線形空間に,確率分布と検定・推定も出る。応用理工学類・工学システム学類の範囲には,微分方程式と複素関数も入る。', ['tr_lim_mac', 'tr_taylor2', 'hn_cont2', 'tr_cyl_sph', 'hn_case', 'hn_symdiag3', 'tr_conic', 'tr_subspace', 'tr_repmat_poly', 'hn_joint', 'hn_twoprop']),
+    '長岡技術科学大学': ('重積分・微分方程式・線形代数・確率から出る。小問の誘導にそって解く問題が多い。', ['tr_sys_ode', 'hn_sysnh', 'hn_diag3', 'tr_nilp', 'hn_markov3', 'bk_maxprob', 'bk_turn']),
+    '豊橋技術科学大学': ('微分積分の基本・行列・確率から広く出る。確率(玉・カード)が毎年のように出る。', ['hn_markov3', 'bk_maxprob', 'bk_turn']),
+    '茨城大学': ('偏微分・重積分と,部分空間・線形写像が中心。工学部(一般選抜)の範囲には,微分方程式(ラプラス変換を含む)と複素解析も入る。', ['tr_maxmin_disk', 'hn_cont2', 'hn_chg', 'tr_eigspace', 'hn_symdiag3', 'tr_kernel', 'tr_image', 'lx_sumint', 'lk_conv', 'ck_semi']),
+    '筑波大学': ('範囲が広い。偏微分・重積分・固有値・線形空間に,確率分布と検定・推定も出る。応用理工学類・工学システム学類の範囲には,微分方程式と複素関数も入る。', ['tr_lim_mac', 'tr_taylor2', 'hn_cont2', 'tr_cyl_sph', 'hn_case', 'hn_symdiag3', 'tr_conic', 'tr_subspace', 'tr_repmat_poly', 'ck_semi', 'hn_joint', 'hn_twoprop']),
     '新潟大学': ('極限・微分・積分の計算と,連立1次方程式・固有値が中心。令和9年度の範囲は微分積分と線形代数。', ['hn_case', 'hn_symdiag3']),
     '東京農工大学': ('ほぼ毎年,2変数関数の極値・重積分・2階の微分方程式(初期条件つき)・3次の行列の4分野から出る。', ['hn_sysnh', 'hn_diag3', 'tr_diag_cond', 'hn_degen']),
     '電気通信大学': ('毎年ほぼ同じ構成で,固有値と対角化・線形写像の核と像・2変数関数の微分・重積分が1題ずつ出る。微分方程式は1年おき。令和9年度の要項では関数論(留数など)が範囲から外れたので入れていない。受験する年度の要項で範囲を確かめる。', ['hn_diag3', 'hn_case', 'hn_powproj', 'tr_kernel', 'tr_image', 'hn_inimage', 'tr_repmat', 'hn_restrict', 'tr_taylor2', 'hn_implicit2', 'tr_cyl_sph']),
