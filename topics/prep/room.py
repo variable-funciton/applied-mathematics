@@ -1,0 +1,240 @@
+"""編入試験対策室の画面
+
+- 演習:gen/registry.py の型(記述式)。問題 → ヒント → 解答・解説 → 答案の書き方
+- 動かせる図:sim/*.js を1つの HTML にまとめて, 画面の中で動かす。ダウンロードもできる
+- 問題・解説・図は Project-TS の tools/export_prep.py で書き出す。ここでは画面だけを作る
+"""
+import random
+from pathlib import Path
+
+import streamlit as st
+
+from common import is_phone, show
+from topics.ex_core import punct, rng_for
+
+from .gate import locked, secret
+from .gen import ans_tips
+from .gen.ex_core import Retry
+from .gen.ex_fig import paths_plotly
+from .gen.registry import CHAPTERS, SETS, TYPES
+from .gen.sims import REL, SIMS
+
+SIM_DIR = Path(__file__).with_name("sim")
+TITLE = dict(SIMS)
+UNITS = {name: [t.key for t in reg] for name, reg in CHAPTERS}         # 単元 → 型
+TIP_HEADS = (("short", "減点されにくい答案例"), ("write", "これが抜けると減点されやすい"),
+             ("cut", "最後まで間に合わないとき"), ("check", "点検するところ"))
+
+
+# ------------------------------------------------------------
+# 演習
+# ------------------------------------------------------------
+def make(key, no, tries=300):
+    """型 key の no 番の問題。同じ番号なら同じ問題になる"""
+    rng = rng_for("prep", no, key)
+    for _ in range(tries):
+        try:
+            return TYPES[key].gen(rng)
+        except Retry:
+            continue
+    raise RuntimeError(f"{key}: 問題を生成できませんでした")
+
+
+def _another(k):
+    st.session_state[k] = random.randint(1, 9999)
+
+
+def _tips(key, p):
+    t = ans_tips.build(key, p.solution, p.exam_answer, p.meta)
+    for part, head in TIP_HEADS:
+        st.markdown(f"**{head}**")
+        if part in ("write", "check"):
+            st.markdown("\n".join(f"- {punct(x)}" for x in t[part]))
+        else:
+            for x in [t[part]] if isinstance(t[part], str) else t[part]:
+                st.markdown(punct(x))
+    st.caption(punct(ans_tips.NOTE))
+
+
+@st.fragment
+def practice(keys, pre):
+    """型を選んで解く。pre はウィジェットの key の接頭辞"""
+    key = st.selectbox("問題の型", keys, format_func=lambda k: f"{TYPES[k].name}({TYPES[k].level})", key=f"{pre}_type")
+    no_key = f"{pre}_no_{key}"
+    c1, c2 = st.columns([1, 2], vertical_alignment="bottom")
+    st.session_state.setdefault(no_key, 1)
+    no = int(c1.number_input("問題番号", 1, 9999, step=1, key=no_key, help="同じ番号なら同じ問題が出ます。友だちと番号をそろえて解けます。"))
+    c2.button("別の数値の問題にする", on_click=_another, args=(no_key,), key=f"{pre}_new_{key}")
+    p = make(key, no)
+    with st.container(border=True):
+        st.markdown(punct(p.statement))
+    uid = f"{pre}_{key}_{no}"
+    for i, h in enumerate(p.hints, 1):
+        with st.expander(f"ヒント {i}"):
+            st.markdown(punct(h))
+    if st.toggle("解答・解説を表示", key=f"{uid}_ans"):
+        with st.container(border=True):
+            for x in p.solution:
+                st.markdown(punct(x))
+            if p.exam_answer:
+                st.markdown(f"**答** ${p.exam_answer}$")
+            if p.answer_figure is not None:
+                show(paths_plotly(p.answer_figure), key=f"{uid}_fig")
+    if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
+        with st.container(border=True):
+            _tips(key, p)
+    sims = [k for k, _ in SIMS if key in REL[k]]
+    if sims and st.toggle("関係する動かせる図を表示:" + "・".join(TITLE[k] for k in sims), key=f"{pre}_{key}_sim"):
+        for k in sims:
+            sim_view(k, f"{pre}_{key}")
+
+
+def _exercise(*units):
+    keys = [k for u in units for k in UNITS[u]]
+
+    def page():
+        st.markdown(f"記述式の問題が {len(keys)} 種類あります。紙に答案を書いてから, 解答と見くらべてください。")
+        practice(keys, "pr_" + str(list(UNITS).index(units[0])))
+    return locked(page)
+
+
+# ------------------------------------------------------------
+# 動かせる図
+# ------------------------------------------------------------
+@st.cache_data(show_spinner=False)
+def sim_html(k):
+    """外部のファイルを読みこまない, 1つだけで動く HTML"""
+    js = "\n".join((SIM_DIR / f"{n}.js").read_text(encoding="utf-8") for n in ("core", k))
+    css = (SIM_DIR / "style.css").read_text(encoding="utf-8")
+    return (f'<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+            f"<title>{TITLE[k]}</title>\n<style>\n{css}</style>\n</head>\n<body>\n<nav></nav>\n<main></main>\n"
+            f"<noscript><p>この図を動かすには, ブラウザの JavaScript を有効にしてください。</p></noscript>\n<script>\n{js}\nboot();\n</script>\n</body>\n</html>\n")
+
+
+def embed(html, height):
+    """HTML を画面の中で動かす。新しい Streamlit では st.iframe, 古いものでは components.html を使う"""
+    if hasattr(st, "iframe"):
+        try:
+            st.iframe(html, height=height)
+            return
+        except Exception:               # 引数の決まりが違うとき
+            pass
+    import streamlit.components.v1 as components
+    components.html(html, height=height, scrolling=True)
+
+
+def sim_view(k, pre):
+    html = sim_html(k)
+    embed(html, 1500 if is_phone() else 1060)          # 図の中でもう一度スクロールしなくてすむ高さ
+    st.download_button("この図をダウンロード(HTML)", html, file_name=TITLE[k].replace(" ", "") + ".html", mime="text/html", key=f"{pre}_dl_{k}")
+    st.caption("ダウンロードしたファイルは, インターネットなしで動きます。パソコンではダブルクリックするとブラウザで開きます。"
+               "iPhone・iPad では,「ファイル」アプリのプレビューでは動かないことがあるので, この画面で使ってください。")
+
+
+def _sims(*names):
+    def page():
+        k = names[0] if len(names) == 1 else st.selectbox("題材", names, format_func=TITLE.get, key=f"psim_{names[0]}")
+        sim_view(k, "psim")
+    return locked(page)
+
+
+# ------------------------------------------------------------
+# はじめに
+# ------------------------------------------------------------
+@locked
+def tab_guide():
+    st.markdown(f"""
+大学編入の筆記試験にむけて, 記述式の問題を練習する部屋です。問題は {len(TYPES)} 種類あり, 番号を変えると数値の違う問題になります。
+どれも練習用に作った問題で, 大学の過去問ではありません。
+
+1. 左のメニューで分野を選び, 問題の型を選ぶ。
+2. 紙に答案を書く。わからないときは, ヒントを1つずつ開く。
+3. 解答・解説と見くらべ, 「答案の書き方」で抜けているところを確かめる。
+4. 別の数値の問題で, もう一度解く。
+
+受験する大学が決まっている人は, 上の「志望大学別」から始められます。出題の範囲は年度によって変わるので, 必ずその年度の募集要項で確かめてください。
+""")
+    for head, items in ans_tips.COMMON:
+        st.subheader(head)
+        st.markdown("\n".join(f"- {punct(x)}" for x in items))
+    st.caption(punct(ans_tips.NOTE))
+
+
+@locked
+def tab_univ():
+    u = st.selectbox("大学", list(SETS), key="puniv")
+    trend, keys = SETS[u]
+    st.markdown(f"**出題の傾向** {punct(trend)}")
+    st.caption("2018年度以降の編入試験の出題をもとにまとめたものです。受験する年度の範囲は, 募集要項で確かめてください。")
+    st.markdown(f"この部屋の問題のうち, 傾向に合うものは {len(keys)} 種類です。これ以外の分野も出るので, 授業の内容の復習もしておきましょう。")
+    practice(keys, f"pu_{list(SETS).index(u)}")
+
+
+# ------------------------------------------------------------
+# 準備中のページ・志望校アンケート
+# ------------------------------------------------------------
+def _soon(text, sims=()):
+    def page():
+        st.info("このページの問題は準備中です。")
+        st.markdown(text)
+        for k in sims:
+            sim_view(k, "psoon")
+    return locked(page)
+
+
+@st.cache_data(show_spinner=False, max_entries=4)
+def form_qr(url):
+    from qr import qr_png
+    return qr_png(url, scale=8, border=3)
+
+
+@locked
+def tab_form():
+    url = secret("prep_form_url")
+    st.markdown("志望する大学や, 知りたいことを教えてください。集まった情報をもとに, この部屋の問題を少しずつ増やしていきます。")
+    if not url.startswith("https://"):
+        st.info("アンケートは準備中です。")
+        return
+    c1, c2 = st.columns([2.2, 1])
+    with c1:
+        st.link_button("志望校アンケートに回答する(Microsoft Forms)", url, type="primary")
+        st.markdown("URL")
+        st.code(url, language=None)
+    with c2:
+        try:
+            png = form_qr(url)
+        except ValueError:
+            st.caption("URL が長すぎて QR コードにできません。")
+        else:
+            st.image(png, width=200, caption="スマートフォンで読み取る")
+            st.download_button("QR コードを保存", png, file_name="prep_form_qr.png", mime="image/png", key="prep_qr_dl")
+
+
+_APP = "それまでは, 左のメニューの「{}」にある解説と演習で復習できます。"
+MENU = {
+    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ)],
+    "1. 基礎数学・その他": [("準備中", _soon("動かせる図だけ, 先に使えます。", ["trig"]))],
+    "2. 微分積分": [
+        ("1変数の微分積分", _exercise("1変数の微分積分")),
+        ("級数", _exercise("級数")),
+        ("偏微分・重積分", _exercise("偏微分・重積分")),
+        ("微分方程式", _exercise("微分方程式")),
+        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "order", "jacob", "spring", "transient", "phase", "model")),
+    ],
+    "3. 線形代数": [
+        ("連立1次方程式と行列式", _exercise("連立1次方程式と行列式")),
+        ("ベクトル空間と線形写像", _exercise("ベクトル空間と線形写像")),
+        ("固有値と内積", _exercise("固有値と内積")),
+        ("動かせる図", _sims("eigen", "conic", "quadric", "gram", "proj", "lsq")),
+    ],
+    "4. 確率・統計": [
+        ("演習", _exercise("確率と統計")),
+        ("動かせる図", _sims("markov", "binomial", "density")),
+    ],
+    "5. ベクトル解析": [("準備中", _soon(_APP.format("① ベクトル解析")))],
+    "6. ラプラス変換": [("準備中", _soon(_APP.format("② ラプラス変換")))],
+    "7. フーリエ解析": [("準備中", _soon(_APP.format("③ フーリエ解析") + "動かせる図は, 先に使えます。", ["fourier"]))],
+    "8. 複素関数": [("準備中", _soon(_APP.format("④ 複素関数")))],
+    "9. 大学編入模擬試験問題": [("準備中", _soon("1回分の時間をはかって解く, 練習用の問題を作る予定です。"))],
+    "10. 志望校アンケート": [("QR コードと URL", tab_form)],
+}
