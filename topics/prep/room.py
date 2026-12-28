@@ -5,6 +5,7 @@
 - 問題・解説・図は Project-TS の tools/export_prep.py で書き出す。ここでは画面だけを作る
 """
 import random
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -43,6 +44,16 @@ def _another(k):
     st.session_state[k] = random.randint(1, 9999)
 
 
+def _sub(fig):
+    """図の中の C_{1} のような添え字を, 下付きの文字にする"""
+    f = lambda t: re.sub(r"_\{(\w+)\}", r"<sub>\1</sub>", t)  # noqa: E731
+    fig.for_each_annotation(lambda a: a.update(text=f(a.text or "")))
+    for t in fig.data:
+        if t.type == "scatter" and t.text is not None:
+            t.text = [f(x) for x in t.text]
+    return fig
+
+
 def _tips(key, p):
     t = ans_tips.build(key, p.solution, p.exam_answer, p.meta)
     for part, head in TIP_HEADS:
@@ -78,7 +89,7 @@ def practice(keys, pre):
             if p.exam_answer:
                 st.markdown(f"**答** ${p.exam_answer}$")
             if p.answer_figure is not None:
-                show(paths_plotly(p.answer_figure), key=f"{uid}_fig")
+                show(_sub(paths_plotly(p.answer_figure)), key=f"{uid}_fig")
     if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
         with st.container(border=True):
             _tips(key, p)
@@ -88,11 +99,13 @@ def practice(keys, pre):
             sim_view(k, f"{pre}_{key}")
 
 
-def _exercise(*units):
+def _exercise(*units, see=None):
+    """see:基本を復習できる, このアプリの分野"""
     keys = [k for u in units for k in UNITS[u]]
 
     def page():
-        st.markdown(f"記述式の問題が {len(keys)} 種類あります。紙に答案を書いてから, 解答と見くらべてください。")
+        st.markdown(f"記述式の問題が {len(keys)} 種類あります。紙に答案を書いてから, 解答と見くらべてください。"
+                    + (f"公式や基本の計算は, 左のメニューの「{see}」で復習できます。" if see else ""))
         practice(keys, "pr_" + str(list(UNITS).index(units[0])))
     return page
 
@@ -133,7 +146,7 @@ def sim_view(k, pre):
 def _sims(*names):
     def page():
         k = names[0] if len(names) == 1 else st.selectbox("題材", names, format_func=TITLE.get, key=f"psim_{names[0]}")
-        sim_view(k, "psim")
+        sim_view(k, f"psim_{names[0]}")
     return page
 
 
@@ -209,7 +222,6 @@ def tab_form():
             st.download_button("QR コードを保存", png, file_name="prep_form_qr.png", mime="image/png", key="prep_qr_dl")
 
 
-_APP = "それまでは, 左のメニューの「{}」にある解説と演習で復習できます。"
 MENU = {
     "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ)],
     "1. 基礎数学・その他": [("準備中", _soon("動かせる図だけ, 先に使えます。", ["trig"]))],
@@ -230,10 +242,16 @@ MENU = {
         ("演習", _exercise("確率と統計")),
         ("動かせる図", _sims("markov", "binomial", "density")),
     ],
-    "5. ベクトル解析": [("準備中", _soon(_APP.format("① ベクトル解析")))],
-    "6. ラプラス変換": [("準備中", _soon(_APP.format("② ラプラス変換")))],
-    "7. フーリエ解析": [("準備中", _soon(_APP.format("③ フーリエ解析") + "動かせる図は, 先に使えます。", ["fourier"]))],
-    "8. 複素関数": [("準備中", _soon(_APP.format("④ 複素関数")))],
+    "5. ベクトル解析": [("演習", _exercise("ベクトル解析(編入)", see="① ベクトル解析"))],
+    "6. ラプラス変換": [
+        ("演習", _exercise("ラプラス変換(編入)", see="② ラプラス変換")),
+        ("動かせる図", _sims("transient", "spring")),
+    ],
+    "7. フーリエ解析": [
+        ("演習", _exercise("フーリエ解析(編入)", see="③ フーリエ解析")),
+        ("動かせる図", _sims("fourier")),
+    ],
+    "8. 複素関数": [("演習", _exercise("複素関数(編入)", see="④ 複素関数"))],
     "9. 大学編入模擬試験問題": [("準備中", _soon("1回分の時間をはかって解く, 練習用の問題を作る予定です。"))],
     "10. 志望校アンケート": [("QR コードと URL", tab_form)],
 }

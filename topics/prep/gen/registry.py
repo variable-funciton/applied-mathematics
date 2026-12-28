@@ -1,5 +1,5 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
-from . import hen_book, hen_book2, hen_book3, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
+from . import hen_book, hen_book2, hen_book3, hen_book4, hen_book5, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
 
 # (分野, 型のリスト)
 CHAPTERS = [
@@ -11,6 +11,10 @@ CHAPTERS = [
     ('ベクトル空間と線形写像', tr_sol.with_sol(tr_linalg.VS) + hen_book3.VS + lx_book.PREP_VS),
     ('固有値と内積', tr_sol.with_sol(tr_linalg.EI) + kk_book.PREP_EI + lx_book.PREP_EI + hen_book.EI + hen_book2.EI + hen_book3.EI),
     ('確率と統計', hen_book2.PS),
+    ('ベクトル解析(編入)', hen_book4.VA),
+    ('ラプラス変換(編入)', hen_book4.LT),
+    ('フーリエ解析(編入)', hen_book5.FO),
+    ('複素関数(編入)', hen_book5.CX),
 ]
 TYPES = {t.key: t for _, r in CHAPTERS for t in r}
 
