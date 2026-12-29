@@ -300,7 +300,7 @@ MENU = {
         ("連立1次方程式と行列式", _exercise("連立1次方程式と行列式")),
         ("ベクトル空間と線形写像", _exercise("ベクトル空間と線形写像")),
         ("固有値と内積", _exercise("固有値と内積")),
-        ("動かせる図", _sims("eigen", "conic", "quadric", "gram", "proj", "lsq")),
+        ("動かせる図", _sims("eigen", "conic", "quadric", "qform", "gram", "proj", "lsq")),
     ],
     "4. 確率・統計": [
         ("演習", _exercise("確率と統計")),
