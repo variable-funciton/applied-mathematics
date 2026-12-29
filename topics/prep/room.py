@@ -197,7 +197,7 @@ def tab_univ():
 
 
 BOOKS = [
-    ("過去の問題をさがす", ["usui_ic"]),
+    ("過去の問題をさがす", ["usui_ic", "gunma_hen"]),
     ("基礎から始める本", ["usui2025", "sakurai_nyumon", "sakurai_tettei"]),
     ("分野をしぼって, くわしく学ぶ本", ["sakurai_bibun", "sakurai_senkei", "sakurai_oyo"]),
     ("たくさん解く本", ["hayashi2013", "sakurai_kakomon"]),
