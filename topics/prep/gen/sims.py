@@ -46,7 +46,7 @@ REL = {
     'quadric': ['lx_quadric'],
     'gram': ['tr_gram', 'hn_symdiag3'],
     'proj': ['hn_proj', 'lx_orthcomp', 'lx_lsq'],
-    'solid': ['cu_space', 'cu_dep', 'vk_gauss', 'vk_stokes', 'tr_volume', 'tr_cyl_sph', 'tr_triple'],
+    'solid': ['cu_space', 'cu_dep', 'cu_tri', 'vk_gauss', 'vk_stokes', 'tr_volume', 'tr_cyl_sph', 'tr_triple'],
     'balls': ['cu_sph2'],
     'qform': ['cu_qform3', 'lx_quadric', 'tr_qform_max'],
     'vint': ['cu_vint'],

@@ -205,7 +205,7 @@ class Space extends Plot {
   }
   put(d, f) { this.it.push([d, f]); }
   // 方向 n と見る向きのなす角の余弦が c に近くなるように,はじめの向きを選ぶ
-  look(n, c) { let b = 9; for (const y of [-0.6, -0.9, -0.3, -1.2, 0, -1.6, 0.4, 0.8, 1.2]) for (const p of [0.42, 0.3, 0.6]) { const d = Math.abs(Math.abs(dot([-Math.sin(y) * Math.cos(p), -Math.cos(y) * Math.cos(p), Math.sin(p)], n)) / norm(n) - c); if (d < b - 0.05) { b = d; this.yaw = y; this.pit = p; } } }
+  look(n, c, front) { let b = 9; for (const y of front ? [-2.2, -1.9, -2.5, -1.2, -0.6, 2.5, 2.2, 1.9, 0.6, 1.2] : [-0.6, -0.9, -0.3, -1.2, 0, -1.6, 0.4, 0.8, 1.2]) for (const p of [0.42, 0.3, 0.6]) { const e = dot([-Math.sin(y) * Math.cos(p), -Math.cos(y) * Math.cos(p), Math.sin(p)], n), d = Math.abs((front ? e : Math.abs(e)) / norm(n) - c); if (d < b - 0.05) { b = d; this.yaw = y; this.pit = p; } } }
   // 光のあたり方で明るさを変える。rgb は [r, g, b]
   poly(P, rgb, o = {}) {
     const Q = P.map(this.pr), d = Q.reduce((s, p) => s + p[2], 0) / Q.length, [a, b, c] = Q, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = o.n ? this.pr(o.n) : [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
