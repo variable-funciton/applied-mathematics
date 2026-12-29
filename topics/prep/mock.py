@@ -17,9 +17,9 @@ INT = ("積分", ["tr_int_recur", "tr_int_trig", "tr_beta", "tr_int_irr", "tr_im
 SUM = ("級数", ["tr_power_sum", "tr_radius", "cu_err", "tr_series_sum"])
 BAS = ("基礎数学・1変数の微分積分", ["bk_roots", "bk_powrem", "bk_trig", "bk_induct", "cu_space", "bk_conic", "cu_curve", "hn_seqconv", "bk_locus", "bk_cplx", "hn_rotyx"])
 MUL = ("偏微分・重積分", ["cu_ext3", "hn_chg", "cu_dint", "tr_maxmin_disk", "tr_cyl_sph", "cu_lag", "cu_quad", "hn_cont2", "tr_volume", "hn_degen", "tr_triple", "hn_implicit2"])
-ALG = ("線形代数", ["hn_diag3", "hn_case", "cu_param", "hn_restrict", "cu_diag4", "lx_sumint", "hn_symdiag3", "cu_rot", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn"])
+ALG = ("線形代数", ["hn_diag3", "hn_case", "cu_param", "hn_restrict", "cu_diag4", "lx_sumint", "hn_symdiag3", "cu_rot", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn", "cu_chpow"])
 ODE = ("微分方程式・確率", ["cu_ivp", "cu_balls", "hn_sysnh", "bk_turn", "hn_solcurve", "hn_markov3", "tr_euler", "bk_maxprob", "tr_sys_ode", "hn_joint", "hn_ode3"])
-APP = ("応用数学", ["vk_gauss", "lk_step", "ck_semi", "fk_series", "vk_cons", "lk_conv", "cu_rvec", "ck_laurent", "fk_trans", "vk_stokes", "lk_def", "ck_harm", "vk_hole", "fk_best"])
+APP = ("応用数学", ["vk_gauss", "lk_step", "ck_semi", "fk_series", "vk_cons", "lk_conv", "cu_rvec", "ck_laurent", "fk_trans", "vk_stokes", "lk_def", "ck_harm", "vk_hole", "fk_best", "cu_contour"])
 
 # 試験の形:名前 → (時間(分), [(見出し, 配点, [小問の候補])])
 FORMS = {
