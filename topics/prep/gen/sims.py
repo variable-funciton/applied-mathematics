@@ -36,7 +36,7 @@ REL = {
     'model': ['tr_eq_model'],
     'limit2': ['tr_lim2', 'hn_cont2'],
     'extreme': ['hn_degen', 'ev_definite', 'cu_ext3'],
-    'eigen': ['cu_param', 'hn_fromeig', 'hn_powproj'],
+    'eigen': ['cu_param', 'cu_rec3', 'hn_fromeig', 'hn_powproj'],
     'conic': ['tr_conic', 'tr_qform_max', 'ev_definite', 'tr_spectral'],
     'lsq': ['lx_lsq'],
     'quadric': ['lx_quadric'],
