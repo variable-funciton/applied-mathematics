@@ -28,4 +28,5 @@ SETS = {
     '新潟大学': ('極限・微分・積分の計算と,連立1次方程式・固有値が中心。令和9年度の範囲は微分積分と線形代数。', ['hn_case', 'hn_symdiag3', 'cu_dint', 'cu_diag4', 'cu_rot']),
     '東京農工大学': ('ほぼ毎年,2変数関数の極値・重積分・2階の微分方程式(初期条件つき)・3次の行列の4分野から出る。', ['hn_sysnh', 'hn_diag3', 'tr_diag_cond', 'hn_degen', 'cu_ext3', 'cu_quad', 'cu_dint', 'cu_ivp', 'cu_param']),
     '電気通信大学': ('毎年ほぼ同じ構成で,固有値と対角化・線形写像の核と像・2変数関数の微分・重積分が1題ずつ出る。微分方程式は1年おき。令和9年度の要項では関数論(留数など)が範囲から外れたので入れていない。受験する年度の要項で範囲を確かめる。', ['hn_diag3', 'hn_case', 'hn_powproj', 'tr_kernel', 'tr_image', 'hn_inimage', 'tr_repmat', 'hn_restrict', 'tr_taylor2', 'hn_implicit2', 'tr_cyl_sph', 'cu_quad', 'cu_ivp']),
+    '東京大学': ('工学部。2020年度から,微分方程式・確率・複素関数・線形代数が1題ずつの4題(120分)。重積分や偏微分だけの大問は,2016年度以降出ていない。はじめの小問は基本の計算で,後半に,文字のまま解く問題・一般の n で示す問題・図示する問題が入る。0 から 2π までの三角関数の積分と,1/z や z² による像は,複素関数の章の演習でも練習する。要項に数学の範囲は書かれていないので,新しい要項も確かめる。', ['hn_ode3', 'cu_ivp', 'tr_euler', 'tr_sys_ode', 'hn_solcurve', 'hn_markov3', 'bk_turn', 'bk_maxprob', 'hn_joint', 'ck_harm', 'ck_semi', 'cu_cval', 'cu_contour', 'hn_diag3', 'cu_param', 'cu_rec3', 'cu_chpow', 'tr_matexp', 'hn_detn', 'lx_quadric']),
 }
