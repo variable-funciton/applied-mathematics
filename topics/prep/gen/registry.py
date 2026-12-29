@@ -1,21 +1,21 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
-from . import hen_book, hen_book10, hen_book11, hen_book12, hen_book2, hen_book3, hen_book4, hen_book5, hen_book6, hen_book7, hen_book8, hen_book9, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
+from . import hen_book, hen_book10, hen_book11, hen_book12, hen_book13, hen_book2, hen_book3, hen_book4, hen_book5, hen_book6, hen_book7, hen_book8, hen_book9, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
 
 # (分野, 型のリスト)
 CHAPTERS = [
-    ('基礎数学(編入)', hen_book6.BASIC + hen_book9.BASIC),
+    ('基礎数学(編入)', hen_book6.BASIC + hen_book9.BASIC + hen_book13.BASIC),
     ('1変数の微分積分', tr_sol.with_sol(tr_calc.CALC) + hen_book2.CALC + hen_book9.CALC),
     ('級数', tr_sol.with_sol(tr_calc.SER) + hen_book2.SER + hen_book7.SER),
     ('偏微分・重積分', tr_sol.with_sol(tr_multi.PDI) + kk_book.PREP_PD + hen_book.PD + hen_book2.PD + hen_book3.PD + hen_book7.PD + hen_book11.PD),
-    ('微分方程式', tr_sol.with_sol(tr_multi.ODE + model_book.PREP) + hen_book.ODE + hen_book7.ODE + hen_book12.ODE),
-    ('連立1次方程式と行列式', hen_book.LA + hen_book11.LA + hen_book12.LA),
+    ('微分方程式', tr_sol.with_sol(tr_multi.ODE + model_book.PREP) + hen_book.ODE + hen_book7.ODE + hen_book12.ODE + hen_book13.ODE),
+    ('連立1次方程式と行列式', hen_book.LA + hen_book11.LA + hen_book12.LA + hen_book13.LA),
     ('ベクトル空間と線形写像', tr_sol.with_sol(tr_linalg.VS) + hen_book3.VS + lx_book.PREP_VS + hen_book8.VS),
     ('固有値と内積', tr_sol.with_sol(tr_linalg.EI) + kk_book.PREP_EI + lx_book.PREP_EI + hen_book.EI + hen_book2.EI + hen_book3.EI + hen_book8.EI + hen_book9.EI + hen_book10.EI + hen_book11.EI),
     ('確率と統計', hen_book2.PS + hen_book6.PS + hen_book8.PS + hen_book12.PS),
-    ('ベクトル解析(編入)', hen_book4.VA + hen_book9.VA),
+    ('ベクトル解析(編入)', hen_book4.VA + hen_book9.VA + hen_book13.VA),
     ('ラプラス変換(編入)', hen_book4.LT),
-    ('フーリエ解析(編入)', hen_book5.FO),
-    ('複素関数(編入)', hen_book5.CX + hen_book10.CX),
+    ('フーリエ解析(編入)', hen_book5.FO + hen_book13.FO),
+    ('複素関数(編入)', hen_book5.CX + hen_book10.CX + hen_book13.CX),
 ]
 TYPES = {t.key: t for _, r in CHAPTERS for t in r}
 
@@ -31,4 +31,6 @@ SETS = {
     '東京大学': ('工学部。2020年度から,微分方程式・確率・複素関数・線形代数が1題ずつの4題(120分)。重積分や偏微分だけの大問は,2016年度以降出ていない。はじめの小問は基本の計算で,後半に,文字のまま解く問題・一般の n で示す問題・図示する問題が入る。0 から 2π までの三角関数の積分と,1/z や z² による像は,複素関数の章の演習でも練習する。要項に数学の範囲は書かれていないので,新しい要項も確かめる。', ['hn_ode3', 'cu_ivp', 'tr_euler', 'tr_sys_ode', 'hn_solcurve', 'hn_markov3', 'bk_turn', 'bk_maxprob', 'hn_joint', 'ck_harm', 'ck_semi', 'cu_cval', 'cu_contour', 'hn_diag3', 'cu_param', 'cu_rec3', 'cu_chpow', 'tr_matexp', 'hn_detn', 'lx_quadric']),
     '東京科学大学': ('理工学系(旧 東京工業大学)。2017年度から,偏微分1題・重積分1題・線形代数2題の4題(120分)。確率・複素関数・微分方程式は,2016年度以降出ていない。誘導の小問が少ないので,自分で方針を立てる練習をする。2022年度から,線形代数で,一般の n で示す問題や,正しいかどうかを判定して証明か反例を書く問題が増えた。証明は,教科書の定理の証明と過去問でも練習する。受験する年度の要項で範囲を確かめる。', ['cu_ext3', 'hn_degen', 'hn_implicit2', 'cu_lag', 'cu_sqmax', 'hn_cont2', 'tr_lim2', 'cu_rtheta', 'cu_quad', 'hn_chg', 'cu_dint', 'tr_volume', 'tr_cyl_sph', 'hn_case', 'cu_sys4', 'hn_detn', 'hn_diag3', 'cu_diag4', 'hn_symdiag3', 'tr_diag_cond', 'cu_param', 'cu_chpow', 'tr_nilp', 'tr_eig_n', 'cu_qproof']),
     '京都大学': ('工学部(2年次への編入)。微分積分・線形代数・微分方程式・確率の4分野が中心(120分)。微分方程式は1階が中心で,小問でいろいろな種類を解く。全微分方程式(完全微分形・積分因子)がよく出るが,授業ではくわしく扱わないので,説明つきの問題で練習する。4次の行列と,条件つき確率もよく出る。複素関数と2変数関数の極値は,手もとの資料では最近の年度に出ていない。標準の計算を速く正確に解く練習をする。', ['cu_shift', 'cu_ifac', 'tr_subst', 'hn_solcurve', 'tr_int_trig', 'tr_int_irr', 'tr_int_recur', 'tr_improper_conv', 'cu_curve', 'cu_dint', 'cu_inv4', 'hn_case', 'hn_diag3', 'cu_diag4', 'cu_param', 'tr_nilp', 'cu_chpow', 'tr_repmat', 'cu_mincond', 'cu_expect', 'hn_markov3', 'bk_turn', 'bk_maxprob']),
+    '東北大学': ('工学部。大問3題(線形代数,微積分,ベクトル解析)で80分。大問の中が,いくつかの小さい問題に分かれている。行列の対角化と n 乗がよく出る。2021年度から微分方程式が毎年出て,2022年度からベクトル解析が加わった。1問ずつは標準の内容だが,時間が短いので,速く正確に解く練習をする。確率・フーリエ解析・複素関数は,最近は出ていない。', ['hn_diag3', 'cu_diag4', 'hn_symdiag3', 'cu_chpow', 'tr_nilp', 'cu_inv4', 'cu_rot', 'tr_lim_mac', 'tr_lim_exp', 'tr_int_irr', 'cu_ode', 'cu_shift', 'cu_lag', 'cu_ext3', 'hn_chg', 'cu_quad', 'cu_dint', 'tr_volume', 'cu_curve', 'cu_space', 'cu_sph2', 'cu_rvec', 'cu_vint', 'vk_gauss', 'vk_stokes']),
+    '北海道大学': ('工学部。大問4〜6題で120分。微分方程式・ベクトルと空間図形・行列・フーリエ級数・複素数から出る形が,長く続いている。基本の問題が中心で,途中の計算も書くように指示される。微分方程式は,1階と2階を1問ずつ解く形が多い。確率と,線積分・面積分は,最近は出ていない。物理と化学の筆記もある。', ['cu_dep', 'tr_linrel', 'cu_space', 'cu_sph2', 'hn_case', 'cu_param', 'hn_diag3', 'cu_rot', 'cu_ode', 'cu_shift', 'tr_subst', 'hn_sysnh', 'cu_fcoef', 'fk_series', 'fk_trans', 'bk_cplx', 'cu_cval', 'cu_mobius', 'cu_dint']),
 }

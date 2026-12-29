@@ -15,11 +15,11 @@ from .gen.registry import TYPES
 LIM = ("極限・微分", ["tr_lim_mac", "tr_leibniz", "tr_lim_exp", "tr_taylor2"])
 INT = ("積分", ["tr_int_recur", "tr_int_trig", "tr_beta", "tr_int_irr", "tr_improper_conv"])
 SUM = ("級数", ["tr_power_sum", "tr_radius", "cu_err", "tr_series_sum"])
-BAS = ("基礎数学・1変数の微分積分", ["bk_roots", "bk_powrem", "bk_trig", "bk_induct", "cu_space", "bk_conic", "cu_curve", "hn_seqconv", "bk_locus", "bk_cplx", "hn_rotyx"])
+BAS = ("基礎数学・1変数の微分積分", ["bk_roots", "bk_powrem", "bk_trig", "bk_induct", "cu_space", "bk_conic", "cu_curve", "hn_seqconv", "bk_locus", "bk_cplx", "hn_rotyx", "cu_sph2"])
 MUL = ("偏微分・重積分", ["cu_ext3", "hn_chg", "cu_dint", "tr_maxmin_disk", "tr_cyl_sph", "cu_lag", "cu_quad", "hn_cont2", "tr_volume", "hn_degen", "tr_triple", "hn_implicit2", "cu_rtheta", "cu_sqmax"])
-ALG = ("線形代数", ["hn_diag3", "hn_case", "cu_param", "hn_restrict", "cu_diag4", "lx_sumint", "hn_symdiag3", "cu_rot", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn", "cu_chpow", "cu_sys4", "cu_inv4"])
-ODE = ("微分方程式・確率", ["cu_ivp", "cu_balls", "hn_sysnh", "bk_turn", "hn_solcurve", "hn_markov3", "tr_euler", "bk_maxprob", "tr_sys_ode", "hn_joint", "hn_ode3", "cu_mincond", "cu_shift", "cu_expect"])
-APP = ("応用数学", ["vk_gauss", "lk_step", "ck_semi", "fk_series", "vk_cons", "lk_conv", "cu_rvec", "ck_laurent", "fk_trans", "vk_stokes", "lk_def", "ck_harm", "vk_hole", "fk_best", "cu_contour"])
+ALG = ("線形代数", ["hn_diag3", "hn_case", "cu_param", "hn_restrict", "cu_diag4", "lx_sumint", "hn_symdiag3", "cu_rot", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn", "cu_chpow", "cu_sys4", "cu_inv4", "cu_dep"])
+ODE = ("微分方程式・確率", ["cu_ivp", "cu_balls", "hn_sysnh", "bk_turn", "hn_solcurve", "hn_markov3", "tr_euler", "bk_maxprob", "tr_sys_ode", "hn_joint", "hn_ode3", "cu_mincond", "cu_shift", "cu_expect", "cu_ode"])
+APP = ("応用数学", ["vk_gauss", "lk_step", "ck_semi", "fk_series", "vk_cons", "lk_conv", "cu_rvec", "ck_laurent", "fk_trans", "vk_stokes", "lk_def", "ck_harm", "vk_hole", "fk_best", "cu_contour", "cu_fcoef", "cu_vint", "cu_mobius"])
 
 # 試験の形:名前 → (時間(分), [(見出し, 配点, [小問の候補])])
 FORMS = {
@@ -56,8 +56,8 @@ def _start(k, minutes):
     st.session_state[k] = time.time() + minutes * 60
 
 
-def page(make, solution, embed, md, another):
-    """make, solution, embed, another は room.py の部品"""
+def page(make, solution, embed, md, another, figure):
+    """make, solution, embed, another, figure は room.py の部品"""
     st.markdown("本番と同じように, 時間をはかって1回分を解くページです。問題はこのアプリで練習用に作ったもので, **大学の過去問ではありません**。\n\n"
                 "1. 試験の形と番号を選ぶ。\n2. 紙と筆記用具を用意し, 「時間をはかる」を押して解く。参考書・電卓は使わない。\n3. 時間になったら「採点に進む」をオンにして, 解答と見くらべ, 自分で点をつける。")
     form = st.radio("試験の形", list(FORMS), key="pm_form")
@@ -83,6 +83,7 @@ def page(make, solution, embed, md, another):
                 if len(qs) > 1:
                     st.markdown(f"**問{j}**({pt // len(qs)}点)")
                 st.markdown(md(p.statement))
+                figure(p.figure, f"{uid}_{i}_{j}_pfig")
             if mark:
                 solution(key, p, f"{uid}_{i}_{j}")
         if mark:

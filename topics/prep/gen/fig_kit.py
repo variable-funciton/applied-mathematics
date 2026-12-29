@@ -126,6 +126,9 @@ def chart(cv, W=4.6, H=3.0, x='x', y='y', cap='', texts=(), points=(), hlines=()
         tx.append((x1 * sx * 0.5, h * sy, s, 'above'))
     return {'kind': 'pic', 'curves': out, 'points': [(*P(q), *q[2:]) for q in points], 'arrows': [(*P(a), a[2] * sx, a[3] * sy, a[4]) for a in arrows], 'texts': tx, 'x': x, 'y': y, 'caption': cap, 'under': True, 'equal': True, 'scale': 1.0, 'ticks': False, 'W': W, 'dot': 0.055, 'noO': noO, 'ymin': y0 * sy, 'ymax': y1 * sy}
 
+def row(*gs, cap='', per=None):
+    return {'kind': 'panels', 'panels': [g if isinstance(g, dict) else g.spec() for g in gs], 'caption': cap, 'per': per or len(gs), 'wide': True}
+
 def with_answer_fig(types, FIG):
 
     def wrap(t):
