@@ -14,11 +14,11 @@ from .gen.registry import TYPES
 # 大問の候補:(見出し, [型の番号])。となりどうしは, なるべく違う内容にならべる
 LIM = ("極限・微分", ["tr_lim_mac", "tr_leibniz", "tr_lim_exp", "tr_taylor2"])
 INT = ("積分", ["tr_int_recur", "tr_int_trig", "tr_beta", "tr_int_irr", "tr_improper_conv"])
-SUM = ("級数", ["tr_power_sum", "tr_radius", "tr_series_sum"])
+SUM = ("級数", ["tr_power_sum", "tr_radius", "cu_err", "tr_series_sum"])
 BAS = ("基礎数学・1変数の微分積分", ["bk_roots", "bk_powrem", "bk_trig", "bk_induct", "bk_conic", "hn_seqconv", "bk_locus", "bk_cplx", "hn_rotyx"])
-MUL = ("偏微分・重積分", ["hn_chg", "tr_maxmin_disk", "tr_cyl_sph", "hn_cont2", "tr_volume", "hn_degen", "tr_triple", "hn_implicit2"])
-ALG = ("線形代数", ["hn_diag3", "hn_case", "hn_restrict", "hn_symdiag3", "lx_sumint", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn"])
-ODE = ("微分方程式・確率", ["hn_sysnh", "bk_turn", "hn_solcurve", "hn_markov3", "tr_euler", "bk_maxprob", "tr_sys_ode", "hn_joint", "hn_ode3"])
+MUL = ("偏微分・重積分", ["cu_ext3", "hn_chg", "cu_dint", "tr_maxmin_disk", "tr_cyl_sph", "cu_lag", "cu_quad", "hn_cont2", "tr_volume", "hn_degen", "tr_triple", "hn_implicit2"])
+ALG = ("線形代数", ["hn_diag3", "hn_case", "cu_param", "hn_restrict", "cu_diag4", "lx_sumint", "hn_symdiag3", "cu_rot", "hn_powproj", "hn_inimage", "hn_fromeig", "tr_change_basis", "tr_diag_cond", "hn_detn"])
+ODE = ("微分方程式・確率", ["cu_ivp", "cu_balls", "hn_sysnh", "bk_turn", "hn_solcurve", "hn_markov3", "tr_euler", "bk_maxprob", "tr_sys_ode", "hn_joint", "hn_ode3"])
 APP = ("応用数学", ["vk_gauss", "lk_step", "ck_semi", "fk_series", "vk_cons", "lk_conv", "ck_laurent", "fk_trans", "vk_stokes", "lk_def", "ck_harm", "vk_hole", "fk_best"])
 
 # 試験の形:名前 → (時間(分), [(見出し, 配点, [小問の候補])])
