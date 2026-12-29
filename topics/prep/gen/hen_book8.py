@@ -111,55 +111,67 @@ def mk_(title, st, A, wr, hints, sol, rng, meta):
 def _diag4_bank():
     r, out, seen = (random.Random(20261230), [], set())
     while len(out) < 160:
-        ls = sorted(r.sample(range(-3, 6), 3))
-        B, _ = pdp(r, 3, ls, 1)
-        nzb = sum((x == 0 for q in B for x in q))
-        if max((abs(x) for q in B for x in q)) > 5 or not 1 <= nzb <= 3 or any((q.count(0) > 1 for q in B + tr(B))):
+        k, m, i, j = r.sample(range(4), 4)
+        i, j = sorted((i, j))
+        C = [r.randint(-3, 4) for _ in range(4)]
+        t, d = (C[0] + C[3], C[0] * C[3] - C[1] * C[2])
+        h = t * t - 4 * d
+        if not C[1] or not C[2] or h <= 0 or (math.isqrt(h) ** 2 != h):
             continue
-        k, mu = (r.randrange(4), r.choice([l for l in ls if l]))
-        c = [r.choice([0, 0, 1, -1, 2, -2, 3]) for _ in range(3)]
-        if c.count(0) not in (1, 2):
+        l1, l2 = ((t - math.isqrt(h)) // 2, (t + math.isqrt(h)) // 2)
+        mu, nu = r.choice([(x, y) for x, y in ((l1, l1 + 1), (l2, l2 - 1), (l1, l2 + 1), (l1 - 1, l2), (l1 - 1, l1 - 1), (l2 + 1, l2 + 1), (l1 + 1, l1 + 1))])
+        ev = sorted([l1, l2, mu, nu])
+        ls = sorted(set(ev))
+        if len(ls) != 3 or max(map(abs, ls)) > 5:
             continue
-        ix = [a for a in range(4) if a != k]
         A = [[0] * 4 for _ in range(4)]
-        A[k][k] = mu
-        for a, x in enumerate(ix):
-            A[x][k] = c[a]
-            for b, y in enumerate(ix):
-                A[x][y] = B[a][b]
-        E = {l: [prim(v) for v in null_basis(shift(A, l))] for l in sorted(set(ls))}
-        if len(E[mu]) != 2 or max((abs(x) for v in E.values() for w in v for x in w)) > 3 or str(A) in seen:
+        A[i][i], A[i][j], A[j][i], A[j][j], A[k][k], A[m][m] = (*C, mu, nu)
+        for x, y in ((i, k), (j, k), (i, m), (j, m)):
+            A[x][y] = r.choice([0, 0, 1, -1, 2, -2])
+        if not 1 <= sum((A[x][y] != 0 for x, y in ((i, k), (j, k), (i, m), (j, m)))) <= 3:
+            continue
+        E = {l: [prim(v) for v in null_basis(shift(A, l))] for l in ls}
+        db = next((l for l in ls if ev.count(l) == 2))
+        if len(E[db]) != 2 or max((abs(x) for v in E.values() for w in v for x in w)) > 3 or str(A) in seen:
+            continue
+        if any((sum((x != 0 for x in q)) > 2 or max(map(abs, prim(q))) > 3 for l in ls for q in rref(shift(A, l))[0] if any(q))):
             continue
         seen.add(str(A))
-        out.append((A, B, k, mu, ls, E))
+        out.append((A, k, m, (i, j), ls, db, E))
     return out
 
 def g_diag4(rng):
-    A, B, k, mu, ls, E = rng.choice(_diag4_bank())
-    dB = int(det_(B))
-    d4 = mu * dB
-    t, m, d = _ch(B)
-    kth = f'第{k + 1}行'
-    st = '次の4次の行列 $A$ について，問いに答えよ．' + dm(f'A = {mt(A)}') + '(1) $A$ の行列式の値を求めよ．' + BR + '(2) $A$ の固有値をすべて求めよ．' + BR + '(3) $A$ の各固有値に対する固有空間の基底を1組ずつ求めよ．' + BR + '(4) $P^{-1}AP$ が対角行列となる正則行列 $P$ を1つ求め，$A$ を対角化せよ．'
-    mult = lambda l: '\\ (\\text{2重解})' if l == mu else ''
-    A2 = f'{L} = ' + jn((f'{l}{mult(l)}' for l in ls))
+    A, k, m, (i, j), ls, db, E = rng.choice(_diag4_bank())
+    k, m = sorted((k, m))
+    mu, nu = (A[k][k], A[m][m])
+    t, d = (A[i][i] + A[j][j], A[i][i] * A[j][j] - A[i][j] * A[j][i])
+    st = '次の4次の行列 $A$ について，問いに答えよ．' + dm(f'A = {mt(A)}') + '(1) $A$ の固有値をすべて求めよ．' + BR + '(2) $A$ の各固有値に対する固有空間の基底を1組ずつ求めよ．' + BR + '(3) $P^{-1}AP$ が対角行列となる正則行列 $P$ を1つ求め，$A$ を対角化せよ．'
+    A1 = f'{L} = ' + jn((f'{l}' + ('\\ (\\text{2重解})' if l == db else '') for l in ls))
     cols = [v for l in ls for v in E[l]]
     dg = [l for l in ls for _ in E[l]]
     Pm = mt(tr(cols))
     Dm = lambda q: mt([[q[a] if a == b else 0 for b in range(4)] for a in range(4)])
-    A3 = jn((f'{L} = {l}\\ \\text{{のとき}}\\ ' + jn((cv(v) for v in E[l])) for l in ls))
-    A4 = f'P = {Pm},\\ P^{{-1}}AP = {Dm(dg)}'
-    BL = [[f'-{L}' if a == b and B[a][b] == 0 else f'{B[a][b]} - {L}' if a == b else B[a][b] for b in range(3)] for a in range(3)]
-    sol = [f'(1) {kth}は，$({k + 1},\\ {k + 1})$ 成分 ${mu}$ のほかがすべて $0$ なので，{kth}で展開すると' + dm(f"|A| = {pn(mu)}{mt(B, 'vmatrix')} = {pn(mu)} \\cdot {pn(dB)} = {d4}"), f'(2) $|A - {L} E|$ も，{kth}で展開すると' + dm(f"|A - {L} E| = ({mu} - {L}){mt(BL, 'vmatrix')}") + '3次の行列式の部分を計算すると' + dm(f"{char_tex(t, m, d)} = -{''.join((fac(l) for l in ls))}") + 'なので，固有方程式は' + dm(''.join((fac(l) + ('^{2}' if l == mu else '') for l in ls)) + ' = 0') + 'よって' + dm(A2)]
+    A2 = jn((f'{L} = {l}\\ \\text{{のとき}}\\ ' + jn((cv(v) for v in E[l])) for l in ls))
+    A3 = f'P = {Pm},\\ P^{{-1}}AP = {Dm(dg)}'
+    en = lambda a, b: A[a][b] if a != b else f'-{L}' if A[a][a] == 0 else f'{A[a][a]} - {L}'
+    sub = lambda ix: mt([[en(a, b) for b in ix] for a in ix], 'vmatrix')
+    f1 = lambda v: f'({v} - {L})' if v else f'(-{L})'
+    r1, r2 = [q for q in ls if q in _r2(t, d)]
+    ix = [a for a in range(4) if a != k]
+    sol = [f'(1) $A$ の第{k + 1}行は，$({k + 1},\\ {k + 1})$ 成分のほかがすべて $0$ なので，$|A - {L} E|$ を第{k + 1}行で展開すると' + dm(f'|A - {L} E| = {f1(mu)}{sub(ix)}'), f'この3次の行列式の第{ix.index(m) + 1}行も，対角成分のほかがすべて $0$ なので，この行で展開すると' + dm(f'|A - {L} E| = {f1(mu)}{f1(nu)}{sub((i, j))}'), '2次の行列式の部分は' + dm(f"{sub((i, j))} = {add(L + '^{2}', trm(-t, L), str(d))} = {fac(r1)}{fac(r2)}") + 'なので，固有方程式は' + dm(''.join((fac(l) + ('^{2}' if l == db else '') for l in ls)) + ' = 0') + 'よって' + dm(A1)]
     for n, l in enumerate(ls):
         s, _ = eig_line(A, l, 'xyzw')
         vs = E[l]
-        sol.append(('(3) ' if n == 0 else '') + ('$\\vec{x} = {}^{t}(x\\ \\ y\\ \\ z\\ \\ w)$ とおく．' if n == 0 else '') + s + ('文字は4つ，式は2つなので，1次独立な解が2つとれる．固有空間の基底は' if len(vs) == 2 else 'よって，固有空間の基底は') + dm(jn((cv(v) for v in vs))))
-    sol.append('(4) 固有空間の次元の和が $1 + 1 + 2 = 4$ なので，$A$ は対角化できる．(3) の4つの固有ベクトルを，固有値の順に並べて $P$ とすると' + dm(f'P = {Pm}') + dm(f'P^{{-1}}AP = {Dm(dg)}') + '(固有ベクトルのとり方や並べ方で，$P$ はほかの形にもなる．)')
-    A_ = [str(d4), A2, A3, A4]
+        sol.append(('(2) ' if n == 0 else '') + ('$\\vec{x} = {}^{t}(x\\ \\ y\\ \\ z\\ \\ w)$ とおく．' if n == 0 else '') + s + ('文字は4つ，式は2つなので，1次独立な解が2つとれる．固有空間の基底は' if len(vs) == 2 else 'よって，固有空間の基底は') + dm(jn((cv(v) for v in vs))))
+    sol.append('(3) (2) の4つの固有ベクトルは1次独立なので，$A$ は対角化できる．固有値の順に並べて $P$ とすると' + dm(f'P = {Pm}') + dm(f'P^{{-1}}AP = {Dm(dg)}') + '(固有ベクトルのとり方や並べ方で，$P$ はほかの形にもなる．)')
+    A_ = [A1, A2, A3]
     rot = dg[1:] + dg[:1]
     wr = [(f'P = {Pm},\\ P^{{-1}}AP = {Dm(rot)}', '固有ベクトルと固有値の順序をそろえよう．'), (f'P = {Pm},\\ P^{{-1}}AP = {Dm([-x for x in dg])}', '固有値の符号を確かめよう．'), (f'P = {mt(cols)},\\ P^{{-1}}AP = {Dm(dg)}', '固有ベクトルは，$P$ の列に並べる．'), (f'P = {Pm},\\ P^{{-1}}AP = {Dm(dg[::-1])}', '固有ベクトルと固有値の順序をそろえよう．')]
-    return mk_('4次の行列の対角化', st, A_, wr, [f'(1)，(2) $0$ の多い{kth}で展開すると，3次の行列式になる．', '(3) 2重解の固有値では，固有空間の次元が $2$ になる．'], sol, rng, {'k': k, 'mu': mu})
+    return mk_('4次の行列の対角化', st, A_, wr, [f'(1) $0$ の多い第{k + 1}行で展開し，続けてもう1回展開すると，2次の行列式になる．', '(2) 2重解の固有値では，固有空間の次元が $2$ になる．'], sol, rng, {'k': k, 'm': m})
+
+def _r2(t, d):
+    q = math.isqrt(t * t - 4 * d)
+    return ((t - q) // 2, (t + q) // 2)
 
 R3 = '\\sqrt{3}'
 
