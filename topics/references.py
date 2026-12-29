@@ -1,7 +1,7 @@
 """参考文献:分野ごとの文献リスト(教科書・入門書・発展・応用・原論文)と BibTeX
 
 書誌情報(出版社・年・ISBN)は 2026 年 11 月に国立国会図書館サーチ・CiNii・出版社のページなどで確認した。
-ISBN は確認できたものだけ載せている。
+ISBN は確認できたものだけ載せている。「編入試験対策」の本は 2026 年 12 月に確認した。碓氷軽井沢IC 数学教育研究所のサイトと, そこで公開されている問題集は, 管理者が確認した。
 ④ の yano1993, aoki1982, shimada1991 は, 本の奥付で確認した。
 """
 import re
@@ -434,6 +434,35 @@ REFS = {
              journal="Trans. Amer. Math. Soc.", volume="176", pages="227–251", year=1973, doi="10.1090/S0002-9947-1973-0312139-8",
              note="共役関数・ヒルベルト変換が重みつき L^p で有界 ⇔ A_p。フーリエ級数の重みつき平均収束への応用。"),
     ],
+    "🎓 編入試験対策": [
+        dict(key="usui_ic", kind="web", level="資料", authors="碓氷軽井沢IC 数学教育研究所", title="理系大学3年編入学試験 数学問題", publisher="同研究所のホームページ",
+             url="https://www.usuikaruizawaic.com/top.html",
+             note="全国の大学の編入学試験の数学の問題を, 年度・分野・大学から探せるサイト。この部屋の「志望大学別」の出題の傾向をまとめるときに参考にした。"),
+        dict(key="gunma_hen", kind="web", level="資料", authors="群馬工業高等専門学校 数学科, 碓氷軽井沢IC 数学教育研究所", title="大学編入学試験問題集(数学)",
+             publisher="碓氷軽井沢IC 数学教育研究所のホームページで公開", url="https://www.usuikaruizawaic.com/top.html",
+             note="編入学試験の数学の問題を, 基礎数学・線形代数・微分積分などの分野に分けた年度版の問題集(2011年版〜2026年版を参考にした。表紙の作成者の名前は, 年によって違う)。"),
+        dict(key="usui2025", kind="book", level="入門", authors="碓氷久 ほか", title="大学編入のための数学問題集 改訂版",
+             publisher="大日本図書", year=2025, isbn="978-4-477-03535-2",
+             note="高専の数学をひととおり学んだ人のための問題集。例題が多く, 解答がくわしいので, はじめの1冊に向く。"),
+        dict(key="sakurai_nyumon", kind="book", level="入門", authors="桜井基晴", title="編入数学入門 講義と演習",
+             publisher="金子書房", year=2021, isbn="978-4-7608-9223-5",
+             note="数列・三角関数・微分積分・ベクトル・確率などの基礎を, 編入試験にむけて固め直す本。"),
+        dict(key="sakurai_tettei", kind="book", level="入門", authors="桜井基晴", title="編入数学徹底研究 頻出問題と過去問題の演習",
+             publisher="金子書房", year=2020, isbn="978-4-7608-9221-1",
+             note="微分積分・線形代数・応用数学・確率の全体を1冊で学べる。"),
+        dict(key="sakurai_bibun", kind="book", level="発展", authors="桜井基晴", title="編入の微分積分 徹底研究 基本事項の整理と問題演習",
+             publisher="金子書房", year=2021, isbn="978-4-7608-9225-9", note="微分積分だけをくわしく学ぶ本。重要な公式の証明ものっている。"),
+        dict(key="sakurai_senkei", kind="book", level="発展", authors="桜井基晴", title="編入の線形代数 徹底研究 基本事項の整理と問題演習",
+             publisher="金子書房", year=2021, isbn="978-4-7608-9224-2", note="線形代数だけをくわしく学ぶ本。行の基本変形から始まり, 章末に過去問の研究がある。"),
+        dict(key="hayashi2013", kind="book", level="発展", authors="林義実, 小谷泰介", title="大学編入試験問題 数学/徹底演習(第3版)",
+             publisher="森北出版", year=2013, isbn="978-4-627-04873-7",
+             note="全国の大学の編入試験問題を, 微分から確率までの11章に分けた問題集。項目ごとに要点と例題がある。"),
+        dict(key="sakurai_kakomon", kind="book", level="発展", authors="桜井基晴", title="編入数学過去問特訓 入試問題による徹底演習",
+             publisher="金子書房", isbn="978-4-7608-9222-8", note="過去問を使った実戦的な演習書。ほかの本で基礎を固めた後に使う。"),
+        dict(key="sakurai_oyo", kind="book", level="発展", authors="桜井基晴", title="大学院・大学編入のための応用数学 基本事項の整理と問題演習および入試問題研究",
+             publisher="プレアデス出版", year=2022, isbn="978-4-910612-04-1",
+             note="複素解析・フーリエ解析・ラプラス変換・ベクトル解析・偏微分方程式。応用数学が範囲に入る大学を受ける人むけ。"),
+    ],
     "応用(学科別)": [
         dict(key="denhartog1985", kind="book", level="応用", authors="J. P. Den Hartog", title="Mechanical Vibrations",
              publisher="Dover", year=1985, note="【機械】機械振動の古典。共振・振動の絶縁(英語)。"),
@@ -467,7 +496,7 @@ def fmt(r):
     elif r["kind"] == "web":
         s = f"{r['authors']}, *{r['title']}*, {r['publisher']}."
     elif is_ja(r["title"]):
-        s = f"{r['authors']}『{r['title']}』{r['publisher']}, {r['year']}."
+        s = f"{r['authors']}『{r['title']}』{r['publisher']}" + (f", {r['year']}." if r.get("year") else ".")
     else:
         s = f"{r['authors']}, *{r['title']}*, {r['publisher']}, {r['year']}."
     if r.get("isbn"):
@@ -502,7 +531,7 @@ def bibtex(refs):
             typ = "misc"
         else:
             f = {("editor" if extra == "eds." else "author"): auth, "title": r["title"], "publisher": r["publisher"],
-                 "year": r["year"]}
+                 **({"year": r["year"]} if r.get("year") else {})}
             typ = "book"
         if r.get("isbn"):
             f["isbn"] = r["isbn"]
@@ -526,7 +555,7 @@ def all_refs():
 
 def section(field):
     def tab():
-        st.caption("書誌情報は 2026 年 11 月に国立国会図書館サーチ・CiNii・出版社のページなどで確認しました。"
+        st.caption("書誌情報は 2026 年 11 月〜12 月に国立国会図書館サーチ・CiNii・出版社のページなどで確認しました。"
                    "ISBN は確認できたものだけ載せています。版が新しくなっている場合があります。")
         rs = REFS[field]
         for lv in LEVELS:

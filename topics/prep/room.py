@@ -4,6 +4,7 @@
 - 動かせる図:sim/*.js を1つの HTML にまとめて, 画面の中で動かす。ダウンロードもできる
 - 問題・解説・図は Project-TS の tools/export_prep.py で書き出す。ここでは画面だけを作る
 """
+import importlib
 import random
 import re
 from pathlib import Path
@@ -190,9 +191,31 @@ def tab_univ():
     u = st.selectbox("大学", list(SETS), key="puniv")
     trend, keys = SETS[u]
     st.markdown(f"**出題の傾向** {punct(trend)}")
-    st.caption("2018年度以降の編入試験の出題をもとにまとめたものです。受験する年度の範囲は, 募集要項で確かめてください。")
+    st.caption("2018年度以降の編入試験の出題をもとにまとめたものです。受験する年度の範囲は, 募集要項で確かめてください。使った資料は「参考文献」にあります。")
     st.markdown(f"この部屋の問題のうち, 傾向に合うものは {len(keys)} 種類です。これ以外の分野も出るので, 授業の内容の復習もしておきましょう。")
     practice(keys, f"pu_{list(SETS).index(u)}")
+
+
+BOOKS = [
+    ("過去の問題をさがす", ["usui_ic", "gunma_hen"]),
+    ("基礎から始める本", ["usui2025", "sakurai_nyumon", "sakurai_tettei"]),
+    ("分野をしぼって, くわしく学ぶ本", ["sakurai_bibun", "sakurai_senkei", "sakurai_oyo"]),
+    ("たくさん解く本", ["hayashi2013", "sakurai_kakomon"]),
+]
+
+
+def tab_refs():
+    st.markdown("編入試験の勉強に使える本とサイトです。全部をそろえる必要はありません。**1冊を選んで, くり返し解く**ほうが力がつきます。")
+    R = importlib.import_module("topics.references")
+    book = {r["key"]: r for r in R.all_refs()}
+    for head, keys in BOOKS:
+        st.subheader(head)
+        st.markdown("\n".join(f"- {R.fmt(book[k])}  \n  {book[k]['note']}" for k in keys if k in book))
+    st.subheader("大学の公式の情報")
+    st.markdown("- **募集要項**:出題の範囲・日程・配点は年度によって変わります。必ず, 受験する年度のものを大学の公式サイトで確かめてください。\n"
+                "- **過去の問題**:大学がホームページで公開したり, 窓口や郵送で配ったりしていることがあります。志望する大学の入試のページで調べてください。")
+    st.caption("この部屋の問題は, 練習用に新しく作ったものです。上の本やサイトの問題文・解答は, この部屋にはのせていません。外部のサイトの内容や URL は変わることがあります。"
+               "文献の一覧(BibTeX つき)は「📚 参考文献」のページにもあります。")
 
 
 # ------------------------------------------------------------
@@ -233,7 +256,7 @@ def tab_form():
 
 
 MENU = {
-    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ)],
+    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("参考文献", tab_refs)],
     "1. 基礎数学・その他": [
         ("演習", _exercise("基礎数学(編入)")),
         ("動かせる図", _sims("trig")),
