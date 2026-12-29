@@ -17,6 +17,8 @@ def preset(key, m):
         return ('solid', {'t': 'dep', 'a': _f(m['a']), 'b': _f(m['b']), 'c': _f(m['c']), 'i': m['i'], 'p': float(m['p'])})
     if key == 'cu_space':
         return ('solid', {'t': 'tri', 'P': [_f(q) for q in m['pts']]} if k == 'tri' else {'t': 'sph', 'C': _f(m['C']), 'r': float(m['r2']) ** 0.5, 'P': _f(m['P']), 'M': _f(m['M']), 'u': _f(m['u'])})
+    if key == 'cu_tri':
+        return ('solid', {'t': 'tristokes', 'P': [_f(q) for q in m['P']], 'nm': m['names'], 'w': _f(m['rot'])})
     if key == 'vk_gauss':
         return ('solid', {'t': 'gauss', 'a': m['a'], 'hemi': k == 'hemi'})
     if key == 'vk_stokes':
@@ -35,5 +37,5 @@ def preset(key, m):
     return None
 
 def height(key, phone=False):
-    pc, sp = {'cu_sph2': (1150, 1500), 'cu_vint': (870, 1330), 'cu_qform3': (720, 960)}.get(key, (650, 790) if key in ('cu_dep', 'cu_space', 'vk_stokes') else (960, 1020))
+    pc, sp = {'cu_sph2': (1150, 1500), 'cu_vint': (870, 1330), 'cu_qform3': (720, 960)}.get(key, (650, 790) if key in ('cu_dep', 'cu_space', 'vk_stokes', 'cu_tri') else (960, 1020))
     return sp if phone else pc
