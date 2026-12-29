@@ -56,8 +56,8 @@ def _start(k, minutes):
     st.session_state[k] = time.time() + minutes * 60
 
 
-def page(make, solution, embed, md, another):
-    """make, solution, embed, another は room.py の部品"""
+def page(make, solution, embed, md, another, figure):
+    """make, solution, embed, another, figure は room.py の部品"""
     st.markdown("本番と同じように, 時間をはかって1回分を解くページです。問題はこのアプリで練習用に作ったもので, **大学の過去問ではありません**。\n\n"
                 "1. 試験の形と番号を選ぶ。\n2. 紙と筆記用具を用意し, 「時間をはかる」を押して解く。参考書・電卓は使わない。\n3. 時間になったら「採点に進む」をオンにして, 解答と見くらべ, 自分で点をつける。")
     form = st.radio("試験の形", list(FORMS), key="pm_form")
@@ -83,6 +83,7 @@ def page(make, solution, embed, md, another):
                 if len(qs) > 1:
                     st.markdown(f"**問{j}**({pt // len(qs)}点)")
                 st.markdown(md(p.statement))
+                figure(p.figure, f"{uid}_{i}_{j}_pfig")
             if mark:
                 solution(key, p, f"{uid}_{i}_{j}")
         if mark:

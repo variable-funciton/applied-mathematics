@@ -1,9 +1,12 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
 from fractions import Fraction as F
+import dataclasses
+import functools
 import math
+import numpy as np
 
 from .ex_core import Retry
-from .fig_kit import G, with_answer_fig
+from .fig_kit import G, S3, row, with_answer_fig
 from .hen_book import trm
 from .hen_book2 import PT
 from .hen_book4 import fs
@@ -58,7 +61,7 @@ def g_dep(rng):
     sol = [f"(1) 外積 ${dt}$ は，${V('a')}$，${V('b')}$ の両方に垂直である．" + dm(f'{dt} = {cr} = {cv(n)}' + (f' = {co(g if [x * g for x in m] == n else -g, cv(m))}' if [m[0], m[1], m[2]] != n else '')) + f"両方に垂直なベクトルは $\\vec{{n}} = {vec(m)}$ に平行で，$|\\vec{{n}}| = \\sqrt{{{' + '.join((pn(x) + '^{2}' for x in m))}}} = {rq(mm)}$ なので，求める単位ベクトルは" + dm(un), f"(2) 3つのベクトルが1次従属になるのは，${V('a')}$，${V('b')}$，${V('c')}$ を列とする行列式が $0$ のときである．この行列式は $({dt}) \\cdot {V('c')}$ に等しいので" + dm(f"({dt}) \\cdot {V('c')} = {sc} = {det}") + f"これが $0$ になるのは $p = {c[i]}$ のときである．このとき，${V('c')} = s{V('a')} + t{V('b')}$ とおいて成分をくらべると" + dm('\\left\\{\\begin{aligned} ' + ' \\\\ '.join((f'{e(r)} &= {c[r]}' for r in range(3))) + ' \\end{aligned}\\right.') + f'第{rest[0] + 1}式と第{rest[1] + 1}式から $s = {s}$，$t = {t}$ となり，第{i + 1}式も成り立つ．よって' + dm(f"{V('c')} = {comb}"), f"(3) 平行六面体の体積は $\\left|({dt}) \\cdot {V('c')}\\right|$ である．(2) の式に $p = {p2}$ を代入して" + dm(f"\\left|{(f'{n[i]} \\cdot {pn(p2)}' if n[i] not in (1, -1) else str(p2) if n[i] == 1 else '-' + pn(p2))}{((f' + {-n[i] * c[i]}' if n[i] * c[i] < 0 else f' - {n[i] * c[i]}') if c[i] else '')}\\right| = {vol}")]
     ans = [un, f"p = {c[i]},\\ {V('c')} = {comb}", str(vol)]
     bad = [(str(x), '行列式の値の計算を確かめよう．') for x in (2 * vol, vol + 1, vol + 3, vol + 5)]
-    return mk_('1次従属の条件と垂直な単位ベクトル', st, ans, bad, ['(1) 外積を使う．', '(2) 3つのベクトルを並べた行列式が $0$ になる条件を考える．', '(3) 行列式の絶対値が体積になる．'], sol, rng, {'kind': None, 'i': i})
+    return mk_('1次従属の条件と垂直な単位ベクトル', st, ans, bad, ['(1) 外積を使う．', '(2) 3つのベクトルを並べた行列式が $0$ になる条件を考える．', '(3) 行列式の絶対値が体積になる．'], sol, rng, {'kind': None, 'i': i, 'a': a, 'b': b, 'c': c, 'p': p2})
 
 def xp(k, b='x'):
     return '1' if k == 0 else b if k == 1 else f'{b}^{{{k}}}'
@@ -357,7 +360,101 @@ def g_vint(rng):
         wr_ = [-res, res * 2, F((p + q) * R * R), res + 1, res * 3]
     ans = [f'\\nabla \\cdot {FV} = {div},\\ \\nabla \\times {FV} = \\left({cl}\\right)', val, fs(res)]
     bad = [(fs(v), '発散の値と球の体積を確かめよう．' if kind == 'gauss' else 'ふちの曲線に沿う線積分を確かめよう．') for v in dict.fromkeys(wr_) if v != res]
-    return mk_('ベクトル解析の小問集', st, ans, bad, ['(2) $x$，$y$，$z$ を $t$ で表して，$\\vec G \\cdot \\dfrac{d\\vec r}{dt}$ を計算する．', '(3) 発散は定数なので，体積をかけるだけでよい．' if kind == 'gauss' else '(3) 半球面のふちの円に沿う線積分に直す．'], [s1, s2, s3], rng, {'kind': kind, 'R': R, 'v': (a, b, k, e, T)})
+    return mk_('ベクトル解析の小問集', st, ans, bad, ['(2) $x$，$y$，$z$ を $t$ で表して，$\\vec G \\cdot \\dfrac{d\\vec r}{dt}$ を計算する．', '(3) 発散は定数なので，体積をかけるだけでよい．' if kind == 'gauss' else '(3) 半球面のふちの円に沿う線積分に直す．'], [s1, s2, s3], rng, {'kind': kind, 'R': R, 'v': (a, b, k, e, T), 'F': (al, be, ga, p, q, r) if kind == 'gauss' else (p, q, s, u, w, g3)})
+
+def arcs(v, P):
+    d = np.cross(v.M[0], v.M[1])
+    seg, now = ([], None)
+    for q in P:
+        f = float(np.dot(d, q)) >= 0
+        if f != now:
+            if seg:
+                seg.append(q)
+                v.line(*seg, dash=not now, color='blue')
+            seg, now = ([q], f)
+        else:
+            seg.append(q)
+    return v.line(*seg, dash=not now, color='blue')
+
+def helix(m, sol):
+    a, b, k, e, T = m['v']
+    h = 2.6 / (b * T * math.pi)
+    v = S3(35, 24, W=3.4, H=4.0, cap='らせん $C$' + ('と，その上での $\\vec G$ の向き(赤い矢印)．$C$ を進む向きと合っているところでは，内積が正になる' if sol else '．矢印は $C$ を進む向き') + '($z$ 軸の目もりは変えてある)')
+    P = lambda t: (math.cos(t), math.sin(t), b * t * h)
+    v.axes(1.6, 1.5, 3.1)
+    v.line(*[P(T * math.pi * i / 90) for i in range(91)], color='blue')
+    if sol:
+        for i in range(1, 6):
+            t = T * math.pi * i / 6
+            g = np.array([-k * a * math.sin(t), k * a * math.cos(t), e * b * t * h])
+            v.vec(P(t), g / np.linalg.norm(g) * 0.8)
+    else:
+        t = T * math.pi * 0.45
+        v.vec(P(t), np.array([-math.sin(t), math.cos(t), b * h]) * 0.55)
+    return v.dot(P(0), '', 'below').dot(P(T * math.pi), '', 'above')
+
+def ball(m, sol):
+    hemi = m['kind'] == 'stokes'
+    v = S3(35, 24, W=3.6, H=4.0)
+    v.axes(1.6, 1.5, 1.6)
+    Q = [(math.cos(2 * math.pi * i / 72), math.sin(2 * math.pi * i / 72), 0) for i in range(73)]
+    if hemi:
+        v.g.line(*[(math.cos(w), math.sin(w)) for w in (math.pi * i / 40 for i in range(41))], color='blue')
+    else:
+        v.g.circ((0, 0), 1, color='blue')
+    arcs(v, Q)
+    n = [(-0.2, 0.65, 0.73), (0.75, -0.1, 0.65), (0.55, 0.55, 0.63)] if hemi else [(-0.2, 0.65, 0.73), (0.75, -0.1, 0.65), (0.6, 0.7, -0.4)]
+    for i, q in enumerate(n):
+        q = np.array(q) / np.linalg.norm(q)
+        v.vec(q, q * 0.55, '\\vec n' if i == 0 else '')
+    v.text((0, 0, 1), 'S', 'above left')
+    if hemi and sol:
+        for w in (0.9, 2.6, 4.6):
+            t = np.array([-math.sin(w), math.cos(w), 0])
+            v.vec((math.cos(w), math.sin(w), 0), t * 0.5)
+        v.text((math.cos(0.9), math.sin(0.9), 0), 'C_{0}', 'below')
+    R = m['R']
+    v.g.cap = f'半球面 $S$(半径 ${R}$)と単位法線ベクトル $\\vec n$' + ('．ふちの円 $C_{0}$ は，$z$ 軸の正の側から見て反時計回り' if sol else '') if hemi else f'球面 $S$(半径 ${R}$)と，外側を向く単位法線ベクトル $\\vec n$' + ('．$S$ を通って外へ出る量は，中の発散の合計になる' if sol else '')
+    return v
+
+def two_balls(m):
+    d, r1, r2, t, rho = (math.sqrt(m['dd']), m['r1'], math.sqrt(m['r2q']), float(m['t']), math.sqrt(m['rho']))
+    c, s = (math.cos(0.35), math.sin(0.35))
+    g = G(W=6.0, H=3.6, cap='2つの球面と，交わってできる円(線分 $\\mathrm{AB}$ を横にしてかいた図)')
+    g.circ((0, 0), r1, color='blue').circ((d * c, 0), r2, color='gray')
+    E = [(t * d * c + rho * s * math.cos(w), rho * math.sin(w)) for w in (2 * math.pi * i / 60 for i in range(61))]
+    g.line(*E, color='red', fill=True)
+    g.line((0, 0), (d * c, 0), dash=True, color='gray')
+    return g.dot((0, 0), '\\mathrm{A}', 'below left').dot((d * c, 0), '\\mathrm{B}', 'below right').text((-r1 * 0.71, r1 * 0.71), 'S_{1}', 'above left').text((d * c + r2 * 0.71, r2 * 0.71), 'S_{2}', 'above right')
+
+def cut(m):
+    d, r1, r2, t, rho = (math.sqrt(m['dd']), m['r1'], math.sqrt(m['r2q']), float(m['t']), math.sqrt(m['rho']))
+    g = G(W=6.4, H=4.4, cap='直線 $\\mathrm{AB}$ をふくむ平面での切り口．赤い線が，円をふくむ平面．$\\mathrm{P}$ は円の上の点で，$\\triangle\\mathrm{AHP}$ は直角三角形')
+    x = t * d
+    top = max(r1, r2, rho) * 1.05
+    g.circ((0, 0), r1, color='blue').circ((d, 0), r2, color='gray').line((x, -top), (x, top), color='red')
+    g.line((min(-r1, d - r2), 0), (max(r1, d + r2), 0), color='gray').line((0, 0), (x, rho), color='blue').line((d, 0), (x, rho), color='gray', dash=True)
+    sg = 1 if x < 0 else -1
+    g.corner((x, 0), (sg, 0), (0, 1), 0.09 * r1)
+    g.dot((0, 0), '\\mathrm{A}', 'below').dot((x, rho), '\\mathrm{P}', 'above right')
+    if m['t'] == 1:
+        g.dot((d, 0), '\\mathrm{B} = \\mathrm{H}', 'below right')
+    else:
+        g.dot((d, 0), '\\mathrm{B}', 'below').dot((x, 0), '\\mathrm{H}', 'below right')
+    return g.text((x / 2, rho / 2), str(r1), 'above left' if x > 0 else 'above right').text((x, rho / 2), rq(m['rho']), 'right' if x > 0 else 'left')
+
+def with_situation(types, FIG):
+
+    def wrap(t):
+
+        @functools.wraps(t.gen)
+        def gen(rng):
+            p = t.gen(rng)
+            f = FIG[t.key](p.meta)
+            p.figure = f if isinstance(f, dict) else f.spec()
+            return p
+        return dataclasses.replace(t, gen=gen)
+    return [wrap(t) for t in types]
 
 def gz(z):
     x, y = (int(z.real), int(z.imag))
@@ -554,7 +651,7 @@ def g_sph2(rng):
     ans = [f'\\mathrm{{AB}} = {D_},\\ {lo} \\leqq r \\leqq {hi}', pl, T(M, rq(rho))]
     M2 = [(x + y) / F(2) for x, y in zip(A, B)]
     bad = [(T(P, q), '中心は2つの球面の中心を結ぶ直線の上にあり，半径は三平方の定理で求める．') for P, q in ((M, rq(rho + 1)), (M, rq(rho * 4)), (M2 if M2 != M else B, rq(rho)), (B, rq(rho + 2)))]
-    return mk_('2つの球面の交わり', st, ans, bad, ['(1) 中心の間の距離と，半径の和・差をくらべる．', '(2) 2つの方程式をひき算すると，2次の項が消える．', '(3) 円の中心は，直線 $\\mathrm{AB}$ の上にある．'], sol, rng, {'kind': None, 't': t})
+    return mk_('2つの球面の交わり', st, ans, bad, ['(1) 中心の間の距離と，半径の和・差をくらべる．', '(2) 2つの方程式をひき算すると，2次の項が消える．', '(3) 円の中心は，直線 $\\mathrm{AB}$ の上にある．'], sol, rng, {'kind': None, 'A': A, 'B': B, 't': t, 'dd': dd, 'r1': r1, 'r2q': r2q, 'rho': rho})
 
 LA = [PT('cu_dep', '1次従属の条件・1次結合・垂直な単位ベクトル', often(g_dep, 2000), '連立1次方程式と行列式', 0.6)]
 
@@ -562,8 +659,8 @@ ODE = [PT('cu_ode', '微分方程式の小問集(1階・階数を下げる・2�
 
 FO = with_answer_fig([PT('cu_fcoef', '波形のフーリエ係数', g_fcoef, 'フーリエ解析(編入)')], {'cu_fcoef': f_fcoef})
 
-VA = [PT('cu_vint', 'ベクトル解析の小問集(発散・回転・線積分・積分定理)', often(g_vint, 200), 'ベクトル解析(編入)')]
+VA = with_situation(with_answer_fig([PT('cu_vint', 'ベクトル解析の小問集(発散・回転・線積分・積分定理)', often(g_vint, 200), 'ベクトル解析(編入)')], {'cu_vint': lambda m: row(helix(m, True), ball(m, True))}), {'cu_vint': lambda m: row(helix(m, False), ball(m, False))})
 
 CX = with_answer_fig([PT('cu_mobius', '1次分数変換による円と直線の像', often(g_mobius, 4000), '複素関数(編入)')], {'cu_mobius': f_mobius})
 
-BASIC = [PT('cu_sph2', '2つの球面の交わり', often(g_sph2, 6000), '基礎数学(編入)')]
+BASIC = with_situation(with_answer_fig([PT('cu_sph2', '2つの球面の交わり', often(g_sph2, 6000), '基礎数学(編入)')], {'cu_sph2': cut}), {'cu_sph2': two_balls})

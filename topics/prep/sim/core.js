@@ -204,6 +204,8 @@ class Space extends Plot {
     this.yaw = o.yaw === undefined ? -0.6 : o.yaw; this.pit = o.pit === undefined ? 0.42 : o.pit; this.drag((dx, dy) => { this.yaw += dx * 0.01; this.pit = Math.max(-1.5, Math.min(1.5, this.pit + dy * 0.01)); this.redraw(); }, true);
   }
   put(d, f) { this.it.push([d, f]); }
+  // 方向 n と見る向きのなす角の余弦が c に近くなるように,はじめの向きを選ぶ
+  look(n, c) { let b = 9; for (const y of [-0.6, -0.9, -0.3, -1.2, 0, -1.6, 0.4, 0.8, 1.2]) for (const p of [0.42, 0.3, 0.6]) { const d = Math.abs(Math.abs(dot([-Math.sin(y) * Math.cos(p), -Math.cos(y) * Math.cos(p), Math.sin(p)], n)) / norm(n) - c); if (d < b - 0.05) { b = d; this.yaw = y; this.pit = p; } } }
   // 光のあたり方で明るさを変える。rgb は [r, g, b]
   poly(P, rgb, o = {}) {
     const Q = P.map(this.pr), d = Q.reduce((s, p) => s + p[2], 0) / Q.length, [a, b, c] = Q, u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]], n = o.n ? this.pr(o.n) : [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], l = Math.hypot(...n) || 1;
@@ -226,8 +228,9 @@ function boot() {
     const box = el("section", {}, el("h2", {}, s.title), el("p", { class: "lead", html: s.lead }));
     const body = el("div", { class: "body" }), fig = el("div", { class: "fig" }), side = el("div", { class: "side" });
     body.append(fig, side); box.append(body); main.append(box); secs.push(box); s.make(fig, side);
+    if (!(window.PRESET && s.free)) {
     const q = el("div", { class: "qs" }, el("h3", {}, "考えてみよう"));
-    s.qs.forEach(([a, b]) => q.append(el("details", {}, el("summary", { html: a }), el("p", { html: b })))); box.append(q);
+    s.qs.forEach(([a, b]) => q.append(el("details", {}, el("summary", { html: a }), el("p", { html: b })))); box.append(q); }
     nav.append(el("button", { type: "button", onclick: () => show(i) }, s.short));
   });
   nav.hidden = SIMS.length < 2; show(0);

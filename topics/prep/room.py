@@ -5,6 +5,7 @@
 - 問題・解説・図は Project-TS の tools/export_prep.py で書き出す。ここでは画面だけを作る
 """
 import importlib
+import json
 import random
 import re
 from pathlib import Path
@@ -19,6 +20,7 @@ from .gen import ans_tips
 from .gen.ex_core import Retry
 from .gen.ex_fig import paths_plotly
 from .gen.registry import CHAPTERS, SETS, TYPES
+from .gen.scene3 import height, preset
 from .gen.sims import REL, SIMS
 
 SIM_DIR = Path(__file__).with_name("sim")
@@ -68,6 +70,29 @@ def _tips(key, p):
     st.caption(punct(ans_tips.NOTE))
 
 
+def figure(spec, uid):
+    """問題・解答の図。いくつか並んだ図(panels)は, 列に分けて表示する"""
+    if spec is None:
+        return
+    if spec["kind"] != "panels":
+        show(_sub(paths_plotly(spec)), key=uid)
+        return
+    for i, (c, g) in enumerate(zip(st.columns(len(spec["panels"])), spec["panels"])):
+        with c:
+            show(_sub(paths_plotly(g)), key=f"{uid}_{i}")
+    if spec.get("caption"):
+        st.caption(spec["caption"])
+
+
+def situation(key, p, uid, on=True):
+    """問題の図。空間図形の問題では, その問題の数値のまま回して見られる図も出す"""
+    sc = preset(key, p.meta)
+    if sc and st.toggle("この問題の図を動かす(指やマウスで回せます)", value=on, key=f"{uid}_sit"):
+        embed(sim_html(sc[0], json.dumps(sc[1])), height(key, is_phone()))
+    else:
+        figure(p.figure, f"{uid}_pfig")
+
+
 def _answer(p, uid):
     """解答・解説と図"""
     with st.container(border=True):
@@ -75,13 +100,14 @@ def _answer(p, uid):
             st.markdown(md(x))
         if p.exam_answer:
             st.markdown(f"**答** ${p.exam_answer}$")
-        if p.answer_figure is not None:
-            show(_sub(paths_plotly(p.answer_figure)), key=f"{uid}_fig")
+        figure(p.answer_figure, f"{uid}_fig")
 
 
 def _marking(key, p, uid):
     """模擬試験の採点:解答と, 答案の書き方"""
     with st.expander("解答・解説"):
+        if preset(key, p.meta):
+            situation(key, p, f"{uid}_m", on=False)
         _answer(p, uid)
     with st.expander("答案の書き方(採点のときに見るところ)"):
         _tips(key, p)
@@ -100,6 +126,7 @@ def practice(keys, pre):
     with st.container(border=True):
         st.markdown(md(p.statement))
     uid = f"{pre}_{key}_{no}"
+    situation(key, p, uid)
     for i, h in enumerate(p.hints, 1):
         with st.expander(f"ヒント {i}"):
             st.markdown(md(h))
@@ -108,7 +135,8 @@ def practice(keys, pre):
     if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
         with st.container(border=True):
             _tips(key, p)
-    sims = [k for k, _ in SIMS if key in REL[k]]
+    own = preset(key, p.meta)
+    sims = [k for k, _ in SIMS if key in REL[k] and not (own and own[0] == k)]
     if sims and st.toggle("関係する動かせる図を表示:" + "・".join(TITLE[k] for k in sims), key=f"{pre}_{key}_sim"):
         for k in sims:
             sim_view(k, f"{pre}_{key}")
@@ -128,10 +156,10 @@ def _exercise(*units, see=None):
 # ------------------------------------------------------------
 # 動かせる図
 # ------------------------------------------------------------
-@st.cache_data(show_spinner=False)
-def sim_html(k):
-    """外部のファイルを読みこまない, 1つだけで動く HTML"""
-    js = "\n".join((SIM_DIR / f"{n}.js").read_text(encoding="utf-8") for n in ("core", k))
+@st.cache_data(show_spinner=False, max_entries=60)
+def sim_html(k, values=""):
+    """外部のファイルを読みこまない, 1つだけで動く HTML。values は, はじめの値(JSON)"""
+    js = (f"window.PRESET = {values};\n" if values else "") + "\n".join((SIM_DIR / f"{n}.js").read_text(encoding="utf-8") for n in ("core", k))
     css = (SIM_DIR / "style.css").read_text(encoding="utf-8")
     return (f'<!DOCTYPE html>\n<html lang="ja">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n'
             f"<title>{TITLE[k]}</title>\n<style>\n{css}</style>\n</head>\n<body>\n<nav></nav>\n<main></main>\n"
@@ -222,7 +250,7 @@ def tab_refs():
 # 模擬試験・志望校アンケート
 # ------------------------------------------------------------
 def tab_mock():
-    mock.page(make, _marking, embed, md, _another)
+    mock.page(make, _marking, embed, md, _another, figure)
 
 
 @st.cache_data(show_spinner=False, max_entries=4)
@@ -259,14 +287,14 @@ MENU = {
     "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("参考文献", tab_refs)],
     "1. 基礎数学・その他": [
         ("演習", _exercise("基礎数学(編入)")),
-        ("動かせる図", _sims("trig")),
+        ("動かせる図", _sims("trig", "solid", "balls")),
     ],
     "2. 微分積分": [
         ("1変数の微分積分", _exercise("1変数の微分積分")),
         ("級数", _exercise("級数")),
         ("偏微分・重積分", _exercise("偏微分・重積分")),
         ("微分方程式", _exercise("微分方程式")),
-        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "order", "jacob", "spring", "transient", "phase", "model")),
+        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "order", "jacob", "spring", "transient", "phase", "model", "solid")),
     ],
     "3. 線形代数": [
         ("連立1次方程式と行列式", _exercise("連立1次方程式と行列式")),
@@ -278,7 +306,10 @@ MENU = {
         ("演習", _exercise("確率と統計")),
         ("動かせる図", _sims("markov", "binomial", "density")),
     ],
-    "5. ベクトル解析": [("演習", _exercise("ベクトル解析(編入)", see="① ベクトル解析"))],
+    "5. ベクトル解析": [
+        ("演習", _exercise("ベクトル解析(編入)", see="① ベクトル解析")),
+        ("動かせる図", _sims("vint", "solid")),
+    ],
     "6. ラプラス変換": [
         ("演習", _exercise("ラプラス変換(編入)", see="② ラプラス変換")),
         ("動かせる図", _sims("transient", "spring")),
