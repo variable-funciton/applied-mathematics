@@ -434,6 +434,65 @@ def f_sqmax(m):
         g.dot(z, '')
     return g
 
+PROOF = '\\text{証明は解説のとおり}'
+
+def me(l):
+    return add('A', co(-l, 'E')) if l else 'A'
+
+def pr(l):
+    return f'({me(l)})' if l else 'A'
+
+def g_quadproof(rng):
+    a, b = sorted(rng.sample(range(-3, 4), 2), reverse=True)
+    s, q = (a + b, a * b)
+    rel = 'A^{2} = ' + (add(co(s, 'A') if s else '', co(-q, 'E') if q else '') or 'O')
+    zero = add('A^{2}', co(-s, 'A') if s else '', co(q, 'E') if q else '')
+    L, d = ('\\lambda', a - b)
+    ch = add(f'{L}^{{2}}', co(-s, L) if s else '', str(q) if q else '')
+    lf = lambda l: f'({add(L, str(-l))})' if l else L
+    fr = '' if d == 1 else f'\\dfrac{{1}}{{{d}}}'
+    vx = lambda t: f'\\vec{{{t}}}'
+    Y, Z = (f"{vx('y')} = {fr}{pr(b)}{vx('x')}", f"{vx('z')} = -{fr}{pr(a)}{vx('x')}")
+    mul_ = lambda l, t: co(l, vx(t)) if l else '\\vec{0}'
+    fac_ = (pr(a) + pr(b)).replace('AA', 'A^{2}')
+    sol = [f"(1) $A$ の固有値を ${L}$，固有ベクトルを ${vx('x')}$ とすると，$A{vx('x')} = {L}{vx('x')}$，${vx('x')} \\neq \\vec{{0}}$ である．両辺に左から $A$ をかけると" + dm(f"A^{{2}}{vx('x')} = {L} A{vx('x')} = {L}^{{2}}{vx('x')}") + f"$A$ のみたす式を移項すると ${zero} = O$ なので，これを ${vx('x')}$ にかけて" + dm(f"\\left({ch}\\right){vx('x')} = \\vec{{0}}") + f"${vx('x')} \\neq \\vec{{0}}$ なので ${ch} = 0$ である．左辺を因数分解すると" + dm(f'{lf(a)}{lf(b)} = 0') + f'よって，${L} = {a}$ または ${L} = {b}$ である．(証明終わり)', f"(2) まず，${vx('y')} + {vx('z')}$ を計算すると" + dm(f"{vx('y')} + {vx('z')} = {fr}\\left\\{{{(pr(b) if b else 'A')} - {(pr(a) if a else 'A')}\\right\\}}{vx('x')} = {(fr + ' ' + chr(92) + 'cdot ' if d != 1 else '')}{co(d, 'E')}{vx('x')} = {vx('x')}"), f'次に，$A$ のみたす式を移項して因数分解すると' + dm(f'{pr(a)}{pr(b)} = {pr(b)}{pr(a)} = {zero} = O') + 'なので' + dm(f"{pr(a)}{vx('y')} = {fr}{pr(a)}{pr(b)}{vx('x')} = \\vec{{0}},\\qquad {pr(b)}{vx('z')} = -{fr}{pr(b)}{pr(a)}{vx('x')} = \\vec{{0}}") + 'つまり' + dm(f"A{vx('y')} = {mul_(a, 'y')},\\qquad A{vx('z')} = {mul_(b, 'z')}") + 'である．', f"固有値 ${a}$，${b}$ に対して，$A{vx('v')} = {mul_(a, 'v')}$ をみたすベクトル全体を $V_{{1}}$，$A{vx('v')} = {mul_(b, 'v')}$ をみたすベクトル全体を $V_{{2}}$ とする．${vx('y')}$ は $V_{{1}}$ に，${vx('z')}$ は $V_{{2}}$ に入るので，どんな ${vx('x')}$ も，$V_{{1}}$ のベクトルと $V_{{2}}$ のベクトルの和で表される．", f"$V_{{1}}$ の基底と $V_{{2}}$ の基底を合わせたベクトルの組を考える．異なる固有値に対する固有ベクトルは1次独立なので，この組は1次独立である．また，どんな ${vx('x')}$ もこの組の1次結合で表される．よって，この組は $n$ 次元の数ベクトル空間の基底で，$n$ 個の固有ベクトルからなる．$n$ 個の1次独立な固有ベクトルがあるので，$A$ は対角化可能である．(証明終わり)"]
+    kind = rng.choice(['dim', 'dim', 'pow'])
+    if kind == 'dim':
+        n = rng.randint(3, 6)
+        k = rng.randint(1, n - 1)
+        m = n - k
+        t = a * k + b * m
+        c = rng.choice([x for x in (-2, -1, 1, 2, 3) if (a + x) * (b + x)] or [4])
+        dv, dc = (a ** k * b ** m, (a + c) ** k * (b + c) ** m)
+        if abs(dv) > 200 or abs(dc) > 200:
+            raise Retry
+        sh = add('A', co(c, 'E'))
+        q3 = f'(3) $n = {n}$ で，$A$ の対角成分の和(トレース)が ${t}$ のとき，固有値 ${a}$，${b}$ に対する固有空間の次元と，行列式 $|A|$，$|{sh}|$ の値を求めよ．'
+        T = lambda u, v, x, y: f'\\text{{次元は順に}}\\ {u},\\ {v},\\ \\ |A| = {x},\\ |{sh}| = {y}'
+        A3 = T(k, m, dv, dc)
+        pwr = lambda x, e: f'{pn(x)}^{{{e}}}' if e > 1 else pn(x)
+        sol.append(f'(3) 固有値 ${a}$，${b}$ に対する固有空間の次元を，それぞれ $p$，$q$ とする．(2) より，正則行列 $P$ を選んで，$D = P^{{-1}}AP$ を，対角成分が $p$ 個の ${a}$ と $q$ 個の ${b}$ である対角行列にできる．対角成分の和は，$A$ と $P^{{-1}}AP$ で等しいので' + dm(f"p + q = {n},\\qquad {add(co(a, 'p') if a else '', co(b, 'q') if b else '')} = {t}") + f'これを解くと $p = {k}$，$q = {m}$ である．')
+        sol.append(f'行列式の値は，固有値をすべてかけたものなので' + dm(f'|A| = {pwr(a, k)} \\cdot {pwr(b, m)} = {dv}') + f'${sh}$ の固有値は，$A$ の固有値に ${c}$ を加えた ${a + c}$(${k}$ 個)と ${b + c}$(${m}$ 個)なので' + dm(f'|{sh}| = {pwr(a + c, k)} \\cdot {pwr(b + c, m)} = {dc}'))
+        e1, e2 = (a ** m * b ** k, (a + c) ** m * (b + c) ** k)
+        bad = [(T(m, k, e1, e2), 'トレースの式に代入して確かめよう．'), (T(k, m, dv, -dc), '符号を確かめよう．'), (T(k, m, dv, dv + c), f"$|{sh}|$ は $|A| {('+' if c > 0 else '-')} {abs(c)}$ ではない．"), (T(k, m, -dv if dv else 1, dc), '固有値をすべてかけよう．'), (T(k, m, dv, dc + 1), '計算を確かめよう．')]
+        meta = {'kind': kind, 'a': a, 'b': b, 'n': n, 'c': c}
+    else:
+        k = rng.randint(4, 7)
+        al, be = (F(a ** k - b ** k, d), F(a * b ** k - b * a ** k, d))
+        if max(abs(al), abs(be)) > 400:
+            raise Retry
+        W = lambda x, y: f'A^{{{k}}} = ' + (add(co(x, 'A') if x else '', co(y, 'E') if y else '') or 'O')
+        q3 = f'(3) (2) の結果を用いて，$A^{{{k}}}$ を $A$ と $E$ を用いて表せ．'
+        A3 = W(al, be)
+        ak, bk = (a ** k, b ** k)
+        sol.append(f"(3) $A{vx('y')} = {mul_(a, 'y')}$，$A{vx('z')} = {mul_(b, 'z')}$ を ${k}$ 回使うと" + dm(f"A^{{{k}}}{vx('x')} = A^{{{k}}}{vx('y')} + A^{{{k}}}{vx('z')} = {add(*[f'{pn(l)}^{{{k}}}{vx(t)}' for l, t in ((a, 'y'), (b, 'z')) if l])}") + f"(2) の ${vx('y')}$，${vx('z')}$ の式を代入すると" + dm(f'= {fr}\\left\\{{' + add(*[co(c_, pr(l)) for c_, l in ((ak, b), (-bk, a)) if c_]) + f"\\right\\}}{vx('x')} = \\left({W(al, be).split(' = ')[1]}\\right){vx('x')}") + f"これがすべての ${vx('x')}$ について成り立つので" + dm(A3) + f'(検算) $A$ を固有値 ${a}$，${b}$ におきかえると，右辺は ${ak}$，${bk}$ になり，${pn(a)}^{{{k}}}$，${pn(b)}^{{{k}}}$ に等しい．')
+        bad = [(W(al, -be if be else 1), '固有値を代入して確かめよう．'), (W(-al if al else 1, be), '固有値を代入して確かめよう．'), (W(al + 1, be), '計算を確かめよう．'), (W(al, be + 1), '計算を確かめよう．')]
+        meta = {'kind': kind, 'a': a, 'b': b, 'k': k}
+    st = f'$n$ 次正方行列 $A$ が，次の式をみたすとする．ただし，$E$ は $n$ 次の単位行列とし，$O$ は零行列とする．' + dm(rel) + '次の問いに答えよ．' + BR + f'(1) $A$ の固有値は，${a}$ と ${b}$ のほかにないことを示せ．' + BR + f"(2) $n$ 次元の列ベクトル ${vx('x')}$ に対して" + dm(f'{Y},\\qquad {Z}') + f"とおく．${vx('x')} = {vx('y')} + {vx('z')}$，$A{vx('y')} = {mul_(a, 'y')}$，$A{vx('z')} = {mul_(b, 'z')}$ であることを示し，$A$ が対角化可能であることを示せ．" + BR + q3
+    return mk_('2次の関係式をみたす行列の対角化(証明)', st, [PROOF, PROOF, A3], bad, [f"(1) $A{vx('x')} = \\lambda{vx('x')}$ を2回使う．", '(2) 移項した式を因数分解する．1次独立な固有ベクトルが $n$ 個あれば，対角化可能である．'], sol, rng, meta)
+
+EI = [PT('cu_qproof', '2次の関係式をみたす行列の対角化(誘導つきの証明)', often(g_quadproof, 60), '固有値と内積')]
+
 LA = [PT('cu_sys4', '未知数4つの連立1次方程式(文字による場合分け)', often(g_sys4, 400), '連立1次方程式と行列式')]
 
 PD = with_answer_fig([PT('cu_rtheta', 'r の範囲が θ の式になる2重積分', often(g_rtheta, 20), '偏微分・重積分'), PT('cu_sqmax', '長方形・三角形の範囲での最大・最小', g_sqmax, '偏微分・重積分')], {'cu_rtheta': f_rtheta, 'cu_sqmax': f_sqmax})
