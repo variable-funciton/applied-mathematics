@@ -1,6 +1,7 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
 from fractions import Fraction as F
 import math
+import re
 
 from .ex_core import Retry
 from .fig_kit import G, with_answer_fig
@@ -192,6 +193,9 @@ def f_quad(m):
         P = [(r * math.cos(t) - b * r * math.sin(t) / c, r * math.sin(t) / c) for t in (2 * math.pi * i / 72 for i in range(72))]
     return g.area(*P, color='blue').text((sum((x for x, _ in P)) / len(P), sum((y for _, y in P)) / len(P)) if m['kind'] == 'para' and (not m['abs']) else max(P, key=lambda q: q[0] + q[1]), 'D', 'center' if m['kind'] == 'para' and (not m['abs']) else 'above right')
 
+def lim_(t):
+    return re.sub('([_^]\\{-?)\\\\dfrac', '\\1\\\\frac', t)
+
 def g_dint(rng):
     kind = rng.choice(['line', 'root', 'log', 'abs'])
     if kind == 'line':
@@ -237,7 +241,7 @@ def g_dint(rng):
         st = '次の累次積分について，問いに答えよ．' + dm(st0) + '(1) 積分する領域を図示し，積分の順序を変更せよ．' + BR + '(2) $I$ の値を求めよ．'
         no = 'はじめの順序のままでは，2回目の積分がむずかしい．' if fn == 'fr' else 'はじめの順序では，内側の積分の原始関数を式で表すことができない．'
         sol = ['(1) ' + s1 + 'よって，順序を変更すると' + dm(f'I = {A1}'), '(2) ' + no + '(1) の順序なら，内側は $x$ の積分なので計算できる．' + s2[0], 'したがって' + dm(f"I = {('' if fac_ == 1 else dfr(fac_))}\\int_{{0}}^{{{b}}} {body}\\,dy = {('' if fac_ == 1 else dfr(fac_))}\\left[{prim}\\right]_{{0}}^{{{b}}}") + dm(f'= {val}')]
-        A = [A1, val]
+        st, sol, A = (lim_(st), [lim_(x) for x in sol], [lim_(A1), val])
         return mk('誘導つきの2重積分', '標準', st, an(*A), three(A, [(x, '内側の積分の結果と，置換積分の係数を確かめよう．') for x in bad]), ['(1) 領域を図示して，$y$ を固定したときの $x$ の範囲を読みとる．', '(2) $y^{2}$ や $y^{3}$ を1つの文字とみて置換積分する．'], sol, rng, meta)
     if kind == 'log':
         m, b = (rng.choice([1, 1, 3]), rng.choice(['2', '3', 'e']))
@@ -265,7 +269,7 @@ def g_dint(rng):
         T0 = {F(2): ('0', '2\\pi'), F(1, 2): ('0', '\\dfrac{\\pi}{2}'), F(1, 4): ('0', '\\dfrac{\\pi}{4}'), F(1): ('0', '\\pi')}[th][1]
         st = '次の問いに答えよ．' + BR + f'(1) 定積分 $\\displaystyle \\int_{{1}}^{{{b2}}} {rm}\\log r\\,dr$ の値を求めよ．' + BR + '(2) 領域 $D$ を' + dm(f'D = \\left\\{{(x,\\ y)\\ \\middle|\\ 1 \\leqq x^{{2}} + y^{{2}} \\leqq {out}{reg}\\right\\}}') + 'とするとき，次の2重積分の値を求めよ．' + dm(f'I = \\iint_{{D}} {g}\\,dx\\,dy')
         sol = ['(1) 部分積分より' + dm(f'\\int_{{1}}^{{{b2}}} {rm}\\log r\\,dr = \\left[\\dfrac{{r^{{{n}}}}}{{{n}}}\\log r\\right]_{{1}}^{{{b2}}} - \\int_{{1}}^{{{b2}}} \\dfrac{{r^{{{n}}}}}{{{n}}} \\cdot \\dfrac{{1}}{{r}}\\,dr') + dm(step), '(2) 極座標 $x = r\\cos\\theta$，$y = r\\sin\\theta$ に変換すると，$D$ は' + dm(f'1 \\leqq r \\leqq {b2},\\qquad 0 \\leqq \\theta \\leqq {T0}') + 'に対応する．$dx\\,dy = r\\,dr\\,d\\theta$，$\\log(x^{2} + y^{2}) = \\log r^{2} = 2\\log r$ なので' + dm(f"I = \\int_{{0}}^{{{T0}}} d\\theta \\cdot \\int_{{1}}^{{{b2}}} {('' if m == 1 else 'r^{2} ' + chr(92) + 'cdot ')}2\\log r \\cdot r\\,dr = {fs(2 * th)}\\int_{{1}}^{{{b2}}} {rm}\\log r\\,dr"), '(1) の結果を代入すると' + dm(f'I = {val}')]
-        A = [i1, val]
+        sol, A = ([lim_(x) for x in sol], [i1, val])
         return mk('誘導つきの2重積分', '標準', st, an(*A), three(A, [(wrt(x), '$\\log r^{2} = 2\\log r$ と，$\\theta$ の範囲を確かめよう．') for x in (th, 4 * th, 3 * th)]), ['(1) 部分積分を使う．', '(2) 極座標に変換すると，(1) の積分が出てくる．$dx\\,dy = r\\,dr\\,d\\theta$ の $r$ を忘れない．'], sol, rng, {'kind': 'log', 'm': m, 'b': b, 'th': float(th) * math.pi})
     a, k = (rng.randint(1, 4), rng.choice([F(1), F(1), F(2), F(3), F(1, 2)]))
     b, w = (k * a, rng.choice(['x', 'y']))
@@ -290,7 +294,7 @@ def g_dint(rng):
         s2 = f'$D_{{2}}$ は $0 \\leqq x \\leqq {a}$，$0 \\leqq y \\leqq {kx}$ と表せるので' + dm(f"\\iint_{{D_{{2}}}} y({kx} - y)\\,dx\\,dy = \\int_{{0}}^{{{a}}}\\left\\{{\\int_{{0}}^{{{kx}}} ({trm(k, 'xy')} - y^{{2}})\\,dy\\right\\}}dx") + dm(f"= \\int_{{0}}^{{{a}}} {trm(k ** 3 / 6, 'x^{3}')}\\,dx = {dfr(i2)}")
     I = i1 + i2
     sol = ['(1) ' + s1, f'(2) $D_{{1}}$ では $\\left|y - {kx}\\right| = y - {kx}$，$D_{{2}}$ では $\\left|y - {kx}\\right| = {kx} - y$ なので' + dm(f'I = \\iint_{{D_{{1}}}} {w}{h}\\,dx\\,dy + \\iint_{{D_{{2}}}} {w}({kx} - y)\\,dx\\,dy'), s2, '(1) の結果とたして' + dm(f'I = {dfr(i1)} + {dfr(i2)} = {dfr(I)}')]
-    A = [dfr(i1), dfr(I)]
+    st, sol, A = (lim_(st), [lim_(x) for x in sol], [dfr(i1), dfr(I)])
     return mk('誘導つきの2重積分', '標準', st, an(*A), three(A, [(dfr(x), '絶対値の中の符号で領域を分けて，どちらの積分も正になるか確かめよう．') for x in (abs(i1 - i2), 2 * i1, 2 * i2, i2, I + 1)]), ['(1) 領域を図示して，積分の範囲を決める．', '(2) 絶対値の中の符号で，領域を2つに分ける．'], sol, rng, {'kind': 'abs', 'a': a, 'b': b, 'w': w})
 
 def f_dint(m):
