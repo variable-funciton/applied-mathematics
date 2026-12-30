@@ -15,7 +15,7 @@ import streamlit as st
 from common import is_phone, show
 from topics.ex_core import md, punct, rng_for
 
-from . import mock
+from . import compare, mock
 from .gen import ans_tips
 from .gen.ex_core import Retry
 from .gen.ex_fig import paths_plotly
@@ -207,7 +207,7 @@ def tab_guide():
 4. 別の数値の問題で, もう一度解く。
 5. ひととおり練習したら, 「9. 大学編入模擬試験問題」で, 時間をはかって1回分を解く。
 
-受験する大学が決まっている人は, 上の「志望大学別」から始められます。出題の範囲は年度によって変わるので, 必ずその年度の募集要項で確かめてください。
+受験する大学が決まっている人は, 上の「志望大学別」から始められます。決まっていない人は, 「志望大学別」のいちばん上にある12の型から始めてください。大学ごとの違いは「大学の比べ方」にまとめてあります。出題の範囲は年度によって変わるので, 必ずその年度の募集要項で確かめてください。
 """)
     for head, items in ans_tips.COMMON:
         st.subheader(head)
@@ -218,10 +218,15 @@ def tab_guide():
 def tab_univ():
     u = st.selectbox("大学", list(SETS), key="puniv")
     trend, keys = SETS[u]
+    if u == compare.FIRST:
+        st.markdown(punct(trend))
+        st.caption("「大学の比べ方」で, どの大学にどの分野が出るかを見られます。志望校が決まったら, 上で大学を選んでください。")
+        practice(keys, "pu_first")
+        return
     st.markdown(f"**出題の傾向** {punct(trend)}")
-    st.caption("2018年度以降の編入試験の出題をもとにまとめたものです。受験する年度の範囲は, 募集要項で確かめてください。使った資料は「参考文献」にあります。")
+    st.caption("おもに2018年度以降の編入試験の出題をもとにまとめたものです。受験する年度の範囲は, 募集要項で確かめてください。使った資料は「参考文献」にあります。")
     st.markdown(f"この部屋の問題のうち, 傾向に合うものは {len(keys)} 種類です。これ以外の分野も出るので, 授業の内容の復習もしておきましょう。")
-    practice(keys, f"pu_{list(SETS).index(u)}")
+    practice(keys, f"pu_{compare.UNIVS.index(u)}")
 
 
 BOOKS = [
@@ -284,7 +289,7 @@ def tab_form():
 
 
 MENU = {
-    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("参考文献", tab_refs)],
+    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("大学の比べ方", compare.page), ("参考文献", tab_refs)],
     "1. 基礎数学・その他": [
         ("演習", _exercise("基礎数学(編入)")),
         ("動かせる図", _sims("trig", "solid", "balls")),
