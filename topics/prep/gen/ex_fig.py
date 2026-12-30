@@ -3,6 +3,77 @@ import math
 import re
 
 
+_SYM = {'pi': 'π', 'theta': 'θ', 'alpha': 'α', 'beta': 'β', 'gamma': 'γ', 'delta': 'δ', 'Delta': 'Δ', 'varepsilon': 'ε', 'epsilon': 'ε', 'lambda': 'λ', 'mu': 'μ', 'nu': 'ν', 'rho': 'ρ', 'sigma': 'σ', 'Sigma': 'Σ', 'tau': 'τ', 'phi': 'φ', 'varphi': 'φ', 'psi': 'ψ', 'chi': 'χ', 'omega': 'ω', 'Omega': 'Ω', 'xi': 'ξ', 'eta': 'η', 'kappa': 'κ', 'ell': 'ℓ', 'infty': '∞', 'circ': '°', 'cdot': '·', 'cdots': '…', 'ldots': '…', 'dots': '…', 'times': '×', 'div': '÷', 'pm': '±', 'leqq': '≦', 'geqq': '≧', 'leq': '≦', 'geq': '≧', 'neq': '≠', 'fallingdotseq': '≒', 'approx': '≒', 'to': '→', 'rightarrow': '→', 'nabla': '∇', 'partial': '∂', 'triangle': '△', 'angle': '∠', 'perp': '⊥', 'parallel': '∥', 'cap': '∩', 'cup': '∪', 'in': '∈', 'prime': '′', 'quad': '  ', 'qquad': '    ', 'left': '', 'right': '', 'displaystyle': '', 'scriptsize': '', 'big': '', 'Big': ''}
+
+_KEEP = ('mathrm', 'text', 'mathbf', 'boldsymbol', 'mathit', 'operatorname', 'textbf', 'mbox')
+
+_MARK = {'vec': '⃗', 'overrightarrow': '⃗', 'overline': '̅', 'bar': '̄', 'hat': '̂', 'tilde': '̃', 'dot': '̇'}
+
+def web_text(tex):
+    s = str(tex).replace('$', '')
+
+    def arg(i):
+        while i < len(s) and s[i] == ' ':
+            i += 1
+        if i >= len(s):
+            return ('', i)
+        if s[i] == '{':
+            d = 0
+            for k in range(i, len(s)):
+                d += (s[k] == '{' and s[k - 1] != '\\') - (s[k] == '}' and s[k - 1] != '\\')
+                if d == 0:
+                    return (s[i + 1:k], k + 1)
+            return (s[i + 1:], len(s))
+        if s[i] == '\\':
+            m = re.compile('\\\\[A-Za-z]+').match(s, i)
+            if m:
+                return (m[0], m.end())
+        return (s[i], i + 1)
+    par = lambda t: f'({t})' if re.search('[-+−/ ·]', re.sub('<[^>]*>', '', t)) else t
+    out, i = ('', 0)
+    while i < len(s):
+        c = s[i]
+        if c in '^_':
+            a, i = arg(i + 1)
+            t = web_text(a)
+            out += t if t in ('°', '′') else f"<su{('p' if c == '^' else 'b')}>{t}</su{('p' if c == '^' else 'b')}>"
+        elif c == '\\':
+            m = re.compile('\\\\([A-Za-z]+)').match(s, i)
+            if not m:
+                out += {'{': '{', '}': '}', '|': '|', '!': ''}.get(s[i + 1:i + 2], ' ')
+                i += 2
+                continue
+            n, i = (m[1], m.end())
+            if n in ('frac', 'dfrac', 'tfrac'):
+                a, i = arg(i)
+                b, i = arg(i)
+                t = par(web_text(a)) + '/' + par(web_text(b))
+                out += f'({t})' if re.match('\\s*(?:[A-Za-z]|\\\\[a-zA-Z])', s[i:]) and (not re.match('\\s*\\\\(?:right|cdot|leq|geq|times|quad|qquad|text|to|pm)', s[i:])) else t
+            elif n == 'sqrt':
+                a, i = arg(i)
+                out += '√' + par(web_text(a))
+            elif n in _KEEP:
+                a, i = arg(i)
+                out += web_text(a)
+            elif n in _MARK:
+                a, i = arg(i)
+                t = web_text(a)
+                one = re.sub('<[^>]*>', '', t)
+                out += (f'<i>{t}</i>' if len(one) == 1 and n == 'vec' else ''.join((x + '̅' for x in t)) if n == 'overline' and '<' not in t else t) + ('' if n == 'overline' and '<' not in t else _MARK[n])
+            elif n in _SYM:
+                out += _SYM[n]
+                i += _SYM[n].isalpha() and s[i:i + 1] == ' ' and s[i + 1:i + 2].isalnum()
+            else:
+                out += (' ' if out and out[-1].isalnum() else '') + n
+                i += s[i:i + 1] == ' '
+                out += ' ' if s[i:i + 1] and (s[i].isalnum() or s[i] == '\\') else ''
+        elif c in '{}':
+            i += 1
+        else:
+            out += c
+            i += 1
+    return out
+
 def _nice_ticks(lo, hi, n=4):
     span = hi - lo
     if span <= 0:
@@ -36,13 +107,15 @@ def _paths_box(spec):
         y0, y1 = (y0 - m / 2, y1 + m)
     return (x0, x1, y0, y1)
 
-def _plain(t):
-    t = re.sub('\\\\vec\\{(\\w+)\\}', lambda m: '<i>' + m.group(1) + '</i>⃗', t)
-    t = re.sub('\\\\d?frac\\{(\\w+)\\}\\{(\\w+)\\}', '\\1/\\2', t)
-    t = re.sub('\\\\sqrt\\{(\\w+)\\}', '√\\1', t)
-    t = re.sub('\\\\left(?=[(|])|\\\\right(?=[)|])', '', t).replace('\\ell', 'ℓ')
-    t = re.sub('\\\\(?:mathrm|text|boldsymbol)\\{([^{}]*)\\}', '\\1', t)
-    return t.replace('\\theta', 'θ').replace('\\pi', 'π').replace('\\ ', ' ').replace('\\', '')
+_plain = web_text
+
+_AT = {'above': 'top center', 'below': 'bottom center', 'left': 'middle left', 'right': 'middle right'}
+
+def _tpos(pos):
+    p = str(pos or 'above right').split('=')[0]
+    v = 'top' if 'above' in p else 'bottom' if 'below' in p else ''
+    h = 'left' if 'left' in p else 'right' if 'right' in p else ''
+    return f'{v} {h}' if v and h else _AT[{'top': 'above', 'bottom': 'below'}.get(v, h) or 'above']
 
 def paths_plotly(spec, height=340):
     import plotly.graph_objects as go
@@ -51,12 +124,12 @@ def paths_plotly(spec, height=340):
     fig = go.Figure()
     for c in spec['curves']:
         g = c.get('color') == 'gray'
-        fig.add_trace(go.Scatter(x=[q[0] for q in c['pts']], y=[q[1] for q in c['pts']], mode='lines', name=c.get('lab', ''), line=dict(color=col[c.get('color', 'blue')], width=1 if g else 3, dash='dash' if c.get('dash') or (c.get('color') == 'red' and spec.get('legend')) else 'solid'), **dict(fill='toself', fillcolor='rgba(120,120,120,0.3)') if c.get('fill') else {}))
+        fig.add_trace(go.Scatter(x=[q[0] for q in c['pts']], y=[q[1] for q in c['pts']], mode='lines', name=_plain(c.get('lab', '')), line=dict(color=col[c.get('color', 'blue')], width=1 if g else 3, dash='dash' if c.get('dash') or (c.get('color') == 'red' and spec.get('legend')) else 'solid'), **dict(fill='toself', fillcolor='rgba(120,120,120,0.3)') if c.get('fill') else {}))
     for h, _ in spec.get('hlines', []):
         fig.add_hline(y=h, line_dash='dash', line_color='gray')
     pts = spec.get('points', [])
     if pts:
-        fig.add_trace(go.Scatter(x=[q[0] for q in pts], y=[q[1] for q in pts], mode='markers+text', text=[q[2] for q in pts], textposition='top right', marker=dict(color='black', size=8)))
+        fig.add_trace(go.Scatter(x=[q[0] for q in pts], y=[q[1] for q in pts], mode='markers+text', text=[_plain(q[2] or '') for q in pts], textposition=[_tpos(q[3] if len(q) > 3 else '') for q in pts], marker=dict(color='black', size=8)))
     for x, y, dx, dy, lab in spec.get('arrows', []):
         fig.add_annotation(x=x + dx, y=y + dy, ax=x, ay=y, xref='x', yref='y', axref='x', ayref='y', showarrow=True, arrowhead=2, arrowcolor='crimson', text=_plain(lab))
     for x, y, lab, pos in spec.get('texts', []):
@@ -65,10 +138,10 @@ def paths_plotly(spec, height=340):
     if not spec.get('axes', True):
         fig.update_layout(height=height, margin=dict(l=10, r=10, t=10, b=10), xaxis=dict(visible=False), yaxis=dict(visible=False, scaleanchor='x'), showlegend=False)
         return fig
-    yax = dict(title=spec.get('y', 'y'), range=[y0 - pad, y1 + pad])
+    yax = dict(title=_plain(spec.get('y', 'y')), range=[y0 - pad, y1 + pad])
     if spec.get('equal'):
         yax['scaleanchor'] = 'x'
-    fig.update_layout(height=height, margin=dict(l=40, r=10, t=10, b=40), xaxis=dict(title=spec.get('x', 'x')), yaxis=yax, showlegend=bool(spec.get('legend')))
+    fig.update_layout(height=height, margin=dict(l=40, r=10, t=10, b=40), xaxis=dict(title=_plain(spec.get('x', 'x'))), yaxis=yax, showlegend=bool(spec.get('legend')))
     return fig
 
 _SIDES = ('above right', 'above left', 'below right', 'below left', 'above', 'below', 'right', 'left')
