@@ -322,7 +322,7 @@ MENU = {
         ("級数", _exercise("級数")),
         ("偏微分・重積分", _exercise("偏微分・重積分")),
         ("微分方程式", _exercise("微分方程式")),
-        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "surf", "order", "jacob", "spring", "transient", "phase", "model", "solid")),
+        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "surf", "order", "jacob", "spring", "transient", "phase", "model", "solid", "cutsolid")),
     ],
     "3. 線形代数": [
         ("連立1次方程式と行列式", _exercise("連立1次方程式と行列式")),
