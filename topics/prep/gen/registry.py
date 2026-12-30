@@ -1,12 +1,12 @@
 # 自動で作ったファイル(Project-TS の tools/export_prep.py)。直接編集しない
-from . import hen_book, hen_book10, hen_book11, hen_book12, hen_book13, hen_book14, hen_book15, hen_book16, hen_book17, hen_book2, hen_book3, hen_book4, hen_book5, hen_book6, hen_book7, hen_book8, hen_book9, kk_book, lx_book, model_book, tr_calc, tr_linalg, tr_multi, tr_sol
+from . import hen_book, hen_book10, hen_book11, hen_book12, hen_book13, hen_book14, hen_book15, hen_book16, hen_book17, hen_book2, hen_book3, hen_book4, hen_book5, hen_book6, hen_book7, hen_book8, hen_book9, kk_book, lx_book, model_book, surf_fig, tr_calc, tr_linalg, tr_multi, tr_sol
 
 # (分野, 型のリスト)
 CHAPTERS = [
     ('基礎数学(編入)', hen_book6.BASIC + hen_book9.BASIC + hen_book13.BASIC),
     ('1変数の微分積分', tr_sol.with_sol(tr_calc.CALC) + hen_book2.CALC + hen_book9.CALC + hen_book15.WX + hen_book16.CALC),
     ('級数', tr_sol.with_sol(tr_calc.SER) + hen_book2.SER + hen_book7.SER),
-    ('偏微分・重積分', tr_sol.with_sol(tr_multi.PDI) + kk_book.PREP_PD + hen_book.PD + hen_book2.PD + hen_book3.PD + hen_book7.PD + hen_book11.PD + hen_book16.PD + hen_book17.PD),
+    ('偏微分・重積分', surf_fig.with_graph(tr_sol.with_sol(tr_multi.PDI) + kk_book.PREP_PD + hen_book.PD + hen_book2.PD + hen_book3.PD + hen_book7.PD + hen_book11.PD + hen_book16.PD + hen_book17.PD)),
     ('微分方程式', tr_sol.with_sol(tr_multi.ODE + model_book.PREP) + hen_book.ODE + hen_book7.ODE + hen_book12.ODE + hen_book13.ODE + hen_book15.DE),
     ('連立1次方程式と行列式', hen_book.LA + hen_book11.LA + hen_book12.LA + hen_book13.LA + hen_book16.LA),
     ('ベクトル空間と線形写像', tr_sol.with_sol(tr_linalg.VS) + hen_book3.VS + lx_book.PREP_VS + hen_book8.VS + hen_book16.VS),
