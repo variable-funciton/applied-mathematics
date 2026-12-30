@@ -733,9 +733,50 @@ def figure(key, p, graph=None):
     cap, v.g.cap = (v.g.cap, '')
     return dict(row(v, cap=cap))
 
-def sheet(key, p):
-    v = GRAPH[key](p) if key in SURF else None
-    return v and (v.sheet(), v.cap if v.contour else '積分する関数の曲面')
+def sheet(key, p, graph=None):
+    if key not in (graph or SURF):
+        return None
+    v = (graph or GRAPH)[key](p)
+    if not v:
+        return None
+    d = v.sheet()
+    if key in CUT:
+        d.update(poly=poly(v.f), dirs=directions(p) if key == 'hn_degen' else [])
+    return (d, v.cap if v.contour else '積分する関数の曲面')
+
+CUT = {'cu_ext3', 'hn_degen'}
+
+def poly(f, n=4):
+    e = [(i, j) for i in range(n + 1) for j in range(n + 1 - i)]
+    X = [(x, y) for x in range(-3, 4) for y in range(-3, 4)]
+    c = np.linalg.lstsq(np.array([[float(x) ** i * float(y) ** j for i, j in e] for x, y in X]), np.array([float(f(float(x), float(y))) for x, y in X]), rcond=None)[0]
+    return [[round(float(v), 6) + 0.0, i, j] for v, (i, j) in zip(c, e) if abs(v) > 1e-07]
+
+def directions(p):
+    t, out = (''.join(p.solution).split('(2)')[-1], [])
+    if p.meta.get('kind') == 'peano':
+        m = re.search('の間にある放物線 \\$y = (.*?)\\$', t)[1]
+        c = float(fun(m)(1.0, 0.0))
+        out = [{'s': '<i>y</i> 軸', 'a': math.pi / 2}, {'s': '<i>x</i> 軸', 'a': 0.0} if c == 0 else {'s': f'放物線 {_html(m)}', 'q': c}]
+    elif p.meta.get('kind') == 'quart':
+        for m, s in (('直線 \\$y = (-?)x\\$', None), ('\\$x\\$ 軸', ('<i>x</i> 軸', 0.0)), ('\\$y\\$ 軸', ('<i>y</i> 軸', math.pi / 2))):
+            if (q := re.search(m, t)):
+                out.append({'s': s[0], 'a': s[1]} if s else {'s': f"直線 <i>y</i> = {q[1].replace('-', '−')}<i>x</i>", 'a': math.pi * (0.75 if q[1] else 0.25)})
+    elif 'kind' in p.meta and 'z_{x} = 0$ より $x = ' in ''.join(p.solution):
+        m = re.search('z_\\{x\\} = 0\\$ より \\$x = (.*?)\\$', ''.join(p.solution))[1]
+        k = float(fun(m)(0.0, 1.0))
+        out = [{'s': '直線 <i>x</i> = ' + _html(m, ''), 'a': math.atan2(1, k)}]
+    return out
+
+def _html(t, head='<i>y</i> = '):
+    t = re.sub('\\\\[dt]?frac\\{(\\d+)\\}\\{(\\d+)\\}', '(\\1/\\2)', t)
+    return head + re.sub('([xy])', '<i>\\1</i>', t.replace('^{2}', '²')).replace('-', '−')
+
+def before(key, p):
+    return dict(sheet(key, p)[0], hide=True) if key in CUT else None
+
+def tall(key, phone=False):
+    return ((1320, 1930) if key in CUT else (1090, 1270))[phone]
 
 def with_graph(types, graph=GRAPH, surf=SURF):
 

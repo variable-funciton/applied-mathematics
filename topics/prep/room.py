@@ -22,7 +22,7 @@ from .gen.ex_fig import paths_plotly
 from .gen.registry import CHAPTERS, SETS, TYPES
 from .gen.scene3 import height, preset
 from .gen.sims import REL, SIMS
-from .gen.surf_fig import SURF, sheet
+from .gen.surf_fig import SURF, before, sheet, tall
 
 SIM_DIR = Path(__file__).with_name("sim")
 TITLE = dict(SIMS)
@@ -86,9 +86,14 @@ def figure(spec, uid):
         st.caption(spec["caption"])
 
 
-def situation(key, p, uid, on=True):
-    """問題の図。空間図形の問題では, その問題の数値のまま回して見られる図も出す"""
-    sc = preset(key, p.meta)
+def situation(key, p, uid, on=True, full=None):
+    """問題の図。空間図形の問題では, その問題の数値のまま回して見られる図も出す。
+    極値の問題では曲面を出す(停留点は, 図の中で「表示」を選ぶまで隠す。full は誘導のある形の問題)"""
+    sc, sh = preset(key, p.meta), before(key, full or p)
+    if sh:
+        if st.toggle("この問題の曲面を動かす(指やマウスで回せます)", value=on, key=f"{uid}_bef"):
+            embed(sim_html("surf", json.dumps(sh)), tall(key, is_phone()))
+        return
     if sc and st.toggle("この問題の図を動かす(指やマウスで回せます)", value=on, key=f"{uid}_sit"):
         embed(sim_html(sc[0], json.dumps(sc[1])), height(key, is_phone()))
     else:
@@ -99,7 +104,7 @@ def _graph(key, p, uid):
     """解答の図。2変数関数の極値・最大最小などでは, その問題の曲面を回して見られる図も出す(p は誘導のある形の問題)"""
     if key in SURF and st.toggle("曲面を回して見る(指やマウスで回せます。切ると紙と同じ図になります)", value=True, key=f"{uid}_surf"):
         sh, cap = sheet(key, p)
-        embed(sim_html("surf", json.dumps(sh)), 1270 if is_phone() else 1090)
+        embed(sim_html("surf", json.dumps(sh)), tall(key, is_phone()))
         st.caption(cap)
     else:
         figure(p.answer_figure, f"{uid}_fig")
@@ -143,7 +148,7 @@ def practice(keys, pre):
     with st.container(border=True):
         st.markdown(md(p.statement))
     uid = f"{pre}_{key}_{no}"
-    situation(key, p, uid)
+    situation(key, p, uid, full=full)
     for i, h in enumerate(p.hints, 1):
         with st.expander(f"ヒント {i}"):
             st.markdown(md(h))
