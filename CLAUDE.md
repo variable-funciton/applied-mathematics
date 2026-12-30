@@ -17,7 +17,7 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
 - 教科書にない補足の節は名前に「+」を付ける(例:`4+. 部分分数分解`)。「発展」「応用」のグループも使う。
 - **演習** = `topics/ex_○○.py`。生成関数を書いて `REGISTRY`(`ProblemType`)に登録し, `tab()` で `ex_core.render(...)` を呼ぶ。
 - **編入試験対策室** = `topics/prep/`。画面は `room.py`(メニューは `MENU`), 模擬試験は `mock.py`, 大学の比べ方は `compare.py`(大学を足したら `TABLE` にも1行足す), 証明の答案例は `proof.py`(内容は `gen/proofs.py`)。
-  「誘導なしで解く」の書きかえは `gen/noguide.py`。解答の中で曲面を回す図は `room.py` の `_graph`(値は `gen/surf_fig.py`, 図は `sim/surf.js`)。
+  「誘導なしで解く」の書きかえは `gen/noguide.py`。解答の中で曲面を回す図は `room.py` の `_graph`(値は `gen/surf_fig.py`, 図は `sim/surf.js`)。極値の2種類(`surf_fig.CUT`)は, 問題文の下にも停留点を隠して出す。
   `gen/`(問題・解説・答案の書き方)と `sim/`(動かせる図)は Project-TS の `tools/export_prep.py` で書き出したもの。**直接編集しない**(直すときは Project-TS を直して書き出す)。
 - 問題の `ProblemType` のキー(`"fl_bern"` など)はアプリ全体で重複させない。
 - 共通の部品は `common.py`(`layout`, `show`, `animate`(▶ 再生つき), `quiver`, `trapz`, 色 `C1`〜`C4`, `GRAY`)と
