@@ -28,6 +28,8 @@ def preset(key, m):
         if k == 'ell':
             return ('qform', {'t': k, 'A0': m['A0'], 'A1': m['A1'], 'lo': m['lo'], 'hi': m['hi']})
         return ('qform', {'t': k, 'A': m['A']})
+    if key == 'tr_volume' and k == 'two_cyl':
+        return ('cutsolid', {'t': 'two', 'a': m['a'], 'oct': False})
     if key == 'tr_volume':
         return ('solid', {'t': k, 'a': m['a'], 'p': m['p'], 'b': m['b']})
     if key == 'tr_cyl_sph':
@@ -37,5 +39,5 @@ def preset(key, m):
     return None
 
 def height(key, phone=False):
-    pc, sp = {'cu_sph2': (1150, 1500), 'cu_vint': (870, 1330), 'cu_qform3': (720, 960)}.get(key, (650, 790) if key in ('cu_dep', 'cu_space', 'vk_stokes', 'cu_tri') else (960, 1020))
+    pc, sp = {'cu_sph2': (1150, 1500), 'cu_vint': (870, 1330), 'cu_qform3': (720, 960), 'tr_volume': (980, 1080)}.get(key, (650, 790) if key in ('cu_dep', 'cu_space', 'vk_stokes', 'cu_tri') else (960, 1020))
     return sp if phone else pc

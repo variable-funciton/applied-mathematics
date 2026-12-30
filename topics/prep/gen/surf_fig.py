@@ -6,6 +6,7 @@ import math
 import numpy as np
 import re
 
+from .cut_fig import two_section, two_solid
 from .fig_kit import G, S3, ring, row
 from .lib_book import dfr
 
@@ -667,16 +668,7 @@ def b_solid(p):
         return s
     s, r = _s()
     if k == 'two_cyl':
-        w = np.linspace(0, 2 * math.pi, 73)
-        s.axes(1.6 * a, 1.6 * a, 1.5 * a)
-        for sg in (1, -1):
-            s.line(*[(a * math.cos(t), a * math.sin(t), sg * a * abs(math.sin(t))) for t in w], color='blue', dash=sg < 0)
-        for t in (-0.6, 0, 0.6):
-            q = a * math.sqrt(1 - t * t)
-            s.line((a * t, q, q), (a * t, q, -q), (a * t, -q, -q), (a * t, -q, q), (a * t, q, q), color='gray')
-        s.text((a, 0, 0), dfr(F(m['a'])), 'below')
-        s.g.cap = '2つの円柱の側面の交わりの曲線(太い線)．$x$ 軸に垂直な平面で切った切り口は，正方形になる．'
-        return s
+        return row(two_solid(a, dfr(F(m['a']))), two_section(m['a'] ** 2, False))
     if k.startswith('cyl'):
         h = float(m['h'])
         s.axes(1.6 * a, 1.6 * a, 1.2 * h + 0.3)
