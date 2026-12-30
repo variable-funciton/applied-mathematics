@@ -15,8 +15,8 @@ import streamlit as st
 from common import is_phone, show
 from topics.ex_core import md, punct, rng_for
 
-from . import compare, mock
-from .gen import ans_tips
+from . import compare, mock, proof
+from .gen import ans_tips, noguide
 from .gen.ex_core import Retry
 from .gen.ex_fig import paths_plotly
 from .gen.registry import CHAPTERS, SETS, TYPES
@@ -58,8 +58,9 @@ def _sub(fig):
     return fig
 
 
-def _tips(key, p):
+def _tips(key, p, bare=False):
     t = ans_tips.build(key, p.solution, p.exam_answer, p.meta)
+    t = noguide.tips(t) if bare else t
     for part, head in TIP_HEADS:
         st.markdown(f"**{head}**")
         if part in ("write", "check"):
@@ -122,7 +123,12 @@ def practice(keys, pre):
     st.session_state.setdefault(no_key, 1)
     no = int(c1.number_input("問題番号", 1, 9999, step=1, key=no_key, help="同じ番号なら同じ問題が出ます。友だちと番号をそろえて解けます。"))
     c2.button("別の数値の問題にする", on_click=_another, args=(no_key,), key=f"{pre}_new_{key}")
-    p = make(key, no)
+    full = p = make(key, no)
+    bare = noguide.bare(key, p) if key in noguide.RULES and st.toggle("誘導なしで解く(最後の問いだけを出す)", key=f"{pre}_bare",
+                                                                      help="東京科学大学や東京農工大学のように, 小問の誘導が少ない試験の練習です。") else None
+    if bare:
+        p = bare
+        st.caption("どの順に進めるかを, はじめに自分で決めます。進め方がわからないときは, ヒントの「手順」を1つずつ見てください。")
     with st.container(border=True):
         st.markdown(md(p.statement))
     uid = f"{pre}_{key}_{no}"
@@ -134,7 +140,7 @@ def practice(keys, pre):
         _answer(p, uid)
     if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
         with st.container(border=True):
-            _tips(key, p)
+            _tips(key, full, bool(bare))
     own = preset(key, p.meta)
     sims = [k for k, _ in SIMS if key in REL[k] and not (own and own[0] == k)]
     if sims and st.toggle("関係する動かせる図を表示:" + "・".join(TITLE[k] for k in sims), key=f"{pre}_{key}_sim"):
@@ -205,7 +211,8 @@ def tab_guide():
 2. 紙に答案を書く。わからないときは, ヒントを1つずつ開く。
 3. 解答・解説と見くらべ, 「答案の書き方」で抜けているところを確かめる。
 4. 別の数値の問題で, もう一度解く。
-5. ひととおり練習したら, 「9. 大学編入模擬試験問題」で, 時間をはかって1回分を解く。
+5. 慣れたら「誘導なしで解く」をオンにして, 小問の誘導がない形でも解いてみる(できる型だけ)。
+6. ひととおり練習したら, 「9. 大学編入模擬試験問題」で, 時間をはかって1回分を解く。
 
 受験する大学が決まっている人は, 上の「志望大学別」から始められます。決まっていない人は, 「志望大学別」のいちばん上にある12の型から始めてください。大学ごとの違いは「大学の比べ方」にまとめてあります。出題の範囲は年度によって変わるので, 必ずその年度の募集要項で確かめてください。
 """)
@@ -289,7 +296,7 @@ def tab_form():
 
 
 MENU = {
-    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("大学の比べ方", compare.page), ("参考文献", tab_refs)],
+    "はじめに": [("使い方と答案の書き方", tab_guide), ("志望大学別", tab_univ), ("大学の比べ方", compare.page), ("証明の答案例", proof.page), ("参考文献", tab_refs)],
     "1. 基礎数学・その他": [
         ("演習", _exercise("基礎数学(編入)")),
         ("動かせる図", _sims("trig", "solid", "balls")),
