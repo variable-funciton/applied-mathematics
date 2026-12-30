@@ -22,6 +22,7 @@ from .gen.ex_fig import paths_plotly
 from .gen.registry import CHAPTERS, SETS, TYPES
 from .gen.scene3 import height, preset
 from .gen.sims import REL, SIMS
+from .gen.surf_fig import SURF, sheet
 
 SIM_DIR = Path(__file__).with_name("sim")
 TITLE = dict(SIMS)
@@ -94,14 +95,24 @@ def situation(key, p, uid, on=True):
         figure(p.figure, f"{uid}_pfig")
 
 
-def _answer(p, uid):
+def _graph(key, p, uid):
+    """解答の図。2変数関数の極値・最大最小などでは, その問題の曲面を回して見られる図も出す(p は誘導のある形の問題)"""
+    if key in SURF and st.toggle("曲面を回して見る(指やマウスで回せます。切ると紙と同じ図になります)", value=True, key=f"{uid}_surf"):
+        sh, cap = sheet(key, p)
+        embed(sim_html("surf", json.dumps(sh)), 1270 if is_phone() else 1090)
+        st.caption(cap)
+    else:
+        figure(p.answer_figure, f"{uid}_fig")
+
+
+def _answer(key, p, uid, full=None):
     """解答・解説と図"""
     with st.container(border=True):
         for x in p.solution:
             st.markdown(md(x))
         if p.exam_answer:
             st.markdown(f"**答** ${p.exam_answer}$")
-        figure(p.answer_figure, f"{uid}_fig")
+        _graph(key, full or p, uid)
 
 
 def _marking(key, p, uid):
@@ -109,7 +120,7 @@ def _marking(key, p, uid):
     with st.expander("解答・解説"):
         if preset(key, p.meta):
             situation(key, p, f"{uid}_m", on=False)
-        _answer(p, uid)
+        _answer(key, p, uid)
     with st.expander("答案の書き方(採点のときに見るところ)"):
         _tips(key, p)
 
@@ -137,7 +148,7 @@ def practice(keys, pre):
         with st.expander(f"ヒント {i}"):
             st.markdown(md(h))
     if st.toggle("解答・解説を表示", key=f"{uid}_ans"):
-        _answer(p, uid)
+        _answer(key, p, uid, full)
     if st.toggle("答案の書き方を表示(答えも出ます)", key=f"{uid}_tip"):
         with st.container(border=True):
             _tips(key, full, bool(bare))
@@ -306,7 +317,7 @@ MENU = {
         ("級数", _exercise("級数")),
         ("偏微分・重積分", _exercise("偏微分・重積分")),
         ("微分方程式", _exercise("微分方程式")),
-        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "order", "jacob", "spring", "transient", "phase", "model", "solid")),
+        ("動かせる図", _sims("integral", "rotyx", "recur", "taylor", "limit2", "extreme", "surf", "order", "jacob", "spring", "transient", "phase", "model", "solid")),
     ],
     "3. 線形代数": [
         ("連立1次方程式と行列式", _exercise("連立1次方程式と行列式")),
