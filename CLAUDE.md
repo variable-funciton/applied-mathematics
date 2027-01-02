@@ -25,6 +25,7 @@ README.md(利用者向けの説明)から, AI がコードを書くときに守�
   `topics/ex_core.py`(`Problem`, `Choice`, `ExamItem`, `Part`, `Retry`, `tex_fr`, `sqrt_parts` など)を使う。
 - 文献は `topics/references.py` の `REFS` に登録し, ページでは `topics.fourier_kernels.page_refs([(key, 説明)])` で表示する。
   Web の参考 URL は `topics.fourier_apps.refs([(タイトル, URL, 説明)])`。
+- 関連アプリの一覧は `topics/links.py`。4つのアプリに同じファイルを置いているので, 直したら全部にコピーする。
 - 節を追加・削除したら README.md の「目次と担当ファイル」「演習の内容」(種類の数と型の名前)「主な追加の記録」も更新する。
 - `ex_*.py` の `ExamItem`・`Part`・`guided=` は, このアプリの画面では使っていないが, 別のリポジトリ(Project-TS)がファイルごとコピーして使う。**使われていないコードとして消さない**。
   `ex_*.py` や, 演習が使う計算の関数(`partial_fraction.py`, `laplace_ode.py`, `pde_sep.py`, `vec_integrals.py`, `orth_core.py`)を直したら, Project-TS への取り込み直しが必要なことを報告に書く。
